@@ -6,14 +6,15 @@
 //   createAddRowsComponent,
 // } from 'react-datasheet-grid';
 import { useState, useEffect } from 'react';
-import { Button, Modal, Popconfirm } from 'antd';
+import { Button, Modal, Popconfirm, message } from 'antd';
 import './public.css';
 // import Select from 'react-select';
-// import { getTitleList, getContentList, postWorkTimeList } from '../API/api';
+import { getSubWorKlog, subWorKlog, delSubWorKlog } from '../API/api';
 import Table from '../components/table/table';
 
 const Day = () => {
   const [day, setDay] = useState(1);
+  const [subscribeStatus, setSubscribeStatus] = useState(false);
   const t = new Date();
   const day2ms = (d) => d * 86400000;
   const day2string = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -45,7 +46,6 @@ const Day = () => {
     Modal.confirm({
       content: '您确定进行昨日补填吗？？',
       onOk() {
-        console.log('OK');
         setDay(0);
         setToday(day2string(new Date(t - day2ms(1))));
       },
@@ -60,7 +60,7 @@ const Day = () => {
   };
   const copyYestday = () => {
     Modal.confirm({
-      content: '确定将昨日日报复制到下方？',
+      content: '您确定进行昨日补填吗？',
       onOk() {
         console.log('OK');
         // setDay(0);
@@ -71,6 +71,35 @@ const Day = () => {
       },
     });
   };
+
+  // 获取订阅状态
+  const getSubscribeStatus = async () => {
+    const res = await getSubWorKlog();
+    // setSubscribeStatus()
+    console.log(res, 'subscribe');
+  };
+
+  const subscribe = async () => {
+    await subWorKlog();
+    message.success('订阅成功');
+    getSubscribeStatus();
+  };
+
+  const unsubscribe = async () => {
+    Modal.confirm({
+      title: '温馨提示',
+      content: '确定取消订阅？',
+      async onOk() {
+        await delSubWorKlog();
+        message.success('已取消订阅');
+        getSubscribeStatus();
+      },
+    });
+  };
+
+  useEffect(() => {
+    getSubscribeStatus();
+  }, []);
 
   return (
     <div className="day">
@@ -87,7 +116,13 @@ const Day = () => {
         ) : (
           <Button onClick={returnToday}>返回今日</Button>
         )}
-        <Button type="primary">订阅</Button>
+        {subscribeStatus === 0 ? (
+          <Button type="primary" onClick={subscribe}>
+            订阅
+          </Button>
+        ) : (
+          <Button onClick={unsubscribe}>已订阅</Button>
+        )}
       </div>
 
       <Table

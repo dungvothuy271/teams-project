@@ -9,6 +9,7 @@
     "@testing-library/user-event": "^14.4.3",
     "antd": "^5.5.1",
     "axios": "^1.4.0",
+    "dayjs": "^1.11.8",
     "http-proxy-middleware": "^2.0.6",
     "oauth-teams-ts": "1.0.7",
     "react": "^18.2.0",

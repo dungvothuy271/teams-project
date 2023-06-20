@@ -13,6 +13,7 @@ import {
   getTitleList,
   getContentList,
   postWorkTimeList,
+  subWorKlog,
   postListData,
   getModuleList,
   getPhaseList,

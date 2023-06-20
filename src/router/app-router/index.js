@@ -2,7 +2,8 @@
 // import Layout from '../../layout';
 import Home from '../../page/home';
 // import ErrPage from '../..//pages/error';
-import Day from '../../form/day';
+// import Day from '../../form/day';
+import Day from '../../page/day';
 // import Week from '../../form/week'; //'./form/week';
 
 export const routes = [
