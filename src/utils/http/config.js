@@ -1,14 +1,11 @@
 import axios from 'axios';
-// import { loginUser } from '../cookie';
+import { getToken } from '../cookie';
 //这是使用代理的路径，如果你想了解的话可以看我之前的文章或者~~问我
 let baseUrl = '/api';
 // 创建axios实例，在这里可以设置请求的默认配置
 const instance = axios.create({
   timeout: 1000 * 60, // 设置超时时间10s，如果10秒没有返回结果则中断请求，认为连接超时
   baseURL: baseUrl, // 根据自己配置的代理去设置不同环境的baseUrl
-  header: {
-    token: JSON.parse(localStorage.getItem('token')).token,
-  },
 });
 
 // 文档中的统一设置post请求头
@@ -20,12 +17,11 @@ const instance = axios.create({
 instance.interceptors.request.use(
   (config) => {
     // var token = loginUser(); //获取你登录时存储的token
-    var token = JSON.parse(localStorage.getItem('token')).token; //获取你登录时存储的token
+    // var token = JSON.parse(localStorage.getItem('token')).token; //获取你登录时存储的token
+    const token = getToken();
     // 判断cookie有没有存储token，有的话加入到请求头里
-    console.log('打印token', token);
     if (token) {
       config.headers['token'] = token; //在请求头中加入token
-      console.log('打印token', token);
     }
     // 如果还需要在请求头内添加其他内容可以自己添加 "[]" 内为自定义的字段名 "=" 后的内容为字段名对应的内容
     // config.headers['自定义键'] = '自定义内容'

@@ -13,7 +13,6 @@
     "oauth-teams-ts": "1.0.7",
     "react": "^18.2.0",
     "react-cookies": "^0.1.1",
-    "react-datasheet-grid": "^4.11.0",
     "react-datasheet-grid-teams": "^4.15.0",
     "react-dom": "^18.2.0",
     "react-redux": "^8.0.5",
@@ -24,6 +23,7 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "postinstall": "npx patch-package",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
