@@ -13,12 +13,18 @@ import {
 
 const TableComponent = ({ data, columns, onColumnsChange, onDataChange }) => {
   const optionsMap = useRef({});
+  const projectOptionsRef = useRef({});
+  const projectColName = 'projectname';
 
   const setColumnOptions = (columns, colName, list = [], rowIndex) => {
-    const options = list.map((item) => ({
-      label: colName === 'module' ? item.tag : item.name,
-      value: item.id,
-    }));
+    const options = list.map((item) => {
+      const label = colName === 'module' ? item.tag : item.name;
+      let value = label;
+      return {
+        label,
+        value,
+      };
+    });
     const index = columns.findIndex((col) => col.key === colName);
     if (index > -1) {
       const targetColumn = columns[index];
@@ -46,7 +52,7 @@ const TableComponent = ({ data, columns, onColumnsChange, onDataChange }) => {
     getMajorList({
       taskid,
     }).then((res) => {
-      setColumnOptions(columns, 'major_name', res.data);
+      setColumnOptions(columns, 'node_category', res.data);
     });
     getGroupRole({
       taskid,
@@ -61,7 +67,11 @@ const TableComponent = ({ data, columns, onColumnsChange, onDataChange }) => {
   };
   const getProjectList = async () => {
     const res = await postWorkTimeList({});
-    setColumnOptions(columns, 'projectid', res.data);
+    const data = res.data;
+    data.forEach((op) => {
+      projectOptionsRef.current[op.name] = op.id;
+    });
+    setColumnOptions(columns, projectColName, data);
   };
   const handleDataChange = (values, opt) => {
     onDataChange(values);
@@ -70,11 +80,12 @@ const TableComponent = ({ data, columns, onColumnsChange, onDataChange }) => {
     if (!cell) {
       return;
     }
-    if (cell.colId === 'projectid') {
+    if (cell.colId === projectColName) {
       if (!data[cell.row]) {
         return;
       }
-      const taskId = data[cell.row].projectid;
+      const pname = data[cell.row][projectColName];
+      const taskId = projectOptionsRef.current[pname];
       taskId && !optionsMap[taskId] && getOptionsByTaskId(taskId, cell.row);
     }
   };

@@ -4,23 +4,16 @@ import dayjs from 'dayjs';
 import './day.css';
 import { getTitleList, getSubWorKlog, subWorKlog, delSubWorKlog, postListData } from '../API/api';
 import Table from '../components/TableComponent';
-import { columns as defaultColumns } from '../utils/data';
-
-const DayEnum = {
-  yesterday: 0,
-  today: 1,
-};
+import { columns as defaultColumns, DayEnum } from '../utils/data';
+import { getCreateAt, getUrlSearchParams, getDay } from '../utils';
 
 const Day = () => {
   const [day, setDay] = useState(DayEnum.today);
   const [subscribeStatus, setSubscribeStatus] = useState(false);
   const [columns, setColumns] = useState(defaultColumns);
   const date = useMemo(() => {
-    if (day === DayEnum.today) {
-      return dayjs().format('YYYY-MM-DD');
-    } else {
-      return dayjs().subtract(1, 'd').format('YYYY-MM-DD');
-    }
+    const date = getCreateAt(day);
+    return date + ' ' + getDay(date);
   }, [day]);
   const [data, setData] = useState([]);
   const checkedItems = useMemo(() => {
@@ -46,12 +39,15 @@ const Day = () => {
       content: '确定将昨日日报复制到下方？',
       okText: '确定',
       cancelText: '取消',
-      onOk() {
-        // setDay(0);
-        // setToday(day2string(new Date(t - day2ms(1))));
-      },
-      onCancel() {
-        console.log('Cancel');
+      async onOk() {
+        let yesterdayData = await getInitData(DayEnum.yesterday);
+        yesterdayData = yesterdayData.map((item) => {
+          return {
+            ...item,
+            create_at: getCreateAt(DayEnum.today),
+          };
+        });
+        setData(data.concat(yesterdayData));
       },
     });
   };
@@ -73,8 +69,14 @@ const Day = () => {
     const _data =
       res.data.sourceData.length === 0
         ? [{ create_at: startAt }, { create_at: startAt }]
-        : res.data.sourceData;
-    setData(_data);
+        : res.data.sourceData.map((item) => {
+            return {
+              ...item,
+              create_at: getCreateAt(_day),
+            };
+          });
+
+    return _data;
   };
 
   // 获取订阅状态
@@ -104,10 +106,12 @@ const Day = () => {
   };
 
   const addRow = () => {
-    console.log('add');
-    setData([...data, {}]);
-    // setRow(++row);
-    console.log(data);
+    setData([
+      ...data,
+      {
+        create_at: getCreateAt(day),
+      },
+    ]);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
@@ -160,25 +164,46 @@ const Day = () => {
     setColumns(columns);
   };
 
+  const formatSubmitData = (data) => {
+    return data.map((item) => {
+      if (item.innernumber) {
+        item.innernumber = Number(item.innernumber);
+      }
+      if (item.outernumber) {
+        item.outernumber = Number(item.outernumber);
+      }
+      item.if_same = item.if_same ? 0 : 1;
+      delete item.create_at;
+
+      return item;
+    });
+  };
+
   const submit = async () => {
-    const params = new URLSearchParams();
-    const group_id = params.get('group_id');
-    const name = params.get('name');
+    const { group_id, name } = getUrlSearchParams(['group_id', 'name']);
+    const startAt = getCreateAt(day);
     const submitData = {
-      //   create_at: dayjs().format('YYYY-MM-DD'),
-      //   group_id: 0,
-      //   is_today: 0,
-      list: data,
-      //   startAt: 'string',
-      //   endAt: 'string',
-      //   time_period: 'string',
+      create_at: startAt,
+      group_id: 0,
+      is_today: day,
+      list: formatSubmitData(data),
+      startAt,
+      endAt: startAt,
+      time_period: getCreateAt(day, true),
       type: '日报',
     };
-    await postListData(submitData);
+    try {
+      await postListData(submitData);
+      message.success('日报填写成功');
+    } catch {
+      //
+    }
   };
 
   useEffect(() => {
-    getInitData(day);
+    getInitData(day).then((_data) => {
+      setData(_data);
+    });
   }, [day]);
 
   useEffect(() => {

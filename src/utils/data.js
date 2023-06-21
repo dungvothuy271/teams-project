@@ -28,8 +28,8 @@ export const columns = [
   },
   {
     title: '项目名称',
-    dataIndex: 'projectid',
-    key: 'projectid',
+    dataIndex: 'projectname',
+    key: 'projectname',
     type: 'select',
     disabled: false,
     options: [],
@@ -52,8 +52,8 @@ export const columns = [
   },
   {
     title: '项目专业',
-    dataIndex: 'major_name',
-    key: 'major_name',
+    dataIndex: 'node_category',
+    key: 'node_category',
     type: 'select',
     disabled: false,
     options: [],
@@ -126,3 +126,8 @@ export const columns = [
     options: null,
   },
 ];
+
+export const DayEnum = {
+  yesterday: 0,
+  today: 1,
+};
