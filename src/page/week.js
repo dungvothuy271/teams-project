@@ -1,0 +1,236 @@
+import { useState, useEffect, useMemo } from 'react';
+import { Button, Modal, message } from 'antd';
+import dayjs from 'dayjs';
+import './week.css';
+import { getTitleList, getSubWorKlog, subWorKlog, delSubWorKlog, postListData } from '../API/api';
+import Table from '../components/TableComponent';
+import { columns as defaultColumns } from '../utils/data';
+
+const DayEnum = {
+  yesterday: 0,
+  today: 1,
+};
+
+const Day = () => {
+  const [day, setDay] = useState(DayEnum.today);
+  const [subscribeStatus, setSubscribeStatus] = useState(false);
+  const [columns, setColumns] = useState(defaultColumns);
+  const date = useMemo(() => {
+    if (day === DayEnum.today) {
+      return dayjs().format('YYYY-MM-DD');
+    } else {
+      return dayjs().subtract(1, 'd').format('YYYY-MM-DD');
+    }
+  }, [day]);
+  const [data, setData] = useState([]);
+  const checkedItems = useMemo(() => {
+    return data.filter((item) => item.checkbox);
+  }, [data]);
+
+  const getYesterdayData = () => {
+    Modal.confirm({
+      title: '温馨提示',
+      content: '您确定进行昨日补填吗？？',
+      okText: '确定',
+      cancelText: '取消',
+      onOk() {
+        setDay(DayEnum.yesterday);
+      },
+    });
+  };
+  const returnToday = () => {
+    setDay(DayEnum.today);
+  };
+  const copyYestdayData = () => {
+    Modal.confirm({
+      content: '确定将昨日日报复制到下方？',
+      okText: '确定',
+      cancelText: '取消',
+      onOk() {
+        // setDay(0);
+        // setToday(day2string(new Date(t - day2ms(1))));
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
+
+  // 获取表格默认数据
+  const getInitData = async (_day) => {
+    let startAt = 0;
+    let endAt = 0;
+    if (_day === DayEnum.today) {
+      endAt = startAt = dayjs().format('YYYY-MM-DD');
+    } else {
+      endAt = startAt = dayjs().subtract(1, 'd').format('YYYY-MM-DD');
+    }
+    const res = await getTitleList({
+      type: '日报',
+      startAt,
+      endAt,
+    });
+    const _data =
+      res.data.sourceData.length === 0
+        ? [{ create_at: startAt }, { create_at: startAt }]
+        : res.data.sourceData;
+    setData(_data);
+  };
+
+  // 获取订阅状态
+  const getSubscribeStatus = async () => {
+    const res = await getSubWorKlog();
+    setSubscribeStatus(res.data.isSubscribe);
+  };
+
+  const subscribe = async () => {
+    await subWorKlog();
+    message.success('订阅成功');
+    getSubscribeStatus();
+  };
+
+  const unsubscribe = async () => {
+    Modal.confirm({
+      title: '温馨提示',
+      content: '确定取消订阅？',
+      okText: '确定',
+      cancelText: '取消',
+      async onOk() {
+        await delSubWorKlog();
+        message.success('已取消订阅');
+        getSubscribeStatus();
+      },
+    });
+  };
+
+  const addRow = () => {
+    console.log('add');
+    setData([...data, {}]);
+    // setRow(++row);
+    console.log(data);
+  };
+  const deleteRow = () => {
+    const uuids = checkedItems.filter((item) => item.uuid);
+    Modal.confirm({
+      title: '温馨提示',
+      content: uuids.length ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
+      okText: '确定',
+      cancelText: '取消',
+      onOk() {
+        const selectedIndexs = data.reduce((memo, item, index) => {
+          if (item.checkbox) {
+            memo.push(index);
+          }
+          return memo;
+        }, []);
+        const newData = data.filter((item, index) => {
+          if (!selectedIndexs.includes(index)) {
+            return true;
+          }
+          return false;
+        });
+        setData(newData);
+      },
+    });
+  };
+  const copyRow = () => {
+    Modal.confirm({
+      title: '温馨提示',
+      content: '是否复制数据到所选行下方？',
+      okText: '确定',
+      cancelText: '取消',
+      onOk() {
+        const selectedIndexs = checkedItems.map((item, index) => index);
+        const lastIndex = selectedIndexs[selectedIndexs.length - 1];
+        const rowsData = selectedIndexs.map((index) => {
+          return { ...data[index] };
+        });
+        data.splice(lastIndex + 1, 0, ...rowsData);
+
+        setData([...data]);
+      },
+    });
+  };
+
+  const handleDataChange = (values) => {
+    setData(values);
+  };
+
+  const handleColumnsChange = (columns) => {
+    setColumns(columns);
+  };
+
+  const submit = async () => {
+    const params = new URLSearchParams();
+    const group_id = params.get('group_id');
+    const name = params.get('name');
+    const submitData = {
+      //   create_at: dayjs().format('YYYY-MM-DD'),
+      //   group_id: 0,
+      //   is_today: 0,
+      list: data,
+      //   startAt: 'string',
+      //   endAt: 'string',
+      //   time_period: 'string',
+      type: '日报',
+    };
+    await postListData(submitData);
+  };
+
+  useEffect(() => {
+    getInitData(day);
+  }, [day]);
+
+  useEffect(() => {
+    getSubscribeStatus();
+  }, []);
+
+  return (
+    <div className="week">
+      <h3>
+        周报
+        <span>{date}</span>
+      </h3>
+      <div className="left">
+        {day === DayEnum.today ? (
+          <div className="left">
+            <Button onClick={getYesterdayData}>昨日补填</Button>
+            <Button onClick={copyYestdayData}>复制昨日</Button>
+          </div>
+        ) : (
+          <Button onClick={returnToday}>返回今日</Button>
+        )}
+        {subscribeStatus === 0 ? (
+          <Button type="primary" onClick={subscribe}>
+            订阅
+          </Button>
+        ) : (
+          <Button onClick={unsubscribe}>已订阅</Button>
+        )}
+      </div>
+      <div className="right">
+        <Button type="primary" onClick={addRow}>
+          新增
+        </Button>
+        <Button onClick={copyRow} disabled={checkedItems.length === 0}>
+          复制行
+        </Button>
+        <Button onClick={deleteRow} disabled={checkedItems.length === 0}>
+          删除
+        </Button>
+      </div>
+
+      <Table
+        columns={columns}
+        data={data}
+        onColumnsChange={handleColumnsChange}
+        onDataChange={handleDataChange}
+      />
+      <Button type="primary" className="submit" onClick={submit}>
+        提交
+      </Button>
+    </div>
+  );
+};
+
+export default Day;

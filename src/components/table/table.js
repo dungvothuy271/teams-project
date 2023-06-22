@@ -220,7 +220,7 @@ export default function Example(props) {
         <Button type="primary" onClick={addRow}>
           新增
         </Button>
-        <Button onClick={copyRow} disabled={checkedItems.length === 0}>
+        <Button type="primary" onClick={copyRow} disabled={checkedItems.length === 0}>
           复制行
         </Button>
         <Button onClick={deleteRow} disabled={checkedItems.length === 0}>

@@ -19,6 +19,12 @@ const Day = () => {
   const checkedItems = useMemo(() => {
     return data.filter((item) => item.checkbox);
   }, [data]);
+  const totalHours = useMemo(() => {
+    return data.reduce((memo, item) => memo + Number(item.innernumber) || 0, 0);
+  }, [data]);
+  const totalOuterNumber = useMemo(() => {
+    return data.reduce((memo, item) => memo + Number(item.outernumber) || 0, 0);
+  }, [data]);
 
   const getYesterdayData = () => {
     Modal.confirm({
@@ -212,39 +218,47 @@ const Day = () => {
 
   return (
     <div className="day">
-      <h3>
-        日报
-        <span>{date}</span>
-      </h3>
-      <div className="left">
-        {day === DayEnum.today ? (
-          <div className="left">
-            <Button onClick={getYesterdayData}>昨日补填</Button>
-            <Button onClick={copyYestdayData}>复制昨日</Button>
-          </div>
-        ) : (
-          <Button onClick={returnToday}>返回今日</Button>
-        )}
-        {subscribeStatus === 0 ? (
-          <Button type="primary" onClick={subscribe}>
-            订阅
+      <div className="top">
+        <div className="date-wrapper">
+          <span className="title">日报</span>
+          <span className="date">{date}</span>
+          {day === DayEnum.yesterday && <span className="yesterday-symbol">补</span>}
+        </div>
+        <div className="work-long">
+          当前总工时<span className="highlight">{totalHours}</span>小时，总出差
+          <span className="highlight">{totalOuterNumber}</span>天
+        </div>
+      </div>
+      <div className="buttons">
+        <div className="left">
+          {day === DayEnum.today ? (
+            <>
+              <Button onClick={getYesterdayData}>昨日补填</Button>
+              <Button onClick={copyYestdayData}>复制昨日</Button>
+            </>
+          ) : (
+            <Button onClick={returnToday}>返回今日</Button>
+          )}
+          {subscribeStatus === 0 ? (
+            <Button type="primary" onClick={subscribe}>
+              订阅
+            </Button>
+          ) : (
+            <Button onClick={unsubscribe}>已订阅</Button>
+          )}
+        </div>
+        <div className="right">
+          <Button type="primary" onClick={addRow}>
+            新增
           </Button>
-        ) : (
-          <Button onClick={unsubscribe}>已订阅</Button>
-        )}
+          <Button onClick={copyRow} disabled={checkedItems.length === 0}>
+            复制行
+          </Button>
+          <Button onClick={deleteRow} disabled={checkedItems.length === 0}>
+            删除
+          </Button>
+        </div>
       </div>
-      <div className="right">
-        <Button type="primary" onClick={addRow}>
-          新增
-        </Button>
-        <Button onClick={copyRow} disabled={checkedItems.length === 0}>
-          复制行
-        </Button>
-        <Button onClick={deleteRow} disabled={checkedItems.length === 0}>
-          删除
-        </Button>
-      </div>
-
       <Table
         columns={columns}
         data={data}
