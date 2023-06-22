@@ -31,8 +31,6 @@ const Day = () => {
     Modal.confirm({
       title: '温馨提示',
       content: '您确定进行昨日补填吗？？',
-      okText: '确定',
-      cancelText: '取消',
       onOk() {
         setDay(DayEnum.yesterday);
       },
@@ -44,8 +42,6 @@ const Day = () => {
   const copyYestdayData = () => {
     Modal.confirm({
       content: '确定将昨日日报复制到下方？',
-      okText: '确定',
-      cancelText: '取消',
       async onOk() {
         let yesterdayData = await getInitData(DayEnum.yesterday);
         yesterdayData = yesterdayData.map((item) => {
@@ -102,8 +98,6 @@ const Day = () => {
     Modal.confirm({
       title: '温馨提示',
       content: '确定取消订阅？',
-      okText: '确定',
-      cancelText: '取消',
       async onOk() {
         await delSubWorKlog();
         message.success('已取消订阅');
@@ -125,8 +119,6 @@ const Day = () => {
     Modal.confirm({
       title: '温馨提示',
       content: uuids.length ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
-      okText: '确定',
-      cancelText: '取消',
       onOk() {
         const selectedIndexs = data.reduce((memo, item, index) => {
           if (item.checkbox) {
@@ -148,8 +140,6 @@ const Day = () => {
     Modal.confirm({
       title: '温馨提示',
       content: '是否复制数据到所选行下方？',
-      okText: '确定',
-      cancelText: '取消',
       onOk() {
         const selectedIndexs = checkedItems.map((item, index) => index);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
@@ -237,8 +227,6 @@ const Day = () => {
             </p>
           </>
         ),
-        okText: '确定',
-        cancelText: '取消',
         onOk() {
           if (notShowModalRef.current) {
             localStorage.setItem('notShowModal', '1');
@@ -257,8 +245,6 @@ const Day = () => {
         Modal.confirm({
           title: '温馨提示',
           content: `您确定提交${date}的日报吗？`,
-          okText: '确定',
-          cancelText: '取消',
           onOk() {
             postSubmit();
           },
