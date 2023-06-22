@@ -9,10 +9,10 @@ export const sdkConfig = {
   redirectPath: '/',
 };
 export const wxworkLogin = (params) => {
-  return get(`/api/wxwork/login?${JSON.stringify(params)}`);
+  return get(`/wxwork/login?${JSON.stringify(params)}`);
 };
 export function uniteLogin(params) {
-  return post('/api/admin/user/auth/login', params);
+  return post('/admin/user/auth/login', params);
 }
 
 export const onGetLoginParams = ({ code, state, appname }) => {

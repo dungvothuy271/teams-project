@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
-import { Button, Modal, message } from 'antd';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { Button, Checkbox, Modal, message } from 'antd';
 import dayjs from 'dayjs';
 import './day.css';
 import { getTitleList, getSubWorKlog, subWorKlog, delSubWorKlog, postListData } from '../API/api';
@@ -12,8 +12,7 @@ const Day = () => {
   const [subscribeStatus, setSubscribeStatus] = useState(false);
   const [columns, setColumns] = useState(defaultColumns);
   const date = useMemo(() => {
-    const date = getCreateAt(day);
-    return date + ' ' + getDay(date);
+    return getCreateAt(day);
   }, [day]);
   const [data, setData] = useState([]);
   const checkedItems = useMemo(() => {
@@ -25,6 +24,8 @@ const Day = () => {
   const totalOuterNumber = useMemo(() => {
     return data.reduce((memo, item) => memo + Number(item.outernumber) || 0, 0);
   }, [data]);
+  const syncGroupRef = useRef(false);
+  const notShowModalRef = useRef(false);
 
   const getYesterdayData = () => {
     Modal.confirm({
@@ -185,12 +186,11 @@ const Day = () => {
     });
   };
 
-  const submit = async () => {
-    const { group_id, name } = getUrlSearchParams(['group_id', 'name']);
+  const postSubmit = async (group_id = 0) => {
     const startAt = getCreateAt(day);
     const submitData = {
       create_at: startAt,
-      group_id: 0,
+      group_id,
       is_today: day,
       list: formatSubmitData(data),
       startAt,
@@ -203,6 +203,69 @@ const Day = () => {
       message.success('日报填写成功');
     } catch {
       //
+    }
+  };
+
+  const submit = async () => {
+    const { group_id } = getUrlSearchParams(['group_id', 'name']);
+    if (group_id) {
+      if (localStorage.getItem('notShowModal') === '1') {
+        postSubmit(Number(group_id));
+        return;
+      }
+      Modal.confirm({
+        title: '您确定提交该操作吗？',
+        content: (
+          <>
+            <p>
+              <Checkbox
+                onChange={(e) => {
+                  syncGroupRef.current = e.target.checked;
+                }}
+              >
+                同步至群聊：Teams项目组
+              </Checkbox>
+            </p>
+            <p>
+              <Checkbox
+                onChange={(e) => {
+                  notShowModalRef.current = e.target.checked;
+                }}
+              >
+                下回不在提示
+              </Checkbox>
+            </p>
+          </>
+        ),
+        okText: '确定',
+        cancelText: '取消',
+        onOk() {
+          if (notShowModalRef.current) {
+            localStorage.setItem('notShowModal', '1');
+          }
+
+          if (syncGroupRef.current) {
+            postSubmit(Number(group_id));
+          } else {
+            postSubmit();
+          }
+        },
+      });
+    } else {
+      // 网络时间和填报时间是否一致
+      if (day === DayEnum.today && getCreateAt(DayEnum.today) !== date) {
+        Modal.confirm({
+          title: '温馨提示',
+          content: `您确定提交${date}的日报吗？`,
+          okText: '确定',
+          cancelText: '取消',
+          onOk() {
+            postSubmit();
+          },
+        });
+      } else {
+        postSubmit();
+      }
     }
   };
 
@@ -221,7 +284,7 @@ const Day = () => {
       <div className="top">
         <div className="date-wrapper">
           <span className="title">日报</span>
-          <span className="date">{date}</span>
+          <span className="date">{date + getDay(date)}</span>
           {day === DayEnum.yesterday && <span className="yesterday-symbol">补</span>}
         </div>
         <div className="work-long">

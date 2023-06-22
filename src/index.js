@@ -12,15 +12,15 @@ const { wxworkParams, uniteParams } = onGetLoginParams(backFetchQuery(window.loc
 
 const container = document.getElementById('root');
 const root = createRoot(container);
-// const result = openAuth(
-//   sdkConfig,
-//   () => wxworkLogin(wxworkParams),
-//   () => uniteLogin(uniteParams),
-//   (e, text) => {
-//     console.log(e, text, 'e');
-//   },
-// );
-// console.log('123456798', result);
+const result = openAuth(
+  sdkConfig,
+  () => wxworkLogin(wxworkParams),
+  () => uniteLogin(uniteParams),
+  (e, text) => {
+    console.log(e, text, 'e');
+  },
+);
+console.log('123456798', result);
 root.render(
   <React.StrictMode>
     <Provider store={store}>

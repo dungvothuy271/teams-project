@@ -26,7 +26,7 @@ export const getDay = (date) => {
 
 // group_id, name
 export const getUrlSearchParams = (arr) => {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams(window.location.search);
   return arr.reduce((memo, field) => {
     memo[field] = params.get(field);
 
