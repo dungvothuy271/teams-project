@@ -11,7 +11,7 @@ import {
   postWorkTimeList,
 } from '../../API/api';
 
-const TableComponent = ({ data, columns, onColumnsChange, onDataChange }) => {
+const TableComponent = ({ data, columns, onColumnsChange = () => {}, onDataChange = () => {} }) => {
   const optionsMap = useRef({});
   const projectOptionsRef = useRef({});
   const projectColName = 'projectname';

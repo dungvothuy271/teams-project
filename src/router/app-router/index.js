@@ -5,6 +5,7 @@ import Home from '../../page/home';
 // import Day from '../../form/day';
 import Day from '../../page/day';
 import Week from '../../page/week';
+import Detail from '../../page/detail';
 
 export const routes = [
   {
@@ -15,12 +16,14 @@ export const routes = [
   {
     path: '/day',
     element: <Day />,
-    // loader: dayLoader,
   },
   {
     path: '/week',
     element: <Week />,
-    // loader: dayLoader,
+  },
+  {
+    path: '/detail',
+    element: <Detail />,
   },
   // {
   //   path: '/login',

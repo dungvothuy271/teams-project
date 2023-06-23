@@ -1,0 +1,64 @@
+import React, { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
+import Table from '../components/TableComponent';
+import { getCreateAt, getRangeDayOfWeek, getUrlSearchParams } from '../utils';
+import { getTitleList } from '../API/api';
+import { columns as defaultColumns, DayEnum } from '../utils/data';
+
+const Detail = () => {
+  const [data, setData] = useState([]);
+  const { type } = getUrlSearchParams(['type']);
+  const columns = defaultColumns.map((column) => ({
+    ...column,
+    disabled: true,
+  }));
+  const getDayParams = () => {
+    const startAt = getCreateAt(DayEnum.today);
+    const endAt = startAt;
+    return {
+      type: '日报',
+      startAt,
+      endAt,
+    };
+  };
+
+  const getWeekParams = () => {
+    const dateRange = getRangeDayOfWeek(dayjs().format('YYYY-MM-DD'));
+    const startAt = dateRange[0];
+    const endAt = dateRange[0];
+    return {
+      type: '周报',
+      startAt,
+      endAt,
+    };
+  };
+  // 获取表格默认数据
+  const getInitData = async () => {
+    let params = {};
+    // 日报
+    if (type === 'day') {
+      params = getDayParams();
+    } else if (type === 'week') {
+      params = getWeekParams();
+    } else {
+      throw new Error('请传入正确的type类型');
+    }
+
+    const res = await getTitleList(params);
+    const resData = res.data.sourceData;
+
+    setData(resData);
+  };
+
+  useEffect(() => {
+    getInitData();
+  }, []);
+
+  return (
+    <div className="detail" style={{ padding: '10px' }}>
+      <Table data={data} columns={columns} />
+    </div>
+  );
+};
+
+export default Detail;
