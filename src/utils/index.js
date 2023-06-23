@@ -1,5 +1,8 @@
 import dayjs from 'dayjs';
+import isBetween from 'dayjs/plugin/isBetween';
 import { DayEnum } from './data';
+
+dayjs.extend(isBetween);
 
 export const getLastPath = (location) => {
   const { pathname } = location;
@@ -18,10 +21,67 @@ export const getCreateAt = (day, isChina = false) => {
 
 // 星期几
 export const getDay = (date) => {
-  const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   const day = dayjs(date).day();
 
   return days[day];
+};
+
+export function getWeekOfMonth(str) {
+  function getWeekFromDate(date) {
+    // 将字符串转为标准时间格式
+    let w = date.getDay(); //周几
+    if (w === 0) {
+      w = 7;
+    }
+    let week = Math.ceil((date.getDate() + 6 - w) / 7) - 1;
+    return week;
+  }
+  // 将字符串转为标准时间格式
+  let str2 = Date.parse(str);
+  let date = new Date(str2);
+  let month = date.getMonth() + 1;
+  let week = getWeekFromDate(date);
+  if (week === 0) {
+    //第0周归于上月的最后一周
+    month = date.getMonth();
+    let dateLast = new Date();
+    let dayLast = new Date(dateLast.getFullYear(), dateLast.getMonth(), 0).getDate();
+    let timestamp = new Date(new Date().getFullYear(), new Date().getMonth() - 1, dayLast);
+    week = getWeekFromDate(new Date(timestamp));
+  }
+  let time = month + '月第' + week + '周';
+  return time;
+}
+
+export const getIsCurrentWeek = (date) => {
+  const currentWeekStart = dayjs().startOf('week').add(1, 'day');
+  const currentWeekEnd = dayjs().endOf('week').add(1, 'day');
+  const _isCurrentWeek = dayjs(date).isBetween(currentWeekStart, currentWeekEnd, 'day', '[]');
+
+  return _isCurrentWeek;
+};
+
+// 给定一个日期，返回这个日期内所属的一周范围
+export const getRangeDayOfWeek = (date) => {
+  const isCurrentWeek = getIsCurrentWeek(date);
+  if (isCurrentWeek) {
+    const time = dayjs(date).startOf('week').add(1, 'd');
+
+    return [time.format('YYYY-MM-DD'), getCreateAt(DayEnum.today)];
+  } else {
+    const startTime = dayjs(date).subtract(1, 'day').startOf('week').add(1, 'day');
+
+    return [startTime.format('YYYY-MM-DD'), startTime.add(6, 'day').format('YYYY-MM-DD')];
+  }
+};
+
+// 当前时间是否在【周一，周三】之间
+export const isWithinWeek = () => {
+  const monday = dayjs().startOf('week').add(1, 'day');
+  const thesday = monday.add(2, 'day');
+
+  return dayjs().isBetween(monday, thesday, 'day', '[]');
 };
 
 // group_id, name

@@ -19,10 +19,10 @@ const Day = () => {
     return data.filter((item) => item.checkbox);
   }, [data]);
   const totalHours = useMemo(() => {
-    return data.reduce((memo, item) => memo + Number(item.innernumber) || 0, 0);
+    return data.reduce((memo, item) => memo + Number(item.innernumber || 0), 0);
   }, [data]);
   const totalOuterNumber = useMemo(() => {
-    return data.reduce((memo, item) => memo + Number(item.outernumber) || 0, 0);
+    return data.reduce((memo, item) => memo + Number(item.outernumber || 0), 0);
   }, [data]);
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
@@ -43,7 +43,7 @@ const Day = () => {
     Modal.confirm({
       content: '确定将昨日日报复制到下方？',
       async onOk() {
-        let yesterdayData = await getInitData(DayEnum.yesterday);
+        let yesterdayData = await getInitData(DayEnum.yesterday, true);
         yesterdayData = yesterdayData.map((item) => {
           return {
             ...item,
@@ -56,7 +56,7 @@ const Day = () => {
   };
 
   // 获取表格默认数据
-  const getInitData = async (_day) => {
+  const getInitData = async (_day, isCopy = false) => {
     let startAt = 0;
     let endAt = 0;
     if (_day === DayEnum.today) {
@@ -69,17 +69,20 @@ const Day = () => {
       startAt,
       endAt,
     });
-    const _data =
-      res.data.sourceData.length === 0
-        ? [{ create_at: startAt }, { create_at: startAt }]
-        : res.data.sourceData.map((item) => {
-            return {
-              ...item,
-              create_at: getCreateAt(_day),
-            };
-          });
-
-    return _data;
+    const resData = res.data.sourceData;
+    if (resData.length === 0) {
+      if (isCopy) {
+        return [];
+      } else {
+        return [{ create_at: startAt }, { create_at: startAt }];
+      }
+    }
+    return resData.map((item) => {
+      return {
+        ...item,
+        create_at: getCreateAt(_day),
+      };
+    });
   };
 
   // 获取订阅状态
@@ -144,7 +147,7 @@ const Day = () => {
         const selectedIndexs = checkedItems.map((item, index) => index);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
         const rowsData = selectedIndexs.map((index) => {
-          return { ...data[index] };
+          return { ...data[index], create_at: getCreateAt(DayEnum.today) };
         });
         data.splice(lastIndex + 1, 0, ...rowsData);
 
@@ -169,7 +172,7 @@ const Day = () => {
       if (item.outernumber) {
         item.outernumber = Number(item.outernumber);
       }
-      item.if_same = item.if_same ? 0 : 1;
+      item.if_same = item.if_same ? 1 : 0;
       delete item.create_at;
 
       return item;
@@ -274,8 +277,21 @@ const Day = () => {
           {day === DayEnum.yesterday && <span className="yesterday-symbol">补</span>}
         </div>
         <div className="work-long">
-          当前总工时<span className="highlight">{totalHours}</span>小时，总出差
-          <span className="highlight">{totalOuterNumber}</span>天
+          {totalHours <= 24 ? (
+            <span>
+              当前总工时<span className="highlight">{totalHours}</span>小时，
+            </span>
+          ) : (
+            <span className="red">当前总工时超过24小时，</span>
+          )}
+          {totalOuterNumber <= 1 ? (
+            <span>
+              总出差
+              <span className="highlight">{totalOuterNumber}</span>天
+            </span>
+          ) : (
+            <span className="red">当前总出差超过1天！</span>
+          )}
         </div>
       </div>
       <div className="buttons">

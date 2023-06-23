@@ -24,6 +24,9 @@
 .top .work-long .highlight {
   color: #007aeb;
 }
+.top .work-long .red {
+  color: #eb4100;
+}
 .top .yesterday-symbol {
   width: 18px;
   height: 18px;

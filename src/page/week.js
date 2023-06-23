@@ -1,121 +1,99 @@
-import { useState, useEffect, useMemo } from 'react';
-import { Button, Modal, message } from 'antd';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { DatePicker, Button, Checkbox, Modal, message } from 'antd';
 import dayjs from 'dayjs';
 import './week.css';
-import { getTitleList, getSubWorKlog, subWorKlog, delSubWorKlog, postListData } from '../API/api';
+import { getTitleList, postListData } from '../API/api';
 import Table from '../components/TableComponent';
-import { columns as defaultColumns } from '../utils/data';
-
-const DayEnum = {
-  yesterday: 0,
-  today: 1,
-};
+import { columns as defaultColumns, DayEnum } from '../utils/data';
+import {
+  getCreateAt,
+  getRangeDayOfWeek,
+  getUrlSearchParams,
+  getDay,
+  getIsCurrentWeek,
+  getWeekOfMonth,
+  isWithinWeek,
+} from '../utils';
 
 const Day = () => {
-  const [day, setDay] = useState(DayEnum.today);
-  const [subscribeStatus, setSubscribeStatus] = useState(false);
   const [columns, setColumns] = useState(defaultColumns);
-  const date = useMemo(() => {
-    if (day === DayEnum.today) {
-      return dayjs().format('YYYY-MM-DD');
-    } else {
-      return dayjs().subtract(1, 'd').format('YYYY-MM-DD');
-    }
-  }, [day]);
+
+  const [selectedDate, setSelectedDate] = useState(getCreateAt(DayEnum.today));
   const [data, setData] = useState([]);
   const checkedItems = useMemo(() => {
     return data.filter((item) => item.checkbox);
   }, [data]);
+  const totalHours = useMemo(() => {
+    return data.reduce((memo, item) => memo + Number(item.innernumber || 0), 0);
+  }, [data]);
+  const totalOuterNumber = useMemo(() => {
+    return data.reduce((memo, item) => memo + Number(item.outernumber || 0), 0);
+  }, [data]);
+  const dateRange = useMemo(() => {
+    return getRangeDayOfWeek(selectedDate);
+  }, [selectedDate]);
+  const isCurrentWeek = useMemo(() => {
+    return getIsCurrentWeek(selectedDate);
+  }, [selectedDate]);
+  const syncGroupRef = useRef(false);
+  const notShowModalRef = useRef(false);
 
-  const getYesterdayData = () => {
+  const copyLastWeekData = () => {
     Modal.confirm({
       title: '温馨提示',
-      content: '您确定进行昨日补填吗？？',
-      okText: '确定',
-      cancelText: '取消',
-      onOk() {
-        setDay(DayEnum.yesterday);
-      },
-    });
-  };
-  const returnToday = () => {
-    setDay(DayEnum.today);
-  };
-  const copyYestdayData = () => {
-    Modal.confirm({
-      content: '确定将昨日日报复制到下方？',
-      okText: '确定',
-      cancelText: '取消',
-      onOk() {
-        // setDay(0);
-        // setToday(day2string(new Date(t - day2ms(1))));
-      },
-      onCancel() {
-        console.log('Cancel');
+      content: '确定将上周周报复制到下方？',
+      async onOk() {
+        const lastWeekDate = dayjs().startOf('week').subtract(1, 'day').format('YYYY-MM-DD');
+        let lastWeekData = await getInitData(lastWeekDate, true);
+        lastWeekData = lastWeekData.map((item) => {
+          return {
+            ...item,
+            // create_at: getCreateAt(DayEnum.today),
+          };
+        });
+        setData(data.concat(lastWeekData));
       },
     });
   };
 
   // 获取表格默认数据
-  const getInitData = async (_day) => {
-    let startAt = 0;
-    let endAt = 0;
-    if (_day === DayEnum.today) {
-      endAt = startAt = dayjs().format('YYYY-MM-DD');
-    } else {
-      endAt = startAt = dayjs().subtract(1, 'd').format('YYYY-MM-DD');
-    }
+  const getInitData = async (date, isCopy = false) => {
+    const [startAt] = getRangeDayOfWeek(date);
+    const endAt = startAt;
+    const createAt = getCreateAt(DayEnum.today);
     const res = await getTitleList({
-      type: '日报',
+      type: '周',
       startAt,
       endAt,
     });
-    const _data =
-      res.data.sourceData.length === 0
-        ? [{ create_at: startAt }, { create_at: startAt }]
-        : res.data.sourceData;
-    setData(_data);
-  };
-
-  // 获取订阅状态
-  const getSubscribeStatus = async () => {
-    const res = await getSubWorKlog();
-    setSubscribeStatus(res.data.isSubscribe);
-  };
-
-  const subscribe = async () => {
-    await subWorKlog();
-    message.success('订阅成功');
-    getSubscribeStatus();
-  };
-
-  const unsubscribe = async () => {
-    Modal.confirm({
-      title: '温馨提示',
-      content: '确定取消订阅？',
-      okText: '确定',
-      cancelText: '取消',
-      async onOk() {
-        await delSubWorKlog();
-        message.success('已取消订阅');
-        getSubscribeStatus();
-      },
+    const resData = res.data.sourceData;
+    if (resData.length === 0) {
+      if (isCopy) {
+        return [];
+      } else {
+        return [{ create_at: createAt }, { create_at: createAt }];
+      }
+    }
+    return resData.map((item) => {
+      return {
+        ...item,
+      };
     });
   };
 
   const addRow = () => {
-    console.log('add');
-    setData([...data, {}]);
-    // setRow(++row);
-    console.log(data);
+    setData([
+      ...data,
+      {
+        create_at: getCreateAt(DayEnum.today),
+      },
+    ]);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
     Modal.confirm({
       title: '温馨提示',
       content: uuids.length ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
-      okText: '确定',
-      cancelText: '取消',
       onOk() {
         const selectedIndexs = data.reduce((memo, item, index) => {
           if (item.checkbox) {
@@ -137,13 +115,11 @@ const Day = () => {
     Modal.confirm({
       title: '温馨提示',
       content: '是否复制数据到所选行下方？',
-      okText: '确定',
-      cancelText: '取消',
       onOk() {
         const selectedIndexs = checkedItems.map((item, index) => index);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
         const rowsData = selectedIndexs.map((index) => {
-          return { ...data[index] };
+          return { ...data[index], create_at: getCreateAt(DayEnum.today) };
         });
         data.splice(lastIndex + 1, 0, ...rowsData);
 
@@ -160,66 +136,183 @@ const Day = () => {
     setColumns(columns);
   };
 
-  const submit = async () => {
-    const params = new URLSearchParams();
-    const group_id = params.get('group_id');
-    const name = params.get('name');
+  const formatSubmitData = (data) => {
+    return data.map((item) => {
+      if (item.innernumber) {
+        item.innernumber = Number(item.innernumber);
+      }
+      if (item.outernumber) {
+        item.outernumber = Number(item.outernumber);
+      }
+      item.if_same = item.if_same ? 1 : 0;
+      delete item.create_at;
+
+      return item;
+    });
+  };
+
+  const postSubmit = async (group_id = 0) => {
+    const createAt = getCreateAt(DayEnum.today);
+    const endAt = dayjs().endOf('week').add(1, 'day').format('YYYY-MM-DD');
     const submitData = {
-      //   create_at: dayjs().format('YYYY-MM-DD'),
-      //   group_id: 0,
-      //   is_today: 0,
-      list: data,
-      //   startAt: 'string',
-      //   endAt: 'string',
-      //   time_period: 'string',
-      type: '日报',
+      create_at: createAt,
+      group_id,
+      is_today: 1,
+      list: formatSubmitData(data),
+      startAt: dateRange[0],
+      //   endAt: dateRange[1],
+      endAt,
+      time_period: getCreateAt(DayEnum.today, true),
+      type: '周报',
     };
-    await postListData(submitData);
+    try {
+      await postListData(submitData);
+      message.success('周报填写成功');
+    } catch {
+      //
+    }
+  };
+
+  const submitModal = () => {
+    const { group_id } = getUrlSearchParams(['group_id', 'name']);
+    if (group_id) {
+      if (localStorage.getItem('notShowModal') === '1') {
+        postSubmit(Number(group_id));
+        return;
+      }
+      Modal.confirm({
+        title: '您确定提交该操作吗？',
+        content: (
+          <>
+            <p>
+              <Checkbox
+                onChange={(e) => {
+                  syncGroupRef.current = e.target.checked;
+                }}
+              >
+                同步至群聊：Teams项目组
+              </Checkbox>
+            </p>
+            <p>
+              <Checkbox
+                onChange={(e) => {
+                  notShowModalRef.current = e.target.checked;
+                }}
+              >
+                下回不在提示
+              </Checkbox>
+            </p>
+          </>
+        ),
+        onOk() {
+          if (notShowModalRef.current) {
+            localStorage.setItem('notShowModal', '1');
+          }
+
+          if (syncGroupRef.current) {
+            postSubmit(Number(group_id));
+          } else {
+            postSubmit();
+          }
+        },
+      });
+    } else {
+      postSubmit();
+    }
+  };
+
+  const submit = async () => {
+    if (isWithinWeek()) {
+      Modal.confirm({
+        title: '温馨提示',
+        content: '本周暂未结束（周一~周日），确定要现在填写本周周报吗？',
+        onOk() {
+          submitModal();
+        },
+      });
+    } else {
+      submitModal();
+    }
+  };
+
+  const handleWeekChange = (_dayjs) => {
+    const d = dayjs(_dayjs).format('YYYY-MM-DD');
+    setSelectedDate(d);
+  };
+
+  const customFormat = (value) => {
+    const weekStr = getWeekOfMonth(value.format('YYYY-MM-DD'));
+    return value.format(`YYYY年`) + `${weekStr}`;
+  };
+
+  const disabledDate = (current) => {
+    return current <= dayjs().subtract(1, 'M') || current >= dayjs().endOf('week').add(1, 'day');
   };
 
   useEffect(() => {
-    getInitData(day);
-  }, [day]);
+    getInitData(selectedDate).then((_data) => {
+      setData(_data);
+    });
+  }, [selectedDate]);
 
   useEffect(() => {
-    getSubscribeStatus();
+    // console.log(isWithinWeek(), 'ddddd');
   }, []);
 
   return (
     <div className="week">
-      <h3>
-        周报
-        <span>{date}</span>
-      </h3>
-      <div className="left">
-        {day === DayEnum.today ? (
-          <div className="left">
-            <Button onClick={getYesterdayData}>昨日补填</Button>
-            <Button onClick={copyYestdayData}>复制昨日</Button>
-          </div>
-        ) : (
-          <Button onClick={returnToday}>返回今日</Button>
-        )}
-        {subscribeStatus === 0 ? (
-          <Button type="primary" onClick={subscribe}>
-            订阅
+      <div className="top">
+        <div className="date-wrapper">
+          <span className="title">周报</span>
+          <span className="date">
+            {`${dateRange[0]}（${getDay(dateRange[0])}）- ${dateRange[1]}（${getDay(
+              dateRange[1],
+            )}）`}
+          </span>
+        </div>
+        <div className="work-long">
+          {totalHours <= 7 * 24 ? (
+            <span>
+              截止今日，您本周总工时<span className="highlight">{totalHours}</span>小时，
+            </span>
+          ) : (
+            <span className="red"> 截止今日，您本周总工时超过7*24小时，</span>
+          )}
+          {totalOuterNumber <= 7 ? (
+            <span>
+              总出差
+              <span className="highlight">{totalOuterNumber}</span>天
+            </span>
+          ) : (
+            <span className="red">总出差超过7天！</span>
+          )}
+        </div>
+      </div>
+      <div className="buttons">
+        <div className="left">
+          <span className="picker-label">选择日期</span>
+          <DatePicker
+            style={{ width: '200px', marginRight: '10px' }}
+            value={dayjs(selectedDate)}
+            picker="week"
+            disabledDate={disabledDate}
+            onChange={handleWeekChange}
+            format={customFormat}
+          />
+          {isCurrentWeek && <Button onClick={copyLastWeekData}>复制上周</Button>}
+        </div>
+        <div className="right">
+          <Button type="primary" onClick={addRow}>
+            新增
           </Button>
-        ) : (
-          <Button onClick={unsubscribe}>已订阅</Button>
-        )}
+          <Button onClick={copyRow} disabled={checkedItems.length === 0}>
+            复制行
+          </Button>
+          <Button onClick={deleteRow} disabled={checkedItems.length === 0}>
+            删除
+          </Button>
+        </div>
       </div>
-      <div className="right">
-        <Button type="primary" onClick={addRow}>
-          新增
-        </Button>
-        <Button onClick={copyRow} disabled={checkedItems.length === 0}>
-          复制行
-        </Button>
-        <Button onClick={deleteRow} disabled={checkedItems.length === 0}>
-          删除
-        </Button>
-      </div>
-
       <Table
         columns={columns}
         data={data}

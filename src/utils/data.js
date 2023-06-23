@@ -131,3 +131,7 @@ export const DayEnum = {
   yesterday: 0,
   today: 1,
 };
+export const WeekEnum = {
+  last: 0,
+  current: 1,
+};

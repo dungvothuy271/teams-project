@@ -4,7 +4,7 @@ import Home from '../../page/home';
 // import ErrPage from '../..//pages/error';
 // import Day from '../../form/day';
 import Day from '../../page/day';
-// import Week from '../../form/week'; //'./form/week';
+import Week from '../../page/week';
 
 export const routes = [
   {
@@ -17,11 +17,11 @@ export const routes = [
     element: <Day />,
     // loader: dayLoader,
   },
-  // {
-  //   path: '/week',
-  //   element: <Week />,
-  //   // loader: dayLoader,
-  // },
+  {
+    path: '/week',
+    element: <Week />,
+    // loader: dayLoader,
+  },
   // {
   //   path: '/login',
   //   auth: false,
