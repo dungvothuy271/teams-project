@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { DatePicker, Button, Checkbox, Modal, message } from 'antd';
+import { Skeleton, DatePicker, Button, Checkbox, Modal, message } from 'antd';
 import dayjs from 'dayjs';
 import './week.css';
 import { getTitleList, postListData } from '../API/api';
@@ -17,9 +17,10 @@ import {
 
 const Day = () => {
   const [columns, setColumns] = useState(defaultColumns);
-
   const [selectedDate, setSelectedDate] = useState(getCreateAt(DayEnum.today));
   const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [submitLoading, setSubmitLoading] = useState(false);
   const checkedItems = useMemo(() => {
     return data.filter((item) => item.checkbox);
   }, [data]);
@@ -61,24 +62,29 @@ const Day = () => {
     const [startAt] = getRangeDayOfWeek(date);
     const endAt = startAt;
     const createAt = getCreateAt(DayEnum.today);
-    const res = await getTitleList({
-      type: '周',
-      startAt,
-      endAt,
-    });
-    const resData = res.data.sourceData;
-    if (resData.length === 0) {
-      if (isCopy) {
-        return [];
-      } else {
-        return [{ create_at: createAt }, { create_at: createAt }];
+    try {
+      setLoading(true);
+      const res = await getTitleList({
+        type: '周',
+        startAt,
+        endAt,
+      });
+      const resData = res.data.sourceData;
+      if (resData.length === 0) {
+        if (isCopy) {
+          return [];
+        } else {
+          return [{ create_at: createAt }, { create_at: createAt }];
+        }
       }
+      return resData.map((item) => {
+        return {
+          ...item,
+        };
+      });
+    } finally {
+      setLoading(false);
     }
-    return resData.map((item) => {
-      return {
-        ...item,
-      };
-    });
   };
 
   const addRow = () => {
@@ -166,10 +172,13 @@ const Day = () => {
       type: '周报',
     };
     try {
+      setSubmitLoading(true);
       await postListData(submitData);
       message.success('周报填写成功');
     } catch {
       //
+    } finally {
+      setSubmitLoading(false);
     }
   };
 
@@ -313,13 +322,18 @@ const Day = () => {
           </Button>
         </div>
       </div>
-      <Table
-        columns={columns}
-        data={data}
-        onColumnsChange={handleColumnsChange}
-        onDataChange={handleDataChange}
-      />
-      <Button type="primary" className="submit" onClick={submit}>
+      {loading ? (
+        <Skeleton />
+      ) : (
+        <Table
+          columns={columns}
+          data={data}
+          onColumnsChange={handleColumnsChange}
+          onDataChange={handleDataChange}
+        />
+      )}
+
+      <Button loading={submitLoading} type="primary" className="submit" onClick={submit}>
         提交
       </Button>
     </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Skeleton } from 'antd';
 import dayjs from 'dayjs';
 import Table from '../components/TableComponent';
 import { getCreateAt, getRangeDayOfWeek, getUrlSearchParams } from '../utils';
@@ -7,6 +8,7 @@ import { columns as defaultColumns, DayEnum } from '../utils/data';
 
 const Detail = () => {
   const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
   const { type } = getUrlSearchParams(['type']);
   const columns = defaultColumns.map((column) => ({
     ...column,
@@ -43,11 +45,15 @@ const Detail = () => {
     } else {
       throw new Error('请传入正确的type类型');
     }
+    try {
+      setLoading(true);
+      const res = await getTitleList(params);
+      const resData = res.data.sourceData;
 
-    const res = await getTitleList(params);
-    const resData = res.data.sourceData;
-
-    setData(resData);
+      setData(resData);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -56,7 +62,7 @@ const Detail = () => {
 
   return (
     <div className="detail" style={{ padding: '10px' }}>
-      <Table data={data} columns={columns} />
+      {loading ? <Skeleton /> : <Table data={data} columns={columns} />}
     </div>
   );
 };
