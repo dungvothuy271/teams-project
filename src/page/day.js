@@ -154,7 +154,6 @@ const Day = () => {
   };
 
   const handleProjectChange = async (values, options) => {
-    // const titleOptions = getTitleOptions(values);
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       await getOptionsByTaskName(options.name);
     let targetRowData = values[options.rowIndex];
@@ -168,7 +167,6 @@ const Day = () => {
         node_phase: phaseOptions,
         node_category: categoryOptions,
         projectrole: roleOptions,
-        // title: titleOptions,
       },
     };
     values[options.rowIndex] = targetRowData;
@@ -197,8 +195,8 @@ const Day = () => {
         outernumber: Number(item.outernumber || 0),
         if_same: item.if_same ? 1 : 0,
         create_at: date,
-        startAt: date,
-        endAt: date,
+        // startAt: date,
+        // endAt: date,
       };
     });
   };

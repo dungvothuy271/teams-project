@@ -15,6 +15,7 @@ import {
   isWithinWeek,
   formatTableSelectData,
   formatDate,
+  getDateWithHms,
 } from '../utils';
 import { useRowData } from '../hooks';
 
@@ -40,7 +41,8 @@ const Day = () => {
   }, [selectedDate]);
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
-  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName } = useRowData();
+  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTitleOptions } =
+    useRowData();
   const columns = useMemo(() => {
     return getColumns(true);
   }, []);
@@ -141,7 +143,7 @@ const Day = () => {
   };
 
   const handleProjectChange = async (values, options) => {
-    const { moduleOptions, phaseOptions, categoryOptions, roleOptions, titleOptions } =
+    const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       await getOptionsByTaskName(options.name);
     let targetRowData = values[options.rowIndex];
     const defaultRowData = await getDefaultRowData(DayEnum.today, options.name);
@@ -154,7 +156,6 @@ const Day = () => {
         node_phase: phaseOptions,
         node_category: categoryOptions,
         projectrole: roleOptions,
-        title: titleOptions,
       },
     };
     values[options.rowIndex] = targetRowData;
@@ -175,17 +176,15 @@ const Day = () => {
   };
 
   const formatSubmitData = (data) => {
+    const date = getDateWithHms();
     return data.map((item) => {
-      if (item.innernumber) {
-        item.innernumber = Number(item.innernumber);
-      }
-      if (item.outernumber) {
-        item.outernumber = Number(item.outernumber);
-      }
-      item.if_same = item.if_same ? 1 : 0;
-      delete item.create_at;
-
-      return item;
+      return {
+        ...item,
+        innernumber: Number(item.innernumber || 0),
+        outernumber: Number(item.outernumber || 0),
+        if_same: item.if_same ? 1 : 0,
+        create_at: date,
+      };
     });
   };
 
@@ -292,10 +291,10 @@ const Day = () => {
 
   const setSelectOptionsByData = async (_data) => {
     const projectOptions = await getProjectOptions();
-
+    const titleOptions = getTitleOptions(_data);
     const newData = await Promise.all(
       _data.map(async (item) => {
-        const { moduleOptions, phaseOptions, categoryOptions, roleOptions, titleOptions } =
+        const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
           await getOptionsByTaskName(item.projectname);
         return {
           ...item,
