@@ -2,15 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { Skeleton } from 'antd';
 import dayjs from 'dayjs';
 import Table from '../components/TableComponent';
-import { getCreateAt, getRangeDayOfWeek, getUrlSearchParams } from '../utils';
+import {
+  getCreateAt,
+  getRangeDayOfWeek,
+  getUrlSearchParams,
+  formatTableSelectData,
+  formatDate,
+} from '../utils';
 import { getTitleList } from '../API/api';
-import { columns as defaultColumns, DayEnum } from '../utils/data';
+import { getColumns, DayEnum } from '../utils/data';
 
 const Detail = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const { type } = getUrlSearchParams(['type']);
-  const columns = defaultColumns.map((column) => ({
+  const columns = getColumns(type === 'week').map((column) => ({
     ...column,
     disabled: true,
   }));
@@ -48,8 +54,12 @@ const Detail = () => {
     try {
       setLoading(true);
       const res = await getTitleList(params);
-      const resData = res.data.sourceData;
-
+      let resData = res.data.sourceData;
+      resData = formatTableSelectData(resData);
+      resData = resData.map((item) => ({
+        ...item,
+        create_at: formatDate(item.create_at),
+      }));
       setData(resData);
     } finally {
       setLoading(false);

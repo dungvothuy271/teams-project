@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import './week.css';
 import { getTitleList, postListData } from '../API/api';
 import Table from '../components/TableComponent';
-import { columns as defaultColumns, DayEnum } from '../utils/data';
+import { DayEnum, getColumns, logCategoryOptions } from '../utils/data';
 import {
   getCreateAt,
   getRangeDayOfWeek,
@@ -13,10 +13,12 @@ import {
   getIsCurrentWeek,
   getWeekOfMonth,
   isWithinWeek,
+  formatTableSelectData,
+  formatDate,
 } from '../utils';
+import { useRowData } from '../hooks';
 
 const Day = () => {
-  const [columns, setColumns] = useState(defaultColumns);
   const [selectedDate, setSelectedDate] = useState(getCreateAt(DayEnum.today));
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -38,6 +40,10 @@ const Day = () => {
   }, [selectedDate]);
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
+  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName } = useRowData();
+  const columns = useMemo(() => {
+    return getColumns(true);
+  }, []);
 
   const copyLastWeekData = () => {
     Modal.confirm({
@@ -61,25 +67,26 @@ const Day = () => {
   const getInitData = async (date, isCopy = false) => {
     const [startAt] = getRangeDayOfWeek(date);
     const endAt = startAt;
-    const createAt = getCreateAt(DayEnum.today);
     try {
       setLoading(true);
       const res = await getTitleList({
-        type: '周',
+        type: '周报',
         startAt,
         endAt,
       });
       const resData = res.data.sourceData;
       if (resData.length === 0) {
-        if (isCopy) {
+        if (isCopy || !isCurrentWeek) {
           return [];
         } else {
-          return [{ create_at: createAt }, { create_at: createAt }];
+          const defaultRowData = await getDefaultRowData(DayEnum.today);
+          return [{ ...defaultRowData }, { ...defaultRowData }];
         }
       }
-      return resData.map((item) => {
+      return formatTableSelectData(resData).map((item) => {
         return {
           ...item,
+          create_at: formatDate(item.create_at),
         };
       });
     } finally {
@@ -87,13 +94,10 @@ const Day = () => {
     }
   };
 
-  const addRow = () => {
-    setData([
-      ...data,
-      {
-        create_at: getCreateAt(DayEnum.today),
-      },
-    ]);
+  const addRow = async () => {
+    let newRowData = await getDefaultRowData(DayEnum.today);
+    newRowData = await setSelectOptionsByData([newRowData]);
+    setData([...data, ...newRowData]);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
@@ -122,7 +126,9 @@ const Day = () => {
       title: '温馨提示',
       content: '是否复制数据到所选行下方？',
       onOk() {
-        const selectedIndexs = checkedItems.map((item, index) => index);
+        const selectedIndexs = data
+          .map((item, index) => (item.checkbox ? index : false))
+          .filter(Boolean);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
         const rowsData = selectedIndexs.map((index) => {
           return { ...data[index], create_at: getCreateAt(DayEnum.today) };
@@ -134,12 +140,38 @@ const Day = () => {
     });
   };
 
-  const handleDataChange = (values) => {
-    setData(values);
+  const handleProjectChange = async (values, options) => {
+    const { moduleOptions, phaseOptions, categoryOptions, roleOptions, titleOptions } =
+      await getOptionsByTaskName(options.name);
+    let targetRowData = values[options.rowIndex];
+    const defaultRowData = await getDefaultRowData(DayEnum.today, options.name);
+    targetRowData = {
+      ...targetRowData,
+      ...defaultRowData,
+      selectOptions: {
+        ...targetRowData.selectOptions,
+        module: moduleOptions,
+        node_phase: phaseOptions,
+        node_category: categoryOptions,
+        projectrole: roleOptions,
+        title: titleOptions,
+      },
+    };
+    values[options.rowIndex] = targetRowData;
+
+    return values;
   };
 
-  const handleColumnsChange = (columns) => {
-    setColumns(columns);
+  const handleDataChange = async (values, options) => {
+    if (!options.name) {
+      setData(values);
+    } else {
+      const _data = await handleProjectChange(values, options);
+      setData([..._data]);
+      setTimeout(() => {
+        setData([..._data]);
+      }, 50);
+    }
   };
 
   const formatSubmitData = (data) => {
@@ -258,15 +290,40 @@ const Day = () => {
     return current <= dayjs().subtract(1, 'M') || current >= dayjs().endOf('week').add(1, 'day');
   };
 
-  useEffect(() => {
-    getInitData(selectedDate).then((_data) => {
-      setData(_data);
-    });
-  }, [selectedDate]);
+  const setSelectOptionsByData = async (_data) => {
+    const projectOptions = await getProjectOptions();
+
+    const newData = await Promise.all(
+      _data.map(async (item) => {
+        const { moduleOptions, phaseOptions, categoryOptions, roleOptions, titleOptions } =
+          await getOptionsByTaskName(item.projectname);
+        return {
+          ...item,
+          selectOptions: {
+            log_category: logCategoryOptions,
+            projectname: projectOptions,
+            module: moduleOptions,
+            node_phase: phaseOptions,
+            node_category: categoryOptions,
+            projectrole: roleOptions,
+            title: titleOptions,
+          },
+        };
+      }),
+    );
+
+    return newData;
+  };
 
   useEffect(() => {
-    // console.log(isWithinWeek(), 'ddddd');
-  }, []);
+    getInitData(selectedDate).then(async (_data) => {
+      _data = await setSelectOptionsByData(_data);
+      setData(_data);
+      setTimeout(() => {
+        setData(_data);
+      }, 50);
+    });
+  }, [selectedDate]);
 
   return (
     <div className="week">
@@ -325,12 +382,7 @@ const Day = () => {
       {loading ? (
         <Skeleton />
       ) : (
-        <Table
-          columns={columns}
-          data={data}
-          onColumnsChange={handleColumnsChange}
-          onDataChange={handleDataChange}
-        />
+        <Table columns={columns} data={data} onDataChange={handleDataChange} />
       )}
 
       <Button loading={submitLoading} type="primary" className="submit" onClick={submit}>

@@ -2,15 +2,22 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button, Checkbox, Modal, message, Skeleton } from 'antd';
 import dayjs from 'dayjs';
 import './day.css';
-import { getTitleList, getSubWorKlog, subWorKlog, delSubWorKlog, postListData } from '../API/api';
+import { getTitleList, postListData } from '../API/api';
 import Table from '../components/TableComponent';
-import { columns as defaultColumns, DayEnum } from '../utils/data';
-import { getCreateAt, getUrlSearchParams, getDay } from '../utils';
+import { DayEnum, getColumns } from '../utils/data';
+import {
+  getCreateAt,
+  formatTableSelectData,
+  formatDate,
+  getDateWithHms,
+  getUrlSearchParams,
+  getDay,
+} from '../utils';
+import { useRowData, useSubscribe } from '../hooks';
 
 const Day = () => {
   const [day, setDay] = useState(DayEnum.today);
-  const [subscribeStatus, setSubscribeStatus] = useState(false);
-  const [columns, setColumns] = useState(defaultColumns);
+
   const [loading, setLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
   const date = useMemo(() => {
@@ -28,11 +35,17 @@ const Day = () => {
   }, [data]);
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
+  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTitleOptions } =
+    useRowData();
+  const { subscribe, unsubscribe, subscribeStatus } = useSubscribe();
+  const columns = useMemo(() => {
+    return getColumns(false);
+  }, []);
 
   const getYesterdayData = () => {
     Modal.confirm({
       title: '温馨提示',
-      content: '您确定进行昨日补填吗？？',
+      content: '您确定进行昨日补填吗？',
       onOk() {
         setDay(DayEnum.yesterday);
       },
@@ -52,6 +65,7 @@ const Day = () => {
             create_at: getCreateAt(DayEnum.today),
           };
         });
+        yesterdayData = await setSelectOptionsByData(yesterdayData);
         setData(data.concat(yesterdayData));
       },
     });
@@ -78,13 +92,14 @@ const Day = () => {
         if (isCopy) {
           return [];
         } else {
-          return [{ create_at: startAt }, { create_at: startAt }];
+          const defaultRowData = await getDefaultRowData(_day);
+          return [{ ...defaultRowData }, { ...defaultRowData }];
         }
       }
-      return resData.map((item) => {
+      return formatTableSelectData(resData).map((item) => {
         return {
           ...item,
-          create_at: getCreateAt(_day),
+          create_at: isCopy ? getCreateAt(DayEnum.today) : formatDate(item.create_at),
         };
       });
     } finally {
@@ -92,37 +107,10 @@ const Day = () => {
     }
   };
 
-  // 获取订阅状态
-  const getSubscribeStatus = async () => {
-    const res = await getSubWorKlog();
-    setSubscribeStatus(res.data.isSubscribe);
-  };
-
-  const subscribe = async () => {
-    await subWorKlog();
-    message.success('订阅成功');
-    getSubscribeStatus();
-  };
-
-  const unsubscribe = async () => {
-    Modal.confirm({
-      title: '温馨提示',
-      content: '确定取消订阅？',
-      async onOk() {
-        await delSubWorKlog();
-        message.success('已取消订阅');
-        getSubscribeStatus();
-      },
-    });
-  };
-
-  const addRow = () => {
-    setData([
-      ...data,
-      {
-        create_at: getCreateAt(day),
-      },
-    ]);
+  const addRow = async () => {
+    let newRowData = await getDefaultRowData(day);
+    newRowData = await setSelectOptionsByData([newRowData]);
+    setData([...data, ...newRowData]);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
@@ -151,7 +139,9 @@ const Day = () => {
       title: '温馨提示',
       content: '是否复制数据到所选行下方？',
       onOk() {
-        const selectedIndexs = checkedItems.map((item, index) => index);
+        const selectedIndexs = data
+          .map((item, index) => (item.checkbox ? index : false))
+          .filter(Boolean);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
         const rowsData = selectedIndexs.map((index) => {
           return { ...data[index], create_at: getCreateAt(DayEnum.today) };
@@ -163,26 +153,53 @@ const Day = () => {
     });
   };
 
-  const handleDataChange = (values) => {
-    setData(values);
+  const handleProjectChange = async (values, options) => {
+    // const titleOptions = getTitleOptions(values);
+    const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+      await getOptionsByTaskName(options.name);
+    let targetRowData = values[options.rowIndex];
+    const defaultRowData = await getDefaultRowData(day, options.name);
+    targetRowData = {
+      ...targetRowData,
+      ...defaultRowData,
+      selectOptions: {
+        ...targetRowData.selectOptions,
+        module: moduleOptions,
+        node_phase: phaseOptions,
+        node_category: categoryOptions,
+        projectrole: roleOptions,
+        // title: titleOptions,
+      },
+    };
+    values[options.rowIndex] = targetRowData;
+
+    return values;
   };
 
-  const handleColumnsChange = (columns) => {
-    setColumns(columns);
+  const handleDataChange = async (values, options) => {
+    if (!options.name) {
+      setData(values);
+    } else {
+      const _data = await handleProjectChange(values, options);
+      setData([..._data]);
+      setTimeout(() => {
+        setData([..._data]);
+      }, 50);
+    }
   };
 
   const formatSubmitData = (data) => {
+    const date = getDateWithHms(day === DayEnum.today ? '' : dayjs().subtract(1, 'day'));
     return data.map((item) => {
-      if (item.innernumber) {
-        item.innernumber = Number(item.innernumber);
-      }
-      if (item.outernumber) {
-        item.outernumber = Number(item.outernumber);
-      }
-      item.if_same = item.if_same ? 1 : 0;
-      delete item.create_at;
-
-      return item;
+      return {
+        ...item,
+        innernumber: Number(item.innernumber || 0),
+        outernumber: Number(item.outernumber || 0),
+        if_same: item.if_same ? 1 : 0,
+        create_at: date,
+        startAt: date,
+        endAt: date,
+      };
     });
   };
 
@@ -268,15 +285,39 @@ const Day = () => {
     }
   };
 
-  useEffect(() => {
-    getInitData(day).then((_data) => {
-      setData(_data);
-    });
-  }, [day]);
+  const setSelectOptionsByData = async (_data) => {
+    const projectOptions = await getProjectOptions();
+    const titleOptions = getTitleOptions(_data);
+    const newData = await Promise.all(
+      _data.map(async (item) => {
+        const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+          await getOptionsByTaskName(item.projectname);
+        return {
+          ...item,
+          selectOptions: {
+            projectname: projectOptions,
+            module: moduleOptions,
+            node_phase: phaseOptions,
+            node_category: categoryOptions,
+            projectrole: roleOptions,
+            title: titleOptions,
+          },
+        };
+      }),
+    );
+
+    return newData;
+  };
 
   useEffect(() => {
-    getSubscribeStatus();
-  }, []);
+    getInitData(day).then(async (_data) => {
+      _data = await setSelectOptionsByData(_data);
+      setData(_data);
+      setTimeout(() => {
+        setData(_data);
+      }, 50);
+    });
+  }, [day]);
 
   return (
     <div className="day">
@@ -337,12 +378,7 @@ const Day = () => {
       {loading ? (
         <Skeleton active />
       ) : (
-        <Table
-          columns={columns}
-          data={data}
-          onColumnsChange={handleColumnsChange}
-          onDataChange={handleDataChange}
-        />
+        <Table columns={columns} data={data} onDataChange={handleDataChange} />
       )}
       <Button loading={submitLoading} type="primary" className="submit" onClick={submit}>
         提交

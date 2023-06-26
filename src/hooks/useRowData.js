@@ -1,0 +1,153 @@
+import { useEffect, useRef } from 'react';
+import {
+  getModuleList,
+  getPhaseList,
+  getMajorList,
+  getGroupRole,
+  getContentList,
+  postWorkTimeList,
+} from '../API/api';
+import { getCreateAt } from '../utils';
+
+const useRowData = () => {
+  const projectOptionsMapRef = useRef({});
+  const projectOptionsRef = useRef([]);
+  const optionsMapRef = useRef({});
+  const optiionsPromiseMapRef = useRef({});
+
+  const getProjectList = async () => {
+    if (projectOptionsRef.current.length) {
+      return projectOptionsRef.current;
+    }
+    const res = await postWorkTimeList({});
+    const data = res.data;
+    // 项目name和项目id对应关系
+    data.forEach((op) => {
+      projectOptionsMapRef.current[op.name] = op.id;
+    });
+    const options = data.map((item) => ({
+      label: item.name,
+      value: item.name,
+    }));
+    projectOptionsRef.current = options;
+
+    return projectOptionsRef.current;
+  };
+  const getOptionsByTaskName = (name) => {
+    if (optionsMapRef.current[name]) {
+      return Promise.resolve(optionsMapRef.current[name]);
+    }
+    if (optiionsPromiseMapRef.current[name]) {
+      return optiionsPromiseMapRef.current[name].then(() => {
+        return optionsMapRef.current[name];
+      });
+    }
+    const taskid = projectOptionsMapRef.current[name];
+
+    const promise = Promise.all([
+      getModuleList({
+        taskid,
+      }),
+      getPhaseList({
+        taskid,
+      }),
+      getMajorList({
+        taskid,
+      }),
+      getGroupRole({
+        taskid,
+      }),
+      getContentList({
+        taskid,
+      }),
+    ])
+      .then((resValues) => {
+        const values = resValues.map((resVlaue) => resVlaue.data);
+        if (!optionsMapRef.current[name]) {
+          optionsMapRef.current[name] = {};
+        }
+        const itemOptions = optionsMapRef.current[name];
+        itemOptions['moduleOptions'] = values[0].map((item) => ({
+          label: item.tag,
+          value: item.tag,
+        }));
+        itemOptions['phaseOptions'] = values[1].map((item) => ({
+          label: item.name,
+          value: item.name,
+        }));
+        itemOptions['categoryOptions'] = values[2].map((item) => ({
+          label: item.name,
+          value: item.name,
+        }));
+        itemOptions['roleOptions'] = values[3].map((item) => ({
+          label: item.name,
+          value: item.name,
+        }));
+        itemOptions['titleOptions'] = values[4].map((item) => ({
+          label: item.name,
+          value: item.name,
+        }));
+      })
+      .then(() => {
+        return optionsMapRef.current[name];
+      });
+    optiionsPromiseMapRef.current[name] = promise;
+    return promise;
+  };
+  const getDefaultRowData = async (todayOrYesterday, pname) => {
+    let p = Promise.resolve();
+    if (projectOptionsRef.current.length === 0) {
+      p = getProjectList();
+    }
+    await p;
+    const projectname = pname || projectOptionsRef.current[0].label;
+    const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+      await getOptionsByTaskName(projectname);
+
+    const module = moduleOptions[0]?.label;
+    const node_phase = phaseOptions[0]?.label;
+    const node_category = categoryOptions[0]?.label;
+    const projectrole = roleOptions[0]?.label;
+    // const title = titleOptions[0]?.label;
+    const create_at = getCreateAt(todayOrYesterday);
+    return {
+      log_category: '计划',
+      projectname: projectname,
+      module,
+      node_phase,
+      node_category,
+      projectrole,
+      // title,
+      create_at,
+    };
+  };
+
+  const getTitleOptions = (data) => {
+    let _data = data.map((item) => {
+      return item.title;
+    });
+    _data = Array.from(new Set(_data));
+    _data = _data.map((item) => ({
+      label: item,
+      value: item,
+    }));
+
+    return _data;
+  };
+  // const getProjectOptions = () => {
+  //   return getProjectList();
+  // };
+  useEffect(() => {
+    // getProjectList();
+  }, []);
+
+  return {
+    // projectOptions: projectOptionsRef.current,
+    getProjectOptions: getProjectList,
+    getOptionsByTaskName,
+    getDefaultRowData,
+    getTitleOptions,
+  };
+};
+
+export default useRowData;

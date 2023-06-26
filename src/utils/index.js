@@ -84,6 +84,18 @@ export const isWithinWeek = () => {
   return dayjs().isBetween(monday, thesday, 'day', '[]');
 };
 
+export const formatDate = (date) => {
+  return dayjs(date).format('YYYY-MM-DD');
+};
+
+export const getDateWithHms = (date) => {
+  if (date) {
+    return dayjs(date).format('YYYY-MM-DD HH:mm:ss');
+  } else {
+    return dayjs().format('YYYY-MM-DD HH:mm:ss');
+  }
+};
+
 // group_id, name
 export const getUrlSearchParams = (arr) => {
   const params = new URLSearchParams(window.location.search);
@@ -92,4 +104,19 @@ export const getUrlSearchParams = (arr) => {
 
     return memo;
   }, {});
+};
+
+export const formatTableSelectData = (data) => {
+  return data.map((item) => ({
+    ...item,
+    selectOptions: {
+      log_catetory: [],
+      projectname: [],
+      module: [],
+      node_phase: [],
+      node_category: [],
+      projectrole: [],
+      title: [],
+    },
+  }));
 };
