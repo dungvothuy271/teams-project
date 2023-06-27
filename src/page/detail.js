@@ -15,7 +15,7 @@ import { getColumns, DayEnum } from '../utils/data';
 const Detail = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const { type } = getUrlSearchParams(['type']);
+  const { type, start, end } = getUrlSearchParams(['type', 'startAt', 'endAt']);
   const columns = getColumns(type === 'week').map((column) => ({
     ...column,
     disabled: true,
@@ -31,9 +31,17 @@ const Detail = () => {
   };
 
   const getWeekParams = () => {
-    const dateRange = getRangeDayOfWeek(dayjs().format('YYYY-MM-DD'));
-    const startAt = dateRange[0];
-    const endAt = dateRange[0];
+    let startAt = '';
+    let endAt = '';
+    if (start && end) {
+      startAt = start;
+      endAt = end;
+    } else {
+      const dateRange = getRangeDayOfWeek(dayjs().format('YYYY-MM-DD'));
+      startAt = dateRange[0];
+      endAt = dateRange[1];
+    }
+
     return {
       type: '周报',
       startAt,

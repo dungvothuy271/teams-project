@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import './week.css';
 import { getTitleList, postListData } from '../API/api';
 import Table from '../components/TableComponent';
-import { DayEnum, getColumns, logCategoryOptions } from '../utils/data';
+import { DayEnum, getWeekColumns as getColumns, logCategoryOptions } from '../utils/data';
 import {
   getCreateAt,
   getRangeDayOfWeek,
@@ -16,6 +16,7 @@ import {
   formatTableSelectData,
   formatDate,
   getDateWithHms,
+  validateData,
 } from '../utils';
 import { useRowData } from '../hooks';
 
@@ -44,8 +45,15 @@ const Day = () => {
   const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTitleOptions } =
     useRowData();
   const columns = useMemo(() => {
-    return getColumns(true);
+    return getColumns();
   }, []);
+
+  const updateData = (values) => {
+    setData(values);
+    setTimeout(() => {
+      setData(values);
+    }, 50);
+  };
 
   const copyLastWeekData = () => {
     Modal.confirm({
@@ -60,46 +68,41 @@ const Day = () => {
             // create_at: getCreateAt(DayEnum.today),
           };
         });
-        setData(data.concat(lastWeekData));
+        const _data = await setSelectOptionsByData(data.concat(lastWeekData));
+        updateData(_data);
       },
     });
   };
 
   // 获取表格默认数据
   const getInitData = async (date, isCopy = false) => {
-    const [startAt] = getRangeDayOfWeek(date);
-    const endAt = startAt;
-    try {
-      setLoading(true);
-      const res = await getTitleList({
-        type: '周报',
-        startAt,
-        endAt,
-      });
-      const resData = res.data.sourceData;
-      if (resData.length === 0) {
-        if (isCopy || !isCurrentWeek) {
-          return [];
-        } else {
-          const defaultRowData = await getDefaultRowData(DayEnum.today);
-          return [{ ...defaultRowData }, { ...defaultRowData }];
-        }
+    const [startAt, endAt] = getRangeDayOfWeek(date);
+    const res = await getTitleList({
+      type: '周报',
+      startAt,
+      endAt,
+    });
+    const resData = res.data.sourceData;
+    if (resData.length === 0) {
+      if (isCopy || !isCurrentWeek) {
+        return [];
+      } else {
+        const defaultRowData = await getDefaultRowData(DayEnum.today);
+        return [{ ...defaultRowData }];
       }
-      return formatTableSelectData(resData).map((item) => {
-        return {
-          ...item,
-          create_at: formatDate(item.create_at),
-        };
-      });
-    } finally {
-      setLoading(false);
     }
+    return formatTableSelectData(resData).map((item) => {
+      return {
+        ...item,
+        create_at: formatDate(item.create_at),
+      };
+    });
   };
 
   const addRow = async () => {
     let newRowData = await getDefaultRowData(DayEnum.today);
-    newRowData = await setSelectOptionsByData([newRowData]);
-    setData([...data, ...newRowData]);
+    const _data = await setSelectOptionsByData(data.concat([newRowData]));
+    updateData(_data);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
@@ -168,10 +171,7 @@ const Day = () => {
       setData(values);
     } else {
       const _data = await handleProjectChange(values, options);
-      setData([..._data]);
-      setTimeout(() => {
-        setData([..._data]);
-      }, 50);
+      updateData([..._data]);
     }
   };
 
@@ -190,15 +190,14 @@ const Day = () => {
 
   const postSubmit = async (group_id = 0) => {
     const createAt = getCreateAt(DayEnum.today);
-    const endAt = dayjs().endOf('week').add(1, 'day').format('YYYY-MM-DD');
+    // const endAt = dayjs().endOf('week').add(1, 'day').format('YYYY-MM-DD');
     const submitData = {
       create_at: createAt,
       group_id,
       is_today: 1,
       list: formatSubmitData(data),
       startAt: dateRange[0],
-      //   endAt: dateRange[1],
-      endAt,
+      endAt: dateRange[1],
       time_period: getCreateAt(DayEnum.today, true),
       type: '周报',
     };
@@ -262,7 +261,10 @@ const Day = () => {
   };
 
   const submit = async () => {
-    if (isWithinWeek()) {
+    if (!validateData(data)) {
+      return;
+    }
+    if (isCurrentWeek && isWithinWeek()) {
       Modal.confirm({
         title: '温馨提示',
         content: '本周暂未结束（周一~周日），确定要现在填写本周周报吗？',
@@ -315,12 +317,11 @@ const Day = () => {
   };
 
   useEffect(() => {
+    setLoading(true);
     getInitData(selectedDate).then(async (_data) => {
       _data = await setSelectOptionsByData(_data);
-      setData(_data);
-      setTimeout(() => {
-        setData(_data);
-      }, 50);
+      setLoading(false);
+      updateData(_data);
     });
   }, [selectedDate]);
 

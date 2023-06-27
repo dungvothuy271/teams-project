@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { DynamicDataSheetGrid, columnsBuild } from 'react-datasheet-grid-teams';
 import 'react-datasheet-grid-teams/dist/style.css';
 
-const TableComponent = ({ columns, data, onDataChange = () => {} }) => {
+const TableComponent = ({ columns, data, onDataChange = () => {}, onAddRow = () => {} }) => {
   const projectColName = 'projectname';
 
   const isProjectNameChanged = (values, rowIndex) => {
     const oldRowData = data[rowIndex];
     const newRowData = values[rowIndex];
-    if (oldRowData[projectColName] !== newRowData[projectColName]) {
+    if (oldRowData?.[projectColName] !== newRowData?.[projectColName]) {
       return true;
     }
     return false;
@@ -30,6 +30,7 @@ const TableComponent = ({ columns, data, onDataChange = () => {} }) => {
   return (
     <DynamicDataSheetGrid
       addRowsComponent={false}
+      // createRow={onAddRow}
       value={data}
       onChange={handleDataChange}
       // onActiveCellChange={handleCellChange}

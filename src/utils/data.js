@@ -138,6 +138,12 @@ export const getColumns = (isWeek) =>
       : false,
   ].filter(Boolean);
 
+export const getWeekColumns = () => {
+  return getColumns(true);
+};
+export const getDayColumns = () => {
+  return getColumns(false);
+};
 export const logCategoryOptions = [
   {
     value: '成果',

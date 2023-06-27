@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 import { DayEnum } from './data';
+import { message } from 'antd';
 
 dayjs.extend(isBetween);
 
@@ -119,4 +120,34 @@ export const formatTableSelectData = (data) => {
       title: [],
     },
   }));
+};
+
+export const validateData = (data) => {
+  for (let item of data) {
+    if (!item.projectname) {
+      message.error('请填写项目名称');
+      return false;
+    }
+    if (!item.module) {
+      message.error('请填写模块');
+      return false;
+    }
+    if (!item.node_phase) {
+      message.error('请填写项目阶段');
+      return false;
+    }
+    if (!item.node_category) {
+      message.error('请填写项目专业');
+      return false;
+    }
+    if (!item.projectrole) {
+      message.error('请填写角色');
+      return false;
+    }
+    if (!item.innernumber) {
+      message.error('请填写工时');
+      return false;
+    }
+  }
+  return true;
 };

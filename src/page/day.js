@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import './day.css';
 import { getTitleList, postListData } from '../API/api';
 import Table from '../components/TableComponent';
-import { DayEnum, getColumns } from '../utils/data';
+import { DayEnum, getDayColumns as getColumns } from '../utils/data';
 import {
   getCreateAt,
   formatTableSelectData,
@@ -12,12 +12,13 @@ import {
   getDateWithHms,
   getUrlSearchParams,
   getDay,
+  validateData,
 } from '../utils';
 import { useRowData, useSubscribe } from '../hooks';
 
 const Day = () => {
   const [day, setDay] = useState(DayEnum.today);
-
+  const [collapse, setCollapse] = useState(true);
   const [loading, setLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
   const date = useMemo(() => {
@@ -30,17 +31,28 @@ const Day = () => {
   const totalHours = useMemo(() => {
     return data.reduce((memo, item) => memo + Number(item.innernumber || 0), 0);
   }, [data]);
-  const totalOuterNumber = useMemo(() => {
-    return data.reduce((memo, item) => memo + Number(item.outernumber || 0), 0);
-  }, [data]);
+
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
-  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTitleOptions } =
+  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTitleOptions, addNewRow } =
     useRowData();
   const { subscribe, unsubscribe, subscribeStatus } = useSubscribe();
   const columns = useMemo(() => {
-    return getColumns(false);
-  }, []);
+    if (collapse) {
+      return getColumns().filter((col) =>
+        ['checkbox', 'projectname', 'title', 'innernumber'].includes(col.key),
+      );
+    } else {
+      return getColumns();
+    }
+  }, [collapse]);
+
+  const updateData = (values) => {
+    setData(values);
+    setTimeout(() => {
+      setData(values);
+    }, 50);
+  };
 
   const getYesterdayData = () => {
     Modal.confirm({
@@ -65,8 +77,8 @@ const Day = () => {
             create_at: getCreateAt(DayEnum.today),
           };
         });
-        yesterdayData = await setSelectOptionsByData(yesterdayData);
-        setData(data.concat(yesterdayData));
+        const _data = await setSelectOptionsByData(data.concat(yesterdayData));
+        updateData(_data);
       },
     });
   };
@@ -80,37 +92,36 @@ const Day = () => {
     } else {
       endAt = startAt = dayjs().subtract(1, 'd').format('YYYY-MM-DD');
     }
-    setLoading(true);
-    try {
-      const res = await getTitleList({
-        type: '日报',
-        startAt,
-        endAt,
-      });
-      const resData = res.data.sourceData;
-      if (resData.length === 0) {
-        if (isCopy) {
-          return [];
-        } else {
-          const defaultRowData = await getDefaultRowData(_day);
-          return [{ ...defaultRowData }, { ...defaultRowData }];
-        }
+    const res = await getTitleList({
+      type: '日报',
+      startAt,
+      endAt,
+    });
+    const resData = res.data.sourceData;
+    if (resData.length === 0) {
+      if (isCopy) {
+        return [];
+      } else {
+        const defaultRowData = await getDefaultRowData(_day);
+        return [{ ...defaultRowData }];
       }
-      return formatTableSelectData(resData).map((item) => {
-        return {
-          ...item,
-          create_at: isCopy ? getCreateAt(DayEnum.today) : formatDate(item.create_at),
-        };
-      });
-    } finally {
-      setLoading(false);
     }
+    return formatTableSelectData(resData).map((item) => {
+      return {
+        ...item,
+        create_at: isCopy ? getCreateAt(DayEnum.today) : formatDate(item.create_at),
+      };
+    });
+  };
+
+  const handleAddRow = () => {
+    return addNewRow(DayEnum.today);
   };
 
   const addRow = async () => {
     let newRowData = await getDefaultRowData(day);
-    newRowData = await setSelectOptionsByData([newRowData]);
-    setData([...data, ...newRowData]);
+    const _data = await setSelectOptionsByData(data.concat([newRowData]));
+    updateData(_data);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
@@ -179,10 +190,7 @@ const Day = () => {
       setData(values);
     } else {
       const _data = await handleProjectChange(values, options);
-      setData([..._data]);
-      setTimeout(() => {
-        setData([..._data]);
-      }, 50);
+      updateData([..._data]);
     }
   };
 
@@ -195,8 +203,8 @@ const Day = () => {
         outernumber: Number(item.outernumber || 0),
         if_same: item.if_same ? 1 : 0,
         create_at: date,
-        // startAt: date,
-        // endAt: date,
+        startAt: date,
+        endAt: date,
       };
     });
   };
@@ -225,6 +233,9 @@ const Day = () => {
   };
 
   const submit = async () => {
+    if (!validateData(data)) {
+      return;
+    }
     const { group_id } = getUrlSearchParams(['group_id', 'name']);
     if (group_id) {
       if (localStorage.getItem('notShowModal') === '1') {
@@ -308,12 +319,11 @@ const Day = () => {
   };
 
   useEffect(() => {
+    setLoading(true);
     getInitData(day).then(async (_data) => {
       _data = await setSelectOptionsByData(_data);
-      setData(_data);
-      setTimeout(() => {
-        setData(_data);
-      }, 50);
+      updateData(_data);
+      setLoading(false);
     });
   }, [day]);
 
@@ -328,18 +338,10 @@ const Day = () => {
         <div className="work-long">
           {totalHours <= 24 ? (
             <span>
-              当前总工时<span className="highlight">{totalHours}</span>小时，
+              当前总工时<span className="highlight">{totalHours}</span>小时
             </span>
           ) : (
-            <span className="red">当前总工时超过24小时，</span>
-          )}
-          {totalOuterNumber <= 1 ? (
-            <span>
-              总出差
-              <span className="highlight">{totalOuterNumber}</span>天
-            </span>
-          ) : (
-            <span className="red">当前总出差超过1天！</span>
+            <span className="red">当前总工时超过24小时</span>
           )}
         </div>
       </div>
@@ -362,9 +364,13 @@ const Day = () => {
           )}
         </div>
         <div className="right">
+          <Button type="primary" onClick={() => setCollapse(!collapse)}>
+            {collapse ? '展开' : '收起'}
+          </Button>
           <Button type="primary" onClick={addRow}>
             新增
           </Button>
+
           <Button onClick={copyRow} disabled={checkedItems.length === 0}>
             复制行
           </Button>
@@ -376,7 +382,12 @@ const Day = () => {
       {loading ? (
         <Skeleton active />
       ) : (
-        <Table columns={columns} data={data} onDataChange={handleDataChange} />
+        <Table
+          columns={columns}
+          data={data}
+          onDataChange={handleDataChange}
+          onAddRow={handleAddRow}
+        />
       )}
       <Button loading={submitLoading} type="primary" className="submit" onClick={submit}>
         提交

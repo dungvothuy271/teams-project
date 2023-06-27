@@ -94,6 +94,25 @@ const useRowData = () => {
     optiionsPromiseMapRef.current[name] = promise;
     return promise;
   };
+  const addNewRow = (todayOrYesterday) => {
+    const projectname = projectOptionsRef.current[0].label;
+    const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+      optionsMapRef.current[projectname];
+    const module = moduleOptions[0]?.label;
+    const node_phase = phaseOptions[0]?.label;
+    const node_category = categoryOptions[0]?.label;
+    const projectrole = roleOptions[0]?.label;
+    return {
+      log_category: '成果',
+      projectname: projectname,
+      module,
+      node_phase,
+      node_category,
+      projectrole,
+      // title,
+      create_at: getCreateAt(todayOrYesterday),
+    };
+  };
   const getDefaultRowData = async (todayOrYesterday, pname) => {
     let p = Promise.resolve();
     if (projectOptionsRef.current.length === 0) {
@@ -111,7 +130,7 @@ const useRowData = () => {
     // const title = titleOptions[0]?.label;
     const create_at = getCreateAt(todayOrYesterday);
     return {
-      log_category: '计划',
+      log_category: '成果',
       projectname: projectname,
       module,
       node_phase,
@@ -123,9 +142,11 @@ const useRowData = () => {
   };
 
   const getTitleOptions = (data) => {
-    let _data = data.map((item) => {
-      return item.title;
-    });
+    let _data = data
+      .map((item) => {
+        return item.title;
+      })
+      .filter(Boolean);
     _data = Array.from(new Set(_data));
     _data = _data.map((item) => ({
       label: item,
@@ -147,6 +168,7 @@ const useRowData = () => {
     getOptionsByTaskName,
     getDefaultRowData,
     getTitleOptions,
+    addNewRow,
   };
 };
 
