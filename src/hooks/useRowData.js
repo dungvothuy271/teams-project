@@ -84,8 +84,8 @@ const useRowData = () => {
           value: item.name,
         }));
         itemOptions['titleOptions'] = values[4].map((item) => ({
-          label: item.name,
-          value: item.name,
+          label: item.content,
+          value: item.content,
         }));
       })
       .then(() => {
@@ -120,7 +120,7 @@ const useRowData = () => {
     }
     await p;
     const projectname = pname || projectOptionsRef.current[0].label;
-    const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+    const { moduleOptions, phaseOptions, categoryOptions, roleOptions, titleOptions } =
       await getOptionsByTaskName(projectname);
 
     const module = moduleOptions[0]?.label;
@@ -138,6 +138,8 @@ const useRowData = () => {
       projectrole,
       // title,
       create_at,
+      innernumber: 0,
+      if_same: 0,
     };
   };
 
@@ -167,7 +169,7 @@ const useRowData = () => {
     getProjectOptions: getProjectList,
     getOptionsByTaskName,
     getDefaultRowData,
-    getTitleOptions,
+    // getTitleOptions,
     addNewRow,
   };
 };

@@ -92,18 +92,9 @@ export const getColumns = (isWeek) =>
       dataIndex: 'if_same',
       minWidth: 140,
       key: 'if_same',
-      type: 'checkbox',
+      type: 'select',
       disabled: false,
-      options: [
-        {
-          value: '0',
-          label: '不一致',
-        },
-        {
-          value: '1',
-          label: '一致',
-        },
-      ],
+      options: [],
     },
     isWeek
       ? {
@@ -152,6 +143,16 @@ export const logCategoryOptions = [
   {
     value: '计划',
     label: '计划',
+  },
+];
+export const ifSameOptions = [
+  {
+    value: 0,
+    label: '不一致',
+  },
+  {
+    value: 1,
+    label: '一致',
   },
 ];
 export const DayEnum = {

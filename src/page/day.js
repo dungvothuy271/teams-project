@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import './day.css';
 import { getTitleList, postListData } from '../API/api';
 import Table from '../components/TableComponent';
-import { DayEnum, getDayColumns as getColumns } from '../utils/data';
+import { DayEnum, getDayColumns as getColumns, ifSameOptions } from '../utils/data';
 import {
   getCreateAt,
   formatTableSelectData,
@@ -34,8 +34,7 @@ const Day = () => {
 
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
-  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTitleOptions, addNewRow } =
-    useRowData();
+  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, addNewRow } = useRowData();
   const { subscribe, unsubscribe, subscribeStatus } = useSubscribe();
   const columns = useMemo(() => {
     if (collapse) {
@@ -151,8 +150,8 @@ const Day = () => {
       content: '是否复制数据到所选行下方？',
       onOk() {
         const selectedIndexs = data
-          .map((item, index) => (item.checkbox ? index : false))
-          .filter(Boolean);
+          .map((item, index) => (item.checkbox ? index : -1))
+          .filter((item) => item !== -1);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
         const rowsData = selectedIndexs.map((index) => {
           return { ...data[index], create_at: getCreateAt(DayEnum.today) };
@@ -201,7 +200,6 @@ const Day = () => {
         ...item,
         innernumber: Number(item.innernumber || 0),
         outernumber: Number(item.outernumber || 0),
-        if_same: item.if_same ? 1 : 0,
         create_at: date,
         startAt: date,
         endAt: date,
@@ -223,8 +221,8 @@ const Day = () => {
     };
     try {
       setSubmitLoading(true);
-      await postListData(submitData);
-      message.success('日报填写成功');
+      const res = await postListData(submitData);
+      message.success(res.msg);
     } catch {
       //
     } finally {
@@ -296,10 +294,10 @@ const Day = () => {
 
   const setSelectOptionsByData = async (_data) => {
     const projectOptions = await getProjectOptions();
-    const titleOptions = getTitleOptions(_data);
+    // const titleOptions = getTitleOptions(_data);
     const newData = await Promise.all(
       _data.map(async (item) => {
-        const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+        const { moduleOptions, phaseOptions, categoryOptions, roleOptions, titleOptions } =
           await getOptionsByTaskName(item.projectname);
         return {
           ...item,
@@ -310,6 +308,7 @@ const Day = () => {
             node_category: categoryOptions,
             projectrole: roleOptions,
             title: titleOptions,
+            if_same: ifSameOptions,
           },
         };
       }),
@@ -364,15 +363,13 @@ const Day = () => {
           )}
         </div>
         <div className="right">
-          <Button type="primary" onClick={() => setCollapse(!collapse)}>
-            {collapse ? '展开' : '收起'}
-          </Button>
+          <Button onClick={() => setCollapse(!collapse)}>{collapse ? '展开' : '收起'}</Button>
           <Button type="primary" onClick={addRow}>
             新增
           </Button>
 
           <Button onClick={copyRow} disabled={checkedItems.length === 0}>
-            复制行
+            复制
           </Button>
           <Button onClick={deleteRow} disabled={checkedItems.length === 0}>
             删除
