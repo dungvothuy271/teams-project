@@ -122,7 +122,10 @@ export const formatTableSelectData = (data) => {
   }));
 };
 
-export const validateData = (data) => {
+export const validateData = (data, beforeValidate) => {
+  if (!beforeValidate()) {
+    return false;
+  }
   for (let item of data) {
     if (!item.projectname) {
       message.error('请填写项目名称');

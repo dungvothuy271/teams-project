@@ -61,7 +61,6 @@ const Day = () => {
 
   const copyLastWeekData = () => {
     Modal.confirm({
-      title: '温馨提示',
       content: '确定将上周周报复制到下方？',
       async onOk() {
         const lastWeekDate = dayjs().startOf('week').subtract(1, 'day').format('YYYY-MM-DD');
@@ -111,7 +110,6 @@ const Day = () => {
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
     Modal.confirm({
-      title: '温馨提示',
       content: uuids.length ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
       onOk() {
         const selectedIndexs = data.reduce((memo, item, index) => {
@@ -132,7 +130,6 @@ const Day = () => {
   };
   const copyRow = () => {
     Modal.confirm({
-      title: '温馨提示',
       content: '是否复制数据到所选行下方？',
       onOk() {
         const selectedIndexs = data
@@ -264,12 +261,31 @@ const Day = () => {
   };
 
   const submit = async () => {
-    if (!validateData(data)) {
+    if (
+      !validateData(data, () => {
+        if (!data?.length) {
+          message.error('请填写周报');
+          return false;
+        }
+        if (totalHours === 0) {
+          message.error('当前总工时不能为0小时，请修改');
+          return false;
+        }
+        if (totalHours > 7 * 24) {
+          message.error('当前总工时超出168小时，请修改');
+          return false;
+        }
+        if (totalOuterNumber > 7) {
+          message.error('当前总出差超出7天，请修改');
+          return false;
+        }
+        return true;
+      })
+    ) {
       return;
     }
     if (isCurrentWeek && isWithinWeek()) {
       Modal.confirm({
-        title: '温馨提示',
         content: '本周暂未结束（周一~周日），确定要现在填写本周周报吗？',
         onOk() {
           submitModal();
@@ -342,10 +358,10 @@ const Day = () => {
         <div className="work-long">
           {totalHours <= 7 * 24 ? (
             <span>
-              截止今日，您本周总工时<span className="highlight">{totalHours}</span>小时，
+              当前总工时<span className="highlight">{totalHours}</span>小时，
             </span>
           ) : (
-            <span className="red"> 截止今日，您本周总工时超过7*24小时，</span>
+            <span className="red"> 当前总工时超出24小时，</span>
           )}
           {totalOuterNumber <= 7 ? (
             <span>
@@ -353,7 +369,7 @@ const Day = () => {
               <span className="highlight">{totalOuterNumber}</span>天
             </span>
           ) : (
-            <span className="red">总出差超过7天！</span>
+            <span className="red">总出差超出7天！</span>
           )}
         </div>
       </div>
@@ -361,6 +377,7 @@ const Day = () => {
         <div className="left">
           <span className="picker-label">选择日期</span>
           <DatePicker
+            allowClear={false}
             style={{ width: '200px', marginRight: '10px' }}
             value={dayjs(selectedDate)}
             picker="week"

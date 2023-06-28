@@ -15,14 +15,21 @@ import { getColumns, DayEnum } from '../utils/data';
 const Detail = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const { type, start, end } = getUrlSearchParams(['type', 'startAt', 'endAt']);
+  const { type, start, end, date } = getUrlSearchParams(['type', 'startAt', 'endAt', 'date']);
   const columns = getColumns(type === 'week').map((column) => ({
     ...column,
     disabled: true,
   }));
   const getDayParams = () => {
-    const startAt = getCreateAt(DayEnum.today);
-    const endAt = startAt;
+    let startAt = '';
+    let endAt = '';
+    if (!date) {
+      startAt = getCreateAt(DayEnum.today);
+      endAt = startAt;
+    } else {
+      startAt = date;
+      endAt = date;
+    }
     return {
       type: '日报',
       startAt,

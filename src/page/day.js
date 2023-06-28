@@ -55,7 +55,6 @@ const Day = () => {
 
   const getYesterdayData = () => {
     Modal.confirm({
-      title: '温馨提示',
       content: '您确定进行昨日补填吗？',
       onOk() {
         setDay(DayEnum.yesterday);
@@ -125,7 +124,6 @@ const Day = () => {
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
     Modal.confirm({
-      title: '温馨提示',
       content: uuids.length ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
       onOk() {
         const selectedIndexs = data.reduce((memo, item, index) => {
@@ -231,7 +229,23 @@ const Day = () => {
   };
 
   const submit = async () => {
-    if (!validateData(data)) {
+    if (
+      !validateData(data, () => {
+        if (!data?.length) {
+          message.error('请填写日报');
+          return false;
+        }
+        if (totalHours === 0) {
+          message.error('当前总工时不能为0小时，请修改');
+          return false;
+        }
+        if (totalHours > 24) {
+          message.error('当前总工时超出24小时，请修改');
+          return false;
+        }
+        return true;
+      })
+    ) {
       return;
     }
     const { group_id } = getUrlSearchParams(['group_id', 'name']);
@@ -340,7 +354,7 @@ const Day = () => {
               当前总工时<span className="highlight">{totalHours}</span>小时
             </span>
           ) : (
-            <span className="red">当前总工时超过24小时</span>
+            <span className="red">当前总工时超出24小时</span>
           )}
         </div>
       </div>

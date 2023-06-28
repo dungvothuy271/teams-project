@@ -19,7 +19,6 @@ const useSubscribe = () => {
 
   const unsubscribe = useCallback(async () => {
     Modal.confirm({
-      title: '温馨提示',
       content: '确定取消订阅？',
       async onOk() {
         await delSubWorKlog();
