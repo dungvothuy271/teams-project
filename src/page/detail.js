@@ -75,6 +75,7 @@ const Detail = () => {
       resData = formatTableSelectData(resData);
       resData = resData.map((item) => ({
         ...item,
+        if_same: item.if_same === 0 ? '不一致' : '一致',
         create_at: formatDate(item.create_at),
       }));
       setData(resData);

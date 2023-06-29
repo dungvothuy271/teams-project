@@ -133,6 +133,7 @@ export const formatTableSelectData = (data) => {
       node_category: [],
       projectrole: [],
       title: [],
+      if_same: [],
     },
   }));
 };

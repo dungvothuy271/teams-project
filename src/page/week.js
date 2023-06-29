@@ -106,7 +106,9 @@ const Day = () => {
     let newRowData = await getDefaultRowData(DayEnum.today);
     const _data = await setSelectOptionsByData(data.concat([newRowData]));
     updateData(_data);
-    document.querySelector('.dsg-container').scroll(0, 10000);
+    setTimeout(() => {
+      document.querySelector('.dsg-container').scrollTop = 10000;
+    }, 100);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
@@ -273,12 +275,15 @@ const Day = () => {
           return false;
         }
         if (totalHours > 7 * 24) {
-          message.error('当前总工时超出168小时，请修改');
+          message.error('当前总工时超出7*24小时，请修改');
           return false;
         }
         if (totalOuterNumber > 7) {
           message.error('当前总出差超出7天，请修改');
           return false;
+        }
+        if (totalHours > 7 * 24 && totalOuterNumber > 7) {
+          message.error('当前总工时超出7*24小时,总出差超出7天,请修改');
         }
         return true;
       })
@@ -364,7 +369,7 @@ const Day = () => {
               当前总工时<span className="highlight">{totalHours}</span>小时，
             </span>
           ) : (
-            <span className="red"> 当前总工时超出24小时，</span>
+            <span className="red"> 当前总工时超出7*24小时，</span>
           )}
           {totalOuterNumber <= 7 ? (
             <span>

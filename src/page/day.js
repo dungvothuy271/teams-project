@@ -120,7 +120,9 @@ const Day = () => {
     let newRowData = await getDefaultRowData(day);
     const _data = await setSelectOptionsByData(data.concat([newRowData]));
     updateData(_data);
-    document.querySelector('.dsg-container').scroll(0, 10000);
+    setTimeout(() => {
+      document.querySelector('.dsg-container').scrollTop = 10000;
+    }, 100);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
