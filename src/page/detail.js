@@ -15,7 +15,12 @@ import { getColumns, DayEnum } from '../utils/data';
 const Detail = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const { type, start, end, date } = getUrlSearchParams(['type', 'startAt', 'endAt', 'date']);
+  const {
+    type,
+    startAt: start,
+    endAt: end,
+    date,
+  } = getUrlSearchParams(['type', 'startAt', 'endAt', 'date']);
   const columns = getColumns(type === 'week')
     .map((column) => ({
       ...column,

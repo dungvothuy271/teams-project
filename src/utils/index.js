@@ -147,10 +147,10 @@ export const validateData = (data, beforeValidate) => {
       message.error('请填写项目名称');
       return false;
     }
-    if (!item.module) {
-      message.error('请填写模块');
-      return false;
-    }
+    // if (!item.module) {
+    //   message.error('请填写模块');
+    //   return false;
+    // }
     if (!item.node_phase) {
       message.error('请填写项目阶段');
       return false;
