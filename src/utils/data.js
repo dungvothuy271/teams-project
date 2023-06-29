@@ -75,7 +75,7 @@ export const getColumns = (isWeek) =>
       title: '内容',
       dataIndex: 'title',
       key: 'title',
-      type: 'select',
+      type: 'text_multiple',
       disabled: false,
       options: [],
     },

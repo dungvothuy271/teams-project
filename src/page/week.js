@@ -276,6 +276,7 @@ const Day = () => {
         }
         if (totalHours > 7 * 24 && totalOuterNumber > 7) {
           message.error('当前总工时超出7*24小时,总出差超出7天,请修改');
+          return false;
         } else if (totalHours > 7 * 24) {
           message.error('当前总工时超出7*24小时，请修改');
           return false;
@@ -321,7 +322,7 @@ const Day = () => {
     const projectOptions = await getProjectOptions();
     const newData = await Promise.all(
       _data.map(async (item) => {
-        const { moduleOptions, phaseOptions, categoryOptions, roleOptions, titleOptions } =
+        const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
           await getOptionsByTaskName(item.projectname);
         return {
           ...item,
@@ -333,7 +334,7 @@ const Day = () => {
             node_phase: phaseOptions,
             node_category: categoryOptions,
             projectrole: roleOptions,
-            title: titleOptions,
+            // title: titleOptions,
           },
         };
       }),

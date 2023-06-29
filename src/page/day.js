@@ -314,7 +314,7 @@ const Day = () => {
     // const titleOptions = getTitleOptions(_data);
     const newData = await Promise.all(
       _data.map(async (item) => {
-        const { moduleOptions, phaseOptions, categoryOptions, roleOptions, titleOptions } =
+        const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
           await getOptionsByTaskName(item.projectname);
         return {
           ...item,
@@ -324,7 +324,7 @@ const Day = () => {
             node_phase: phaseOptions,
             node_category: categoryOptions,
             projectrole: roleOptions,
-            title: titleOptions,
+            // title: titleOptions,
             if_same: ifSameOptions,
           },
         };

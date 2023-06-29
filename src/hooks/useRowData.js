@@ -57,9 +57,9 @@ const useRowData = () => {
       getGroupRole({
         taskid,
       }),
-      getContentList({
-        taskid,
-      }),
+      // getContentList({
+      //   taskid,
+      // }),
     ])
       .then((resValues) => {
         const values = resValues.map((resVlaue) => resVlaue.data);
@@ -83,10 +83,10 @@ const useRowData = () => {
           label: item.name,
           value: item.name,
         }));
-        itemOptions['titleOptions'] = values[4].map((item) => ({
-          label: item.content,
-          value: item.content,
-        }));
+        // itemOptions['titleOptions'] = values[4].map((item) => ({
+        //   label: item.content,
+        //   value: item.content,
+        // }));
       })
       .then(() => {
         return optionsMapRef.current[name];
@@ -120,7 +120,7 @@ const useRowData = () => {
     }
     await p;
     const projectname = pname || projectOptionsRef.current[0].label;
-    const { moduleOptions, phaseOptions, categoryOptions, roleOptions, titleOptions } =
+    const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       await getOptionsByTaskName(projectname);
 
     const module = moduleOptions[0]?.label;
@@ -136,7 +136,7 @@ const useRowData = () => {
       node_phase,
       node_category,
       projectrole,
-      // title,
+      title: '',
       create_at,
       innernumber: 0,
       if_same: 0,
