@@ -30,6 +30,7 @@ const TableComponent = ({ columns, data, onDataChange = () => {}, onAddRow = () 
   return (
     <DynamicDataSheetGrid
       addRowsComponent={false}
+      height={document.documentElement.clientHeight - 180}
       // createRow={onAddRow}
       value={data}
       onChange={handleDataChange}

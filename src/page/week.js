@@ -106,6 +106,7 @@ const Day = () => {
     let newRowData = await getDefaultRowData(DayEnum.today);
     const _data = await setSelectOptionsByData(data.concat([newRowData]));
     updateData(_data);
+    document.querySelector('.dsg-container').scroll(0, 10000);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
@@ -307,7 +308,9 @@ const Day = () => {
   };
 
   const disabledDate = (current) => {
-    return current <= dayjs().subtract(1, 'M') || current >= dayjs().endOf('week').add(1, 'day');
+    const lastMonth = dayjs().subtract(2, 'M').endOf('month');
+
+    return current <= lastMonth || current >= dayjs().endOf('week').add(1, 'day');
   };
 
   const setSelectOptionsByData = async (_data) => {

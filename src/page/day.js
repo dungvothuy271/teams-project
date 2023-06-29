@@ -112,14 +112,15 @@ const Day = () => {
     });
   };
 
-  const handleAddRow = () => {
-    return addNewRow(DayEnum.today);
-  };
+  // const handleAddRow = () => {
+  //   return addNewRow(DayEnum.today);
+  // };
 
   const addRow = async () => {
     let newRowData = await getDefaultRowData(day);
     const _data = await setSelectOptionsByData(data.concat([newRowData]));
     updateData(_data);
+    document.querySelector('.dsg-container').scroll(0, 10000);
   };
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
@@ -397,7 +398,7 @@ const Day = () => {
           columns={columns}
           data={data}
           onDataChange={handleDataChange}
-          onAddRow={handleAddRow}
+          // onAddRow={handleAddRow}
         />
       )}
       <Button loading={submitLoading} type="primary" className="submit" onClick={submit}>

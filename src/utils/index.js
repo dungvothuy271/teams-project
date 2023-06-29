@@ -28,33 +28,48 @@ export const getDay = (date) => {
   return days[day];
 };
 
-export function getWeekOfMonth(str) {
-  function getWeekFromDate(date) {
-    // 将字符串转为标准时间格式
-    let w = date.getDay(); //周几
-    if (w === 0) {
-      w = 7;
-    }
-    let week = Math.ceil((date.getDate() + 6 - w) / 7) - 1;
-    return week;
-  }
-  // 将字符串转为标准时间格式
-  let str2 = Date.parse(str);
-  let date = new Date(str2);
-  let month = date.getMonth() + 1;
-  let week = getWeekFromDate(date);
+// export function getWeekOfMonth1(str) {
+//   function getWeekFromDate(date) {
+//     // 将字符串转为标准时间格式
+//     let w = date.getDay(); //周几
+//     if (w === 0) {
+//       w = 7;
+//     }
+//     let week = Math.ceil((date.getDate() + 6 - w) / 7) - 1;
+//     return week;
+//   }
+//   // 将字符串转为标准时间格式
+//   let str2 = Date.parse(str);
+//   let date = new Date(str2);
+//   let month = date.getMonth() + 1;
+//   let week = getWeekFromDate(date);
+//   if (week === 0) {
+//     //第0周归于上月的最后一周
+//     month = date.getMonth();
+//     let dateLast = new Date();
+//     let dayLast = new Date(dateLast.getFullYear(), dateLast.getMonth(), 0).getDate();
+//     let timestamp = new Date(new Date().getFullYear(), new Date().getMonth() - 1, dayLast);
+//     week = getWeekFromDate(new Date(timestamp));
+//   }
+//   let time = month + '月第' + week + '周';
+//   return time;
+// }
+export function getWeekOfMonth(d) {
+  let date = new Date(d);
+  let week = date.getDay();
+  let day = date.getDate();
   if (week === 0) {
-    //第0周归于上月的最后一周
-    month = date.getMonth();
-    let dateLast = new Date();
-    let dayLast = new Date(dateLast.getFullYear(), dateLast.getMonth(), 0).getDate();
-    let timestamp = new Date(new Date().getFullYear(), new Date().getMonth() - 1, dayLast);
-    week = getWeekFromDate(new Date(timestamp));
+    week = 7;
   }
-  let time = month + '月第' + week + '周';
-  return time;
-}
 
+  let config = {
+    getMonth: date.getMonth() + 1,
+    getYear: date.getFullYear(),
+    getWeek: Math.ceil((day + 6 - week) / 7),
+  };
+
+  return config.getMonth + '月' + ' ' + '第' + config.getWeek + '周';
+}
 export const getIsCurrentWeek = (date) => {
   const currentWeekStart = dayjs().startOf('week').add(1, 'day');
   const currentWeekEnd = dayjs().endOf('week').add(1, 'day');

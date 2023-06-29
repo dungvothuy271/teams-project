@@ -16,10 +16,12 @@ const Detail = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const { type, start, end, date } = getUrlSearchParams(['type', 'startAt', 'endAt', 'date']);
-  const columns = getColumns(type === 'week').map((column) => ({
-    ...column,
-    disabled: true,
-  }));
+  const columns = getColumns(type === 'week')
+    .map((column) => ({
+      ...column,
+      disabled: true,
+    }))
+    .filter((item) => item.key !== 'checkbox');
   const getDayParams = () => {
     let startAt = '';
     let endAt = '';
