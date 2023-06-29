@@ -274,17 +274,16 @@ const Day = () => {
           message.error('当前总工时不能为0小时，请修改');
           return false;
         }
-        if (totalHours > 7 * 24) {
+        if (totalHours > 7 * 24 && totalOuterNumber > 7) {
+          message.error('当前总工时超出7*24小时,总出差超出7天,请修改');
+        } else if (totalHours > 7 * 24) {
           message.error('当前总工时超出7*24小时，请修改');
           return false;
-        }
-        if (totalOuterNumber > 7) {
+        } else if (totalOuterNumber > 7) {
           message.error('当前总出差超出7天，请修改');
           return false;
         }
-        if (totalHours > 7 * 24 && totalOuterNumber > 7) {
-          message.error('当前总工时超出7*24小时,总出差超出7天,请修改');
-        }
+
         return true;
       })
     ) {
