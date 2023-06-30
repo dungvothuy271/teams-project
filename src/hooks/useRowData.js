@@ -94,6 +94,9 @@ const useRowData = () => {
     optiionsPromiseMapRef.current[name] = promise;
     return promise;
   };
+  const getTaskIdByName = (name) => {
+    return projectOptionsMapRef.current[name];
+  };
   const addNewRow = (todayOrYesterday) => {
     const projectname = projectOptionsRef.current[0].label;
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
@@ -125,7 +128,7 @@ const useRowData = () => {
 
     const module = moduleOptions[0]?.label;
     const node_phase = phaseOptions[0]?.label;
-    const node_category = categoryOptions[0]?.label;
+    const major_name = categoryOptions[0]?.label;
     const projectrole = roleOptions[0]?.label;
     // const title = titleOptions[0]?.label;
     const create_at = getCreateAt(todayOrYesterday);
@@ -134,7 +137,7 @@ const useRowData = () => {
       projectname: projectname,
       module,
       node_phase,
-      node_category,
+      major_name,
       projectrole,
       title: '',
       create_at,
@@ -171,6 +174,7 @@ const useRowData = () => {
     getDefaultRowData,
     // getTitleOptions,
     addNewRow,
+    getTaskIdByName,
   };
 };
 

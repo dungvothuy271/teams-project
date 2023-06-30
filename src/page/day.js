@@ -34,7 +34,8 @@ const Day = () => {
 
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
-  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, addNewRow } = useRowData();
+  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTaskIdByName } =
+    useRowData();
   const { subscribe, unsubscribe, subscribeStatus } = useSubscribe();
   const columns = useMemo(() => {
     if (collapse) {
@@ -176,7 +177,7 @@ const Day = () => {
         ...targetRowData.selectOptions,
         module: moduleOptions,
         node_phase: phaseOptions,
-        node_category: categoryOptions,
+        major_name: categoryOptions,
         projectrole: roleOptions,
       },
     };
@@ -199,6 +200,7 @@ const Day = () => {
     return data.map((item) => {
       return {
         ...item,
+        taskid: getTaskIdByName(item.projectname),
         innernumber: Number(item.innernumber || 0),
         outernumber: Number(item.outernumber || 0),
         create_at: date,
@@ -322,7 +324,7 @@ const Day = () => {
             projectname: projectOptions,
             module: moduleOptions,
             node_phase: phaseOptions,
-            node_category: categoryOptions,
+            major_name: categoryOptions,
             projectrole: roleOptions,
             // title: titleOptions,
             if_same: ifSameOptions,

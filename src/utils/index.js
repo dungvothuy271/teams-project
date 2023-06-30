@@ -130,7 +130,7 @@ export const formatTableSelectData = (data) => {
       projectname: [],
       module: [],
       node_phase: [],
-      node_category: [],
+      major_name: [],
       projectrole: [],
       title: [],
       if_same: [],
@@ -155,7 +155,7 @@ export const validateData = (data, beforeValidate) => {
       message.error('请填写项目阶段');
       return false;
     }
-    if (!item.node_category) {
+    if (!item.major_name) {
       message.error('请填写项目专业');
       return false;
     }

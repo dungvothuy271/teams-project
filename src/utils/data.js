@@ -57,8 +57,8 @@ export const getColumns = (isWeek) =>
     },
     {
       title: '项目专业',
-      dataIndex: 'node_category',
-      key: 'node_category',
+      dataIndex: 'major_name',
+      key: 'major_name',
       type: 'select',
       disabled: false,
       options: [],
@@ -170,7 +170,7 @@ export const getDefaultRowData = () => {
     projectname: '',
     module: '',
     node_phase: '',
-    node_category: '',
+    major_name: '',
     projectrole: '',
   };
 };
