@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button, Checkbox, Modal, message, Skeleton } from 'antd';
 import dayjs from 'dayjs';
 import './day.css';
-import { getTitleList, postListData } from '../API/api';
+import { getTitleList, postListData ,getCurrentTime} from '../API/api';
 import Table from '../components/TableComponent';
 import { DayEnum, getDayColumns as getColumns, ifSameOptions } from '../utils/data';
 import {
@@ -296,8 +296,9 @@ const Day = () => {
         },
       });
     } else {
+      const currentTime = await getCurrentTime()
       // 网络时间和填报时间是否一致
-      if (day === DayEnum.today && getCreateAt(DayEnum.today) !== date) {
+      if (day === DayEnum.today && currentTime !== date) {
         Modal.confirm({
           title: '温馨提示',
           content: `您确定提交${date}的日报吗？`,
@@ -344,6 +345,7 @@ const Day = () => {
       setLoading(false);
     });
   }, [day]);
+
 
   return (
     <div className="day">

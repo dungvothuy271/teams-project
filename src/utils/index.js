@@ -170,3 +170,4 @@ export const validateData = (data, beforeValidate) => {
   }
   return true;
 };
+

@@ -43,7 +43,7 @@ instance.interceptors.request.use(
 instance.interceptors.response.use(
   (response) => {
     if (response.statusText === 'OK') {
-      return Promise.resolve(response.data);
+      return Promise.resolve({...response.data, date: response.headers['date']});
     } else {
       return Promise.reject(response.data.msg);
     }

@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { get, post } from '../utils/http';
 
 // 获取群角色列表
@@ -88,3 +89,10 @@ export const delSubWorKlog = (params) => {
 export const getSubWorKlog = (params) => {
   return post('/project/worklog/subscribe/get', params);
 };
+
+
+export const getCurrentTime = () => {
+  return post('/project/worklog/subscribe/get',{}).then((res) => {
+    return dayjs(res.date).format('YYYY-MM-DD')
+  })
+}
