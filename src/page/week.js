@@ -87,7 +87,7 @@ const Day = () => {
 
   // 获取表格默认数据
   const getInitData = async (date, isCopy = false) => {
-    const [startAt, endAt] = getRangeDayOfWeek(date);
+    const [startAt, endAt] = getRangeDayOfWeek(date, currentNetworkTime.current);
     const res = await getTitleList({
       type: '周报',
       startAt,
@@ -189,7 +189,7 @@ const Day = () => {
   };
 
   const formatSubmitData = (data) => {
-    const date = getDateWithHms();
+    const date = getDateWithHms(currentNetworkTime.current);
     return data.map((item) => {
       return {
         ...item,

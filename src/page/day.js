@@ -201,17 +201,17 @@ const Day = () => {
     }
   };
 
-  const formatSubmitData = (data) => {
-    const date = getDateWithHms(day === DayEnum.today ? '' : dayjs().subtract(1, 'day'));
+  const formatSubmitData = (data, startAt) => {
+    // const date = getDateWithHms(day === DayEnum.today ? '' : dayjs().subtract(1, 'day'));
     return data.map((item) => {
       return {
         ...item,
         taskid: getTaskIdByName(item.projectname),
         innernumber: Number(item.innernumber || 0),
         outernumber: Number(item.outernumber || 0),
-        create_at: date,
-        startAt: date,
-        endAt: date,
+        create_at: startAt,
+        startAt: startAt,
+        endAt: startAt,
       };
     });
   };
@@ -223,7 +223,7 @@ const Day = () => {
       create_at: startAt,
       group_id,
       is_today: day,
-      list: formatSubmitData(data),
+      list: formatSubmitData(data, startAt),
       startAt,
       endAt: startAt,
       time_period: timePeriod,
