@@ -90,11 +90,9 @@ const Day = () => {
   const getInitData = async (_day, isCopy = false) => {
     let startAt = 0;
     let endAt = 0;
-    if (_day === DayEnum.today) {
-      endAt = startAt = dayjs().format('YYYY-MM-DD');
-    } else {
-      endAt = startAt = dayjs().subtract(1, 'd').format('YYYY-MM-DD');
-    }
+    startAt = await getNetWorkTime(_day);
+    endAt = startAt;
+
     const res = await getTitleList({
       type: '日报',
       startAt,
