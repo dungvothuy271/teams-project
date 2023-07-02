@@ -29,6 +29,7 @@ const Day = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
+  const currentNetworkTime = useRef('');
   const checkedItems = useMemo(() => {
     return data.filter((item) => item.checkbox);
   }, [data]);
@@ -39,10 +40,10 @@ const Day = () => {
     return data.reduce((memo, item) => memo + Number(item.outernumber || 0), 0);
   }, [data]);
   const dateRange = useMemo(() => {
-    return getRangeDayOfWeek(selectedDate);
+    return getRangeDayOfWeek(selectedDate, currentNetworkTime.current);
   }, [selectedDate]);
   const isCurrentWeek = useMemo(() => {
-    return getIsCurrentWeek(selectedDate);
+    return getIsCurrentWeek(selectedDate, currentNetworkTime.current);
   }, [selectedDate]);
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
@@ -55,6 +56,7 @@ const Day = () => {
   useEffect(() => {
     getNetWorkTime().then((val) => {
       setSelectedDate(val);
+      currentNetworkTime.current = val;
     });
   }, []);
 
@@ -402,7 +404,7 @@ const Day = () => {
             picker="week"
             disabledDate={disabledDate}
             onChange={handleWeekChange}
-            format={customFormat}
+            format={() => customFormat(dayjs(selectedDate))}
           />
           {isCurrentWeek && <Button onClick={copyLastWeekData}>复制上周</Button>}
         </div>

@@ -70,21 +70,21 @@ export function getWeekOfMonth(d) {
 
   return config.getMonth + '月' + ' ' + '第' + config.getWeek + '周';
 }
-export const getIsCurrentWeek = (date) => {
-  const currentWeekStart = dayjs().startOf('week').add(1, 'day');
-  const currentWeekEnd = dayjs().endOf('week').add(1, 'day');
+export const getIsCurrentWeek = (date, currentNetworkTime) => {
+  const currentWeekStart = dayjs(currentNetworkTime).startOf('week').add(1, 'day');
+  const currentWeekEnd = dayjs(currentNetworkTime).endOf('week').add(1, 'day');
   const _isCurrentWeek = dayjs(date).isBetween(currentWeekStart, currentWeekEnd, 'day', '[]');
 
   return _isCurrentWeek;
 };
 
 // 给定一个日期，返回这个日期内所属的一周范围
-export const getRangeDayOfWeek = (date) => {
-  const isCurrentWeek = getIsCurrentWeek(date);
+export const getRangeDayOfWeek = (date, currentNetworkTime) => {
+  const isCurrentWeek = getIsCurrentWeek(date, currentNetworkTime);
   if (isCurrentWeek) {
     const time = dayjs(date).startOf('week').add(1, 'd');
 
-    return [time.format('YYYY-MM-DD'), getCreateAt(DayEnum.today)];
+    return [time.format('YYYY-MM-DD'), currentNetworkTime];
   } else {
     const startTime = dayjs(date).subtract(1, 'day').startOf('week').add(1, 'day');
 
@@ -170,4 +170,3 @@ export const validateData = (data, beforeValidate) => {
   }
   return true;
 };
-
