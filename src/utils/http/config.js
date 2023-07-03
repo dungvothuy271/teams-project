@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getToken } from '../cookie';
 import { message } from 'antd';
 //这是使用代理的路径，如果你想了解的话可以看我之前的文章或者~~问我
-let baseUrl = '/api';
+let baseUrl = '/';
 // 创建axios实例，在这里可以设置请求的默认配置
 const instance = axios.create({
   timeout: 1000 * 60, // 设置超时时间10s，如果10秒没有返回结果则中断请求，认为连接超时
@@ -42,11 +42,7 @@ instance.interceptors.request.use(
 /** 添加响应拦截器  **/
 instance.interceptors.response.use(
   (response) => {
-    if (response.statusText === 'OK') {
-      return Promise.resolve({...response.data, date: response.headers['date']});
-    } else {
-      return Promise.reject(response.data.msg);
-    }
+    return Promise.resolve({...response.data, date: response.headers['date']});
   },
   (error) => {
     // 请求报错的回调可以和后端协调返回什么状态码，在此根据对应状态码进行对应处理
