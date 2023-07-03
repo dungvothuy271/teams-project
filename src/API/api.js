@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { get, post } from '../utils/http';
+import { DayEnum } from '../utils/data';
 
 // 获取群角色列表
 export const getGroupRole = (params) => {
@@ -90,9 +91,13 @@ export const getSubWorKlog = (params) => {
   return post('/project/worklog/subscribe/get', params);
 };
 
-
-export const getCurrentTime = () => {
-  return post('/project/worklog/subscribe/get',{}).then((res) => {
-    return dayjs(res.date).format('YYYY-MM-DD')
-  })
-}
+export const getNetWorkTime = async (day = DayEnum.today, isChina = false) => {
+  const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
+    return dayjs(res.date);
+  });
+  if (day === DayEnum.today) {
+    return currentTime.format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+  } else {
+    return currentTime.subtract(1, 'day').format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+  }
+};

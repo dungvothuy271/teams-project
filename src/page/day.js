@@ -2,11 +2,10 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button, Checkbox, Modal, message, Skeleton } from 'antd';
 import dayjs from 'dayjs';
 import './day.css';
-import { getTitleList, postListData ,getCurrentTime} from '../API/api';
+import { getTitleList, postListData, getNetWorkTime } from '../API/api';
 import Table from '../components/TableComponent';
 import { DayEnum, getDayColumns as getColumns, ifSameOptions } from '../utils/data';
 import {
-  getCreateAt,
   formatTableSelectData,
   formatDate,
   getDateWithHms,
@@ -21,9 +20,7 @@ const Day = () => {
   const [collapse, setCollapse] = useState(true);
   const [loading, setLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
-  const date = useMemo(() => {
-    return getCreateAt(day);
-  }, [day]);
+  const [date, setDate] = useState('');
   const [data, setData] = useState([]);
   const checkedItems = useMemo(() => {
     return data.filter((item) => item.checkbox);
@@ -46,6 +43,12 @@ const Day = () => {
       return getColumns();
     }
   }, [collapse]);
+
+  useEffect(() => {
+    getNetWorkTime().then((val) => {
+      setDate(val);
+    });
+  }, []);
 
   const updateData = (values) => {
     setData(values);
@@ -70,10 +73,11 @@ const Day = () => {
       content: '确定将昨日日报复制到下方？',
       async onOk() {
         let yesterdayData = await getInitData(DayEnum.yesterday, true);
+        const createAt = await getNetWorkTime();
         yesterdayData = yesterdayData.map((item) => {
           return {
             ...item,
-            create_at: getCreateAt(DayEnum.today),
+            create_at: createAt,
           };
         });
         const _data = await setSelectOptionsByData(data.concat(yesterdayData));
@@ -96,6 +100,7 @@ const Day = () => {
       startAt,
       endAt,
     });
+    const createAt = await getNetWorkTime();
     const resData = res.data.sourceData;
     if (resData.length === 0) {
       if (isCopy) {
@@ -108,7 +113,7 @@ const Day = () => {
     return formatTableSelectData(resData).map((item) => {
       return {
         ...item,
-        create_at: isCopy ? getCreateAt(DayEnum.today) : formatDate(item.create_at),
+        create_at: isCopy ? createAt : formatDate(item.create_at),
       };
     });
   };
@@ -150,13 +155,14 @@ const Day = () => {
     Modal.confirm({
       title: '温馨提示',
       content: '是否复制数据到所选行下方？',
-      onOk() {
+      async onOk() {
+        const createAt = await getNetWorkTime();
         const selectedIndexs = data
           .map((item, index) => (item.checkbox ? index : -1))
           .filter((item) => item !== -1);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
         const rowsData = selectedIndexs.map((index) => {
-          return { ...data[index], create_at: getCreateAt(DayEnum.today) };
+          return { ...data[index], create_at: createAt };
         });
         data.splice(lastIndex + 1, 0, ...rowsData);
 
@@ -211,7 +217,8 @@ const Day = () => {
   };
 
   const postSubmit = async (group_id = 0) => {
-    const startAt = getCreateAt(day);
+    const startAt = await getNetWorkTime(day);
+    const timePeriod = await getNetWorkTime(day, true);
     const submitData = {
       create_at: startAt,
       group_id,
@@ -219,7 +226,7 @@ const Day = () => {
       list: formatSubmitData(data),
       startAt,
       endAt: startAt,
-      time_period: getCreateAt(day, true),
+      time_period: timePeriod,
       type: '日报',
     };
     try {
@@ -296,7 +303,7 @@ const Day = () => {
         },
       });
     } else {
-      const currentTime = await getCurrentTime()
+      const currentTime = await getNetWorkTime();
       // 网络时间和填报时间是否一致
       if (day === DayEnum.today && currentTime !== date) {
         Modal.confirm({
@@ -338,6 +345,9 @@ const Day = () => {
   };
 
   useEffect(() => {
+    getNetWorkTime(day).then((val) => {
+      setDate(val);
+    });
     setLoading(true);
     getInitData(day).then(async (_data) => {
       _data = await setSelectOptionsByData(_data);
@@ -346,13 +356,12 @@ const Day = () => {
     });
   }, [day]);
 
-
   return (
     <div className="day">
       <div className="top">
         <div className="date-wrapper">
           <span className="title">日报</span>
-          <span className="date">{date + getDay(date)}</span>
+          <span className="date">{date ? date + getDay(date) : ''}</span>
           {day === DayEnum.yesterday && <span className="yesterday-symbol">补</span>}
         </div>
         <div className="work-long">

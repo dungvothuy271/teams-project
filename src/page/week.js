@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Skeleton, DatePicker, Button, Checkbox, Modal, message } from 'antd';
 import dayjs from 'dayjs';
 import './week.css';
-import { getTitleList, postListData } from '../API/api';
+import { getNetWorkTime, getTitleList, postListData } from '../API/api';
 import Table from '../components/TableComponent';
 import {
   DayEnum,
@@ -11,7 +11,6 @@ import {
   ifSameOptions,
 } from '../utils/data';
 import {
-  getCreateAt,
   getRangeDayOfWeek,
   getUrlSearchParams,
   getDay,
@@ -26,7 +25,7 @@ import {
 import { useRowData } from '../hooks';
 
 const Day = () => {
-  const [selectedDate, setSelectedDate] = useState(getCreateAt(DayEnum.today));
+  const [selectedDate, setSelectedDate] = useState('');
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
@@ -51,6 +50,12 @@ const Day = () => {
     useRowData();
   const columns = useMemo(() => {
     return getColumns();
+  }, []);
+
+  useEffect(() => {
+    getNetWorkTime().then((val) => {
+      setSelectedDate(val);
+    });
   }, []);
 
   const updateData = (values) => {
@@ -135,13 +140,14 @@ const Day = () => {
   const copyRow = () => {
     Modal.confirm({
       content: '是否复制数据到所选行下方？',
-      onOk() {
+      async onOk() {
+        const createAt = await getNetWorkTime();
         const selectedIndexs = data
           .map((item, index) => (item.checkbox ? index : -1))
           .filter((item) => item !== -1);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
         const rowsData = selectedIndexs.map((index) => {
-          return { ...data[index], create_at: getCreateAt(DayEnum.today) };
+          return { ...data[index], create_at: createAt };
         });
         data.splice(lastIndex + 1, 0, ...rowsData);
 
@@ -194,7 +200,8 @@ const Day = () => {
   };
 
   const postSubmit = async (group_id = 0) => {
-    const createAt = getCreateAt(DayEnum.today);
+    const createAt = await getNetWorkTime();
+    const timePeriod = await getNetWorkTime(DayEnum.today, true);
     // const endAt = dayjs().endOf('week').add(1, 'day').format('YYYY-MM-DD');
     const submitData = {
       create_at: createAt,
@@ -203,7 +210,7 @@ const Day = () => {
       list: formatSubmitData(data),
       startAt: dateRange[0],
       endAt: dateRange[1],
-      time_period: getCreateAt(DayEnum.today, true),
+      time_period: timePeriod,
       type: '周报',
     };
     try {
@@ -360,9 +367,11 @@ const Day = () => {
         <div className="date-wrapper">
           <span className="title">周报</span>
           <span className="date">
-            {`${dateRange[0]}（${getDay(dateRange[0])}）- ${dateRange[1]}（${getDay(
-              dateRange[1],
-            )}）`}
+            {selectedDate
+              ? `${dateRange[0]}（${getDay(dateRange[0])}）- ${dateRange[1]}（${getDay(
+                  dateRange[1],
+                )}）`
+              : ''}
           </span>
         </div>
         <div className="work-long">
