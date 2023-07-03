@@ -71,7 +71,10 @@ const Day = () => {
     Modal.confirm({
       content: '确定将上周周报复制到下方？',
       async onOk() {
-        const lastWeekDate = dayjs().startOf('week').subtract(1, 'day').format('YYYY-MM-DD');
+        const lastWeekDate = dayjs(currentNetworkTime.current)
+          .startOf('week')
+          .subtract(1, 'day')
+          .format('YYYY-MM-DD');
         let lastWeekData = await getInitData(lastWeekDate, true);
         lastWeekData = lastWeekData.map((item) => {
           return {
