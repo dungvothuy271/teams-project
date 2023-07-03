@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getToken } from '../cookie';
 import { message } from 'antd';
 //这是使用代理的路径，如果你想了解的话可以看我之前的文章或者~~问我
-let baseUrl = '/';
+let baseUrl = '/api';
 // 创建axios实例，在这里可以设置请求的默认配置
 const instance = axios.create({
   timeout: 1000 * 60, // 设置超时时间10s，如果10秒没有返回结果则中断请求，认为连接超时

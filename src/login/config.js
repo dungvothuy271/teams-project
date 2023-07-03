@@ -6,7 +6,7 @@ export const sdkConfig = {
   clientId: '390c24fdbbc52b47dae6',
   appName: 'Teams',
   organizationName: 'OSIS-Teams',
-  redirectPath: '/',
+  redirectPath: window.location.href,
 };
 export const wxworkLogin = (params) => {
   return get(`/wxwork/login?${JSON.stringify(params)}`);
