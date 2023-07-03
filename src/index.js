@@ -7,7 +7,7 @@ import { store } from './app/store';
 import App from './App';
 import { sdkConfig, wxworkLogin, uniteLogin, onGetLoginParams } from './login/config';
 import { openAuth, backFetchQuery } from 'oauth-teams-ts/lib';
-import reportWebVitals from './reportWebVitals';
+// import reportWebVitals from './reportWebVitals';
 import './index.css';
 import './public-path'
 const { wxworkParams, uniteParams } = onGetLoginParams(backFetchQuery(window.location.href));
@@ -24,10 +24,11 @@ const result = openAuth(
 );
 console.log('123456798', result);
 function render(props) {
+  console.log(props, "propsprops", props?.basePath)
   root.render(
     // <React.StrictMode>
     <Provider store={store}>
-      <BrowserRouter>
+      <BrowserRouter basename={window.__POWERED_BY_QIANKUN__ ? '/worklog' : '/'}>
         <App />
       </BrowserRouter>
     </Provider>,
@@ -57,4 +58,4 @@ export async function unmount(props) {
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
+// reportWebVitals();

@@ -72,6 +72,7 @@
   "scripts": {
     "start": "node scripts/start.js",
     "build": "node scripts/build.js",
+    "build-mic": "node scripts/build.js && cp -r build ../dist/subapp/worklog/",
     "test": "node scripts/test.js"
   },
   "eslintConfig": {
