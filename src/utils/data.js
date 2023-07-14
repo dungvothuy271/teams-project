@@ -1,3 +1,7 @@
+import {
+  postWorkTimeList,
+} from '../API/api';
+
 // 表格列
 export const getColumns = (isWeek) =>
   [
@@ -16,7 +20,7 @@ export const getColumns = (isWeek) =>
           dataIndex: 'log_category',
           key: 'log_category',
           type: 'select',
-          disabled: false,
+          dataLinkage: true,
           options: [
             {
               value: '成果',
@@ -35,7 +39,16 @@ export const getColumns = (isWeek) =>
       key: 'projectname',
       type: 'select',
       disabled: false,
-      options: [],
+      options: async (val) => {
+        const res = await postWorkTimeList({});
+        const data = res.data;
+        const options = data.map((item) => ({
+          label: item.name,
+          value: item.name,
+        }));
+        console.log('onSearch', val, options);
+        return options
+      },
     },
     isWeek
       ? {
@@ -43,6 +56,7 @@ export const getColumns = (isWeek) =>
           dataIndex: 'module',
           key: 'module',
           type: 'select',
+          dataLinkage: true,
           disabled: false,
           options: [],
         }
@@ -52,6 +66,7 @@ export const getColumns = (isWeek) =>
       dataIndex: 'node_phase',
       key: 'node_phase',
       type: 'select',
+      dataLinkage: true,
       disabled: false,
       options: [],
     },
@@ -60,6 +75,7 @@ export const getColumns = (isWeek) =>
       dataIndex: 'major_name',
       key: 'major_name',
       type: 'select',
+      dataLinkage: true,
       disabled: false,
       options: [],
     },
@@ -68,6 +84,7 @@ export const getColumns = (isWeek) =>
       dataIndex: 'projectrole',
       key: 'projectrole',
       type: 'select',
+      dataLinkage: true,
       disabled: false,
       options: [],
     },
@@ -93,6 +110,7 @@ export const getColumns = (isWeek) =>
       minWidth: 140,
       key: 'if_same',
       type: 'select',
+      dataLinkage: true,
       disabled: false,
       options: [],
     },
