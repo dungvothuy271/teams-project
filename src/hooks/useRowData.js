@@ -19,7 +19,7 @@ const useRowData = () => {
     if (projectOptionsRef.current.length) {
       return projectOptionsRef.current;
     }
-    const res = await postWorkTimeList({});
+    const res = await postWorkTimeList({ key: "" });
     const data = res.data;
     // 项目name和项目id对应关系
     data.forEach((op) => {
