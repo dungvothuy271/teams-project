@@ -27,6 +27,7 @@ const ForkTsCheckerWebpackPlugin =
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
 
 const createEnvironmentHash = require('./webpack/persistentCache/createEnvironmentHash');
+const { name } = require('../package');
 
 // Source maps are resource heavy and can cause out of memory issue for large source files.
 const shouldUseSourceMap = process.env.GENERATE_SOURCEMAP !== 'false';
@@ -202,9 +203,9 @@ module.exports = function (webpackEnv) {
     // This means they will be the "root" imports that are included in JS bundle.
     entry: paths.appIndexJs,
     output: {
-      library: 'worklog-[name]',
+      library: name + '-[name]',
       libraryTarget: 'umd',
-      chunkLoadingGlobal: 'webpackJsonp_worklog',
+      chunkLoadingGlobal: 'webpackJsonp_' + name,
       globalObject: 'window',
       // The build folder.
       path: paths.appBuild,
