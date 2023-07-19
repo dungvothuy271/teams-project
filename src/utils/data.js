@@ -3,6 +3,7 @@ import {
 } from '../API/api';
 const filePath = "https://public.osisbim.com/";
 
+let saveColumnsData = null
 
 // 表格列
 export const getColumns = (isWeek) =>
@@ -42,22 +43,29 @@ export const getColumns = (isWeek) =>
       type: 'select',
       disabled: false,
       options: async (val) => {
-        const params = val ? { key: val } : { key: "" }
-        const res = await postWorkTimeList(params);
-        const data = res.data;
-        const options = []
-        data.map((item) => {
-          if (item.name) {
-            options.push({
-              label: item.name,
-              value: item.name,
-              avatar: item.project_type_avatar ? filePath + item.project_type_avatar : null,
-              tag: item.current_user_role_name ? [{ text: item.current_user_role_name, color: item.color }] : null,
-            })
+        if (val || (!val && !saveColumnsData)) {
+          const params = val ? { key: val } : { key: "" }
+          const res = await postWorkTimeList(params);
+          const data = res.data;
+          const options = []
+          data.map((item) => {
+            if (item.name) {
+              options.push({
+                label: item.name,
+                value: item.name,
+                avatar: item.project_type_avatar ? filePath + item.project_type_avatar : null,
+                tag: item.current_user_role_name ? [{ text: item.current_user_role_name, color: item.color }] : null,
+              })
+            }
+          });
+          console.log('onSearch', val, options);
+          if (!val) {
+            saveColumnsData = options
           }
-        });
-        console.log('onSearch', val, options);
-        return options
+          return options
+        } else {
+          return saveColumnsData
+        }
       },
     },
     isWeek
