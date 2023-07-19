@@ -12,7 +12,7 @@ export const wxworkLogin = (params) => {
   return get(`/wxwork/login?${JSON.stringify(params)}`);
 };
 export function uniteLogin(params) {
-  return post('/admin/user/auth/login', params);
+  return post('/admin/user/auth/login/v3', params);
 }
 
 export const onGetLoginParams = ({ code, state, appname }) => {
@@ -20,7 +20,7 @@ export const onGetLoginParams = ({ code, state, appname }) => {
     code,
     Appid: 7,
     Platform: 'Web',
-    Appname: 'Teams',
+    Appname: sdkConfig.appName,
     State: state,
     Appversion: version,
     app_name: appname,
@@ -29,7 +29,9 @@ export const onGetLoginParams = ({ code, state, appname }) => {
     code,
     Appid: 7,
     Platform: 'Web',
-    Appname: 'Teams',
+    Appname: sdkConfig.appName,
+    ClientId: sdkConfig.clientId,
+    OrganizationName: sdkConfig.organizationName,
     State: state,
     Appversion: version,
   };

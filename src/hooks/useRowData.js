@@ -23,7 +23,7 @@ const useRowData = () => {
     const data = res.data;
     // 项目name和项目id对应关系
     data.forEach((op) => {
-      projectOptionsMapRef.current[op.name] = op.id;
+      projectOptionsMapRef.current[op.name] = op.project_taskid;
     });
     const options = data.map((item) => ({
       label: item.name,
