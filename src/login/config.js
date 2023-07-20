@@ -23,7 +23,7 @@ export const onGetLoginParams = ({ code, state, appname }) => {
     Appname: sdkConfig.appName,
     State: state,
     Appversion: version,
-    app_name: appname,
+    WxAppname: appname,
   };
   const uniteParams = {
     code,
