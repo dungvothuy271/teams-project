@@ -1,0 +1,316 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { IListProps } from '../../index.d';
+import {
+  getDepartmentList,
+  getListByDepartId,
+  getListExport,
+} from 'src/services/project/xiangmuku';
+import {
+  Input,
+  Layout,
+  Row,
+  Col,
+  Pagination,
+  Space,
+  Button,
+  Radio,
+  Typography,
+  Spin,
+  Drawer,
+} from 'antd';
+import { debounce } from 'lodash';
+import styles from './index.module.scss';
+import {
+  SearchOutlined,
+  BarsOutlined,
+  ExportOutlined,
+  PlusOutlined,
+  UnorderedListOutlined,
+  PlusSquareOutlined,
+} from '@ant-design/icons';
+import useListRequest from 'src/hooks/useListRequest';
+import useMedia from 'src/hooks/useMedia';
+import FolderIcon from '../FolderIcon';
+import { utils as XlsxUtils, writeFile } from 'xlsx';
+const { Sider, Content, Footer, Header } = Layout;
+const { Title } = Typography;
+
+type IMenuProps = {
+  menuList?: API.DepartmentListModel[];
+  loading: boolean;
+  chosenItem: API.DepartmentListModel;
+  changeKey: (k: string) => void;
+  changeChosenItem: (k: API.DepartmentListModel) => void;
+};
+
+const LeftMenu: React.FC<IMenuProps> = ({
+  menuList,
+  loading,
+  chosenItem = {},
+  changeKey,
+  changeChosenItem,
+}) => {
+  console.log(import.meta.url);
+  const onSearch = useMemo(() => {
+    const getKey: React.ChangeEventHandler<HTMLInputElement> = ({ target: { value } }) => {
+      changeKey(value);
+    };
+    return debounce(getKey, 800);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className={styles['sider']}>
+      <Input onChange={onSearch} prefix={<SearchOutlined />} placeholder="搜索" allowClear></Input>
+      <Spin spinning={loading}>
+        <div className={styles['depart-list']}>
+          {menuList?.map((item) => (
+            <Row
+              key={item.main_depart_oid}
+              justify="space-between"
+              wrap={false}
+              align="middle"
+              className={`${styles['depart-item']} ${
+                chosenItem.main_depart_oid === item.main_depart_oid ? styles['active'] : ''
+              }`}
+              gutter={4}
+              onClick={() => {
+                if (item.main_depart_oid === -1) return;
+                changeChosenItem(item);
+              }}
+            >
+              <Col className={styles['depart-name']}>{item.main_depart_name}</Col>
+              <Col className={styles['depart-num']}>{item.total}</Col>
+            </Row>
+          ))}
+        </div>
+      </Spin>
+    </div>
+  );
+};
+
+let worker: Worker;
+
+const ProjectLayout: React.FC<
+  { test?: string } & { children: (props: IListProps) => React.ReactNode }
+> = ({ children }) => {
+  const { isMobile } = useMedia();
+  const [key, setKey] = useState<string>('');
+  const [type, setType] = useState<IListProps['type']>('card');
+
+  const [chosenItem, setChosenItem] = useState<API.DepartmentListModel>({});
+
+  // 获取左侧菜单栏数据
+  const {
+    changeParams: changeMenuParams,
+    list: menuList,
+    loading,
+  } = useListRequest<API.getDepartmentListParams, API.DepartmentListModel>({
+    ajax: getDepartmentList,
+    list: [{ main_depart_oid: -1, main_depart_name: '全部', total: 0 }],
+    transform: (data) => [
+      {
+        main_depart_oid: -1,
+        main_depart_name: '全部',
+        total: data?.reduce?.((pre, { total }) => pre + total, 0) || 0,
+      },
+      ...data,
+    ],
+    cbk: (data) => {
+      if (!chosenItem?.main_depart_oid) {
+        setChosenItem(data?.[0] || {});
+      }
+    },
+  });
+
+  useEffect(() => {
+    changeMenuParams({ key });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  // 获取项目列表
+  const {
+    list,
+    params,
+    total,
+    changeParams,
+    loading: spinning,
+  } = useListRequest<API.getListByDepartIdParams, API.DepartmentListModel>({
+    ajax: getListByDepartId,
+    params: { page: 1, num: 18 },
+    isPageData: true,
+  });
+
+  useEffect(() => {
+    // console.log(chosenItem.main_depart_oid);
+    if (!chosenItem.main_depart_oid) return;
+    changeParams({ department_id: chosenItem.main_depart_oid, key, page: 1, num: 18 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosenItem.main_depart_oid, key]);
+
+  useEffect(() => {
+    worker = new Worker(new URL('./export.worker', import.meta.url));
+    return () => {
+      worker.terminate();
+    };
+  }, []);
+
+  // 导出
+  const [exportLoading, setExportLoading] = useState<boolean>(false);
+  const triggerToExport = async () => {
+    setExportLoading(true);
+    try {
+      const {
+        data: { list },
+      } = await getListExport(
+        { key, department_id: chosenItem.main_depart_oid },
+        { timeout: 1000 * 60 * 5 },
+      );
+      worker.postMessage(list);
+      worker.onmessage = ({ data }) => {
+        const ws = XlsxUtils.aoa_to_sheet(data);
+        const wb = XlsxUtils.book_new();
+        XlsxUtils.book_append_sheet(wb, ws, 'Sheet1');
+        writeFile(wb, `${chosenItem.main_depart_name}项目表.xlsx`);
+        setExportLoading(false);
+      };
+    } catch {
+      setExportLoading(false);
+    }
+  };
+
+  const [isFolder, setIsFolder] = useState<boolean>(false);
+
+  return (
+    <Layout className={styles['project-layout']}>
+      {!isMobile ? (
+        <Sider
+          theme="light"
+          collapsedWidth={0}
+          width={224}
+          collapsible={true}
+          trigger={null}
+          collapsed={isFolder}
+        >
+          <LeftMenu
+            {...{
+              loading,
+              menuList,
+              changeKey: (k) => {
+                setKey(k);
+              },
+              chosenItem,
+              changeChosenItem: (k) => {
+                setChosenItem(k);
+              },
+            }}
+          ></LeftMenu>
+        </Sider>
+      ) : (
+        <Drawer
+          width={224}
+          open={!isFolder}
+          title={null}
+          bodyStyle={{ padding: 0 }}
+          placement="left"
+          closable={false}
+          onClose={() => {
+            setIsFolder(true);
+          }}
+        >
+          <LeftMenu
+            {...{
+              loading,
+              menuList,
+              changeKey: (k) => {
+                setKey(k);
+              },
+              chosenItem,
+              changeChosenItem: (k) => {
+                setChosenItem(k);
+              },
+            }}
+          ></LeftMenu>
+        </Drawer>
+      )}
+      <Layout>
+        <Header
+          style={{
+            background: '#fff',
+            padding: '16px 24px 24px',
+            lineHeight: '32px',
+            height: 'auto',
+          }}
+        >
+          <Row justify="space-between" align="middle" gutter={[16, 16]}>
+            <Col>
+              <Title level={3} style={{ margin: 0, lineHeight: '32px' }} ellipsis={true}>
+                <FolderIcon
+                  {...{
+                    isFolder,
+                    onChangeStatus: (v) => {
+                      setIsFolder(v);
+                    },
+                  }}
+                ></FolderIcon>
+                {chosenItem.main_depart_name}
+              </Title>
+            </Col>
+            <Col>
+              <Space size={16}>
+                <Button type="primary" icon={<PlusOutlined />} disabled={!chosenItem.is_owner}>
+                  新建项目
+                </Button>
+                <Button
+                  type="primary"
+                  ghost={true}
+                  icon={<ExportOutlined />}
+                  loading={exportLoading}
+                  onClick={triggerToExport}
+                >
+                  导出
+                </Button>
+                <Radio.Group
+                  value={type}
+                  onChange={({ target: { value } }) => {
+                    setType(value);
+                  }}
+                >
+                  <Radio.Button value="card">
+                    <PlusSquareOutlined />
+                  </Radio.Button>
+                  <Radio.Button value="table">
+                    <UnorderedListOutlined />
+                  </Radio.Button>
+                </Radio.Group>
+              </Space>
+            </Col>
+          </Row>
+        </Header>
+        <Content style={{ padding: '0 24px 16px', background: '#fff', overflow: 'auto' }}>
+          <Spin spinning={spinning}>
+            {children({ search: key, department_id: chosenItem.main_depart_oid, type, list })}
+          </Spin>
+        </Content>
+
+        <Footer style={{ background: '#fff', textAlign: 'center' }}>
+          <Pagination
+            total={total}
+            showSizeChanger
+            showQuickJumper
+            showTotal={(total) => `共${total}项`}
+            pageSize={params.num}
+            current={params.page}
+            onChange={(page, pageSize) => {
+              changeParams({ num: pageSize, page });
+            }}
+            pageSizeOptions={[9, 18, 36, 72, 100]}
+            simple={isMobile}
+          ></Pagination>
+        </Footer>
+      </Layout>
+    </Layout>
+  );
+};
+
+export default ProjectLayout;
