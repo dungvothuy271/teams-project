@@ -50,7 +50,7 @@ const LeftMenu: React.FC<IMenuProps> = ({
   changeKey,
   changeChosenItem,
 }) => {
-  console.log(import.meta.url);
+  // console.log(import.meta.url);
   const onSearch = useMemo(() => {
     const getKey: React.ChangeEventHandler<HTMLInputElement> = ({ target: { value } }) => {
       changeKey(value);
@@ -158,6 +158,7 @@ const ProjectLayout: React.FC<
   // 导出
   const [exportLoading, setExportLoading] = useState<boolean>(false);
   const triggerToExport = async () => {
+    if (!chosenItem?.main_depart_oid) return;
     setExportLoading(true);
     try {
       const {
