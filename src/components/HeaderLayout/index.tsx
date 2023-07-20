@@ -1,0 +1,83 @@
+import React, { useState } from 'react';
+import { getTokenObj } from 'src/utils/cookie';
+import { Button, Layout, Popover, App as AntApp, Col, Row } from 'antd';
+import { checkAuthToLogin } from 'src/hooks/useLogin';
+import { iconUrl, name } from 'src/config';
+import styles from './index.module.scss';
+
+const UserInfoMenu: React.FC<{ nick?: string }> = ({ nick }) => {
+  const { modal, message } = AntApp.useApp();
+  const [open, setOpen] = useState<boolean>(false);
+  console.log({ modal });
+
+  const handleOpenChange = (newOpen: boolean) => {
+    setOpen(newOpen);
+  };
+
+  const triggerToLogout = () => {
+    handleOpenChange(false);
+    modal.confirm({
+      title: '退出登录',
+      content: '是否确认退出登录？',
+      onOk: () => {
+        return new Promise(async (resolve, reject) => {
+          try {
+            localStorage.clear();
+          } catch {}
+
+          message.success('退出登录成功！将跳转登录页面', 0.5, () => {
+            checkAuthToLogin(() => {});
+          });
+          resolve(true);
+        });
+      },
+    });
+  };
+
+  return (
+    <>
+      <Popover
+        placement="bottomRight"
+        trigger="hover"
+        open={open}
+        onOpenChange={handleOpenChange}
+        content={
+          <>
+            <Button type="text" block={true} onClick={triggerToLogout}>
+              退出登录
+            </Button>
+          </>
+        }
+      >
+        <span className={styles['nick']}>{nick}</span>
+      </Popover>
+    </>
+  );
+};
+
+const HeaderLayout: React.FC<{ children: JSX.Element }> = ({ children }) => {
+  const [userInfo] = useState<{ name: string; avatar: string }>(getTokenObj());
+
+  return (
+    <AntApp>
+      <Layout>
+        <Layout.Header className={styles['header']}>
+          <Row justify="space-between">
+            <Col>
+              <div className={styles['header-left']}>
+                <img src={iconUrl} alt=""></img>
+                <span>{name}</span>
+              </div>
+            </Col>
+            <Col>
+              <UserInfoMenu {...{ nick: userInfo.name }}></UserInfoMenu>
+            </Col>
+          </Row>
+        </Layout.Header>
+        <Layout.Content>{children}</Layout.Content>
+      </Layout>
+    </AntApp>
+  );
+};
+
+export default HeaderLayout;

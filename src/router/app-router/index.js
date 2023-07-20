@@ -1,11 +1,14 @@
 // import { Navigate } from 'react-router-dom';
 // import Layout from '../../layout';
+import React from 'react';
 import Home from '../../page/home';
 // import ErrPage from '../..//pages/error';
 // import Day from '../../form/day';
 import Day from '../../page/day';
 import Week from '../../page/week';
 import Detail from '../../page/detail';
+import ProjectList from '@/page/Project/List'
+import HeaderLayout from 'src/components/HeaderLayout';
 
 export const routes = [
   {
@@ -25,6 +28,10 @@ export const routes = [
     path: '/detail',
     element: <Detail />,
   },
+  {
+    path: '/projectList',
+    element: <HeaderLayout><ProjectList /></HeaderLayout>
+  }
   // {
   //   path: '/login',
   //   auth: false,

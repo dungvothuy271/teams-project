@@ -42,8 +42,9 @@ instance.interceptors.request.use(
 /** 添加响应拦截器  **/
 instance.interceptors.response.use(
   (response) => {
+    console.log({ response })
     if (response.statusText === 'OK') {
-      return Promise.resolve({...response.data, date: response.headers['date']});
+      return Promise.resolve({ ...response.data, date: response.headers['date'] });
     } else {
       return Promise.reject(response.data.msg);
     }
