@@ -18,7 +18,7 @@ export function uniteLogin(params) {
 export const onGetLoginParams = ({ code, state, appname }) => {
   const wxworkParams = {
     code,
-    Appid: process.env.REACT_APP_APPID,
+    Appid: Number(process.env.REACT_APP_APPID),
     Platform: process.env.REACT_APP_PLATFORM,
     Appname: sdkConfig.appName,
     State: state,
@@ -27,7 +27,7 @@ export const onGetLoginParams = ({ code, state, appname }) => {
   };
   const uniteParams = {
     code,
-    Appid: process.env.REACT_APP_APPID,
+    Appid: Number(process.env.REACT_APP_APPID),
     Platform: process.env.REACT_APP_PLATFORM,
     Appname: sdkConfig.appName,
     ClientId: sdkConfig.clientId,
