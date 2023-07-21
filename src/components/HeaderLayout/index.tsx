@@ -60,7 +60,7 @@ const HeaderLayout: React.FC<{ children: JSX.Element }> = ({ children }) => {
 
   return (
     <AntApp>
-      <Layout>
+      <Layout className={styles['c-layout']}>
         <Layout.Header className={styles['header']}>
           <Row justify="space-between">
             <Col>
