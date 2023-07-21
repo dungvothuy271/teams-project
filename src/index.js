@@ -28,7 +28,7 @@ function render(props) {
   root.render(
     // <React.StrictMode>
     <Provider store={store}>
-      <BrowserRouter basename={window.__POWERED_BY_QIANKUN__ ? '/worklog' : '/'}>
+      <BrowserRouter basename={window.__POWERED_BY_QIANKUN__ ? process.env.REACT_APP_WORKLOG : '/'}>
         <App />
       </BrowserRouter>
     </Provider>,

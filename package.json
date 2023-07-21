@@ -24,6 +24,7 @@
     "css-minimizer-webpack-plugin": "^3.2.0",
     "dayjs": "^1.11.8",
     "dotenv": "^10.0.0",
+    "dotenv-cli": "^7.2.1",
     "dotenv-expand": "^5.1.0",
     "eslint": "^8.3.0",
     "eslint-config-react-app": "^7.0.1",
@@ -70,9 +71,11 @@
     "workbox-webpack-plugin": "^6.4.1"
   },
   "scripts": {
-    "start": "node scripts/start.js",
-    "build": "node scripts/build.js",
-    "build-mic": "node scripts/build.js && cp -r build ../dist/subapp/worklog/",
+    "start": "dotenv -e .env.development node scripts/start.js",
+    "build:prod": "dotenv -e .env.production node scripts/build.js",
+    "build:test": "dotenv -e .env.test node scripts/build.js",
+    "build-mic": "dotenv -e .env.production node scripts/build.js && cp -r build ../dist/subapp/worklog/",
+    "build-mictest": "dotenv -e .env.test node scripts/build.js && cp -r build ../dist/subapp/worklog/",
     "test": "node scripts/test.js"
   },
   "eslintConfig": {
