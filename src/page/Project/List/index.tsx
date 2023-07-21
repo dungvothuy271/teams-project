@@ -4,7 +4,7 @@ import ProjectLayout from '../components/Layout';
 import { IListProps } from '../index.d';
 import { Space, Table, Row, Col, Avatar, Typography, Button, Popconfirm, Result } from 'antd';
 import Tag from '../components/Tag';
-import NoneImg from '../../../assets/image/none.png';
+import NoneImg from 'src/assets/image/none.png';
 
 const IMG_URL = 'https://public.osisbim.com/';
 const { Text } = Typography;
