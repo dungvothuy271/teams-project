@@ -1,0 +1,6 @@
+export type IListProps = {
+  search?: string;
+  department_id?: number;
+  type: 'card' | 'table';
+  list: API.ProjectListModel[];
+};
