@@ -32,7 +32,7 @@ export const getContentList = (params) => {
 // 发送工时模块项目列表
 export const postWorkTimeList = (params) => {
   console.log(params, "paramsparams")
-  return post('/teams/region/project/list/v5', params);
+  return post('/project/list/v5', params);
 };
 
 // 提交日报、周报
