@@ -5,6 +5,7 @@ export type IAjaxJson<T extends object, ListVO extends object> = {
   params?: T;
   list?: ListVO[];
   ajax: (params?: T) => Promise<any>;
+  convert?: (params?: T) => T;
   transform?: (values: ListVO[]) => ListVO[]; // 掉接口后格式化数据
   cbk?: (values: ListVO[], responseValues?: any) => void; // 接口成功后回调
 };
@@ -26,6 +27,7 @@ const useListRequest: IUseListHooks = ({
   transform,
   cbk,
   list: baseList = [],
+  convert,
 }) => {
   const [params, setParams] = useState(baseParams);
   const [loading, setLoading] = useState<boolean>(false);
@@ -36,7 +38,7 @@ const useListRequest: IUseListHooks = ({
   const getList = async (p: typeof baseParams) => {
     setLoading(true);
     try {
-      const { data } = await ajax({ ...params, ...p });
+      const { data } = await ajax(convert?.({ ...params, ...p }) || { ...params, ...p });
       const [tList = [], t] = isPageData ? [data?.list, data?.total] : [data, 0];
       setList(transform?.(tList) || tList);
       setTotal(t);

@@ -75,7 +75,7 @@ const LeftMenu: React.FC<IMenuProps> = ({
               }`}
               gutter={4}
               onClick={() => {
-                if (item.main_depart_oid === -1) return;
+                // if (item.main_depart_oid === -1) return;
                 changeChosenItem(item);
               }}
             >
@@ -139,6 +139,10 @@ const ProjectLayout: React.FC<
     ajax: getListByDepartId,
     params: { page: 1, num: 18 },
     isPageData: true,
+    convert: ({ department_id, ...rest }) => ({
+      ...rest,
+      ...(department_id === -1 ? {} : { department_id }),
+    }),
   });
 
   useEffect(() => {
