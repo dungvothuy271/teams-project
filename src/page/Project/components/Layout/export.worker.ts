@@ -1,5 +1,10 @@
-onmessage = ({ data = [] }: { data: API.ProjectListModel[] }) => {
-  postMessage([
+// eslint-disable-next-line no-restricted-globals
+const worker: Worker = self as any;
+// console.log('worker');
+
+worker.onmessage = ({ data = [] }: { data: API.ProjectListModel[] }) => {
+  // console.log({ data });
+  worker.postMessage([
     ['项目名称', '项目类别', '项目子类', '主办部门', '项目阶段'],
     ...(data?.map?.(
       ({
@@ -18,3 +23,5 @@ onmessage = ({ data = [] }: { data: API.ProjectListModel[] }) => {
     ) || []),
   ]);
 };
+
+export default null as any;

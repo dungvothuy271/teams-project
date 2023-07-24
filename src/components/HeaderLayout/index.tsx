@@ -70,7 +70,7 @@ const HeaderLayout: React.FC<{ children: JSX.Element }> = ({ children }) => {
               </div>
             </Col>
             <Col>
-              <UserInfoMenu {...{ nick: userInfo.name }}></UserInfoMenu>
+              <UserInfoMenu {...{ nick: userInfo?.name }}></UserInfoMenu>
             </Col>
           </Row>
         </Layout.Header>
