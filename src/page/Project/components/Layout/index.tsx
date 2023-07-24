@@ -22,7 +22,6 @@ import { debounce } from 'lodash';
 import styles from './index.module.scss';
 import {
   SearchOutlined,
-  BarsOutlined,
   ExportOutlined,
   PlusOutlined,
   UnorderedListOutlined,
@@ -32,6 +31,7 @@ import useListRequest from 'src/hooks/useListRequest';
 import useMedia from 'src/hooks/useMedia';
 import FolderIcon from '../FolderIcon';
 import { utils as XlsxUtils, writeFile } from 'xlsx';
+import Workers from './export.worker';
 const { Sider, Content, Footer, Header } = Layout;
 const { Title } = Typography;
 
@@ -149,7 +149,8 @@ const ProjectLayout: React.FC<
   }, [chosenItem.main_depart_oid, key]);
 
   useEffect(() => {
-    worker = new Worker(new URL('./export.worker', import.meta.url));
+    // console.log(new URL('./export.worker', import.meta.url));
+    worker = new Workers();
     return () => {
       worker.terminate();
     };
@@ -167,7 +168,9 @@ const ProjectLayout: React.FC<
         { key, department_id: chosenItem.main_depart_oid },
         { timeout: 1000 * 60 * 5 },
       );
+      console.log({ list });
       worker.postMessage(list);
+      console.log(worker);
       worker.onmessage = ({ data }) => {
         const ws = XlsxUtils.aoa_to_sheet(data);
         const wb = XlsxUtils.book_new();
