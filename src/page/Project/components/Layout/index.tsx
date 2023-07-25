@@ -165,11 +165,12 @@ const ProjectLayout: React.FC<
   const triggerToExport = async () => {
     if (!chosenItem?.main_depart_oid) return;
     setExportLoading(true);
+    const { main_depart_oid: department_id } = chosenItem;
     try {
       const {
         data: { list },
       } = await getListExport(
-        { key, department_id: chosenItem.main_depart_oid },
+        { key, ...(department_id !== -1 ? { department_id } : {}) },
         { timeout: 1000 * 60 * 5 },
       );
       console.log({ list });
