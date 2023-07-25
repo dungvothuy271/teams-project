@@ -125,11 +125,11 @@ const List = () => {
                       dataIndex: 'child_project_type_list',
                       width: '200px',
                       render: (v: API.ProjectListModel['child_project_type_list']) => (
-                        <>
+                        <Space wrap={true}>
                           {v?.map?.(({ id, name }) => (
                             <Tag key={id} {...{ name }}></Tag>
                           ))}
-                        </>
+                        </Space>
                       ),
                     },
                     { title: '主办部门', dataIndex: 'main_depart_name', width: '240px' },
