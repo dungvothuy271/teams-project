@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import styles from './index.module.scss';
 import ProjectLayout from '../components/Layout';
-import { IListProps } from '../index.d';
-import { Space, Table, Row, Col, Avatar, Typography, Button, Popconfirm, Result } from 'antd';
+import { Space, Table, Row, Col, Avatar, Typography, Button, Popconfirm } from 'antd';
 import Tag from '../components/Tag';
 import NoneImg from 'src/assets/image/none.png';
 
@@ -39,7 +38,7 @@ const ButtonLine: React.FC<{
           </Button>
         );
         return key === 'delete_enable' ? (
-          <Popconfirm key={key} title="您确定删除此项目吗？">
+          <Popconfirm key={key} title="您确定删除此项目吗？" disabled={!data[key]}>
             {buttonElement}
           </Popconfirm>
         ) : (
@@ -119,18 +118,18 @@ const List = () => {
                       title: '项目类别',
                       dataIndex: 'type_name',
                       width: '120px',
-                      render: (name, { color }) => <Tag {...{ color, name }}></Tag>,
+                      render: (name, { color }) => <Tag {...{ color, name, isColor: true }}></Tag>,
                     },
                     {
                       title: '项目子类',
                       dataIndex: 'child_project_type_list',
                       width: '200px',
                       render: (v: API.ProjectListModel['child_project_type_list']) => (
-                        <>
+                        <Space wrap={true}>
                           {v?.map?.(({ id, name }) => (
                             <Tag key={id} {...{ name }}></Tag>
                           ))}
-                        </>
+                        </Space>
                       ),
                     },
                     { title: '主办部门', dataIndex: 'main_depart_name', width: '240px' },

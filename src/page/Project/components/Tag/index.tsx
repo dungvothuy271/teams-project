@@ -1,12 +1,21 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './index.module.scss';
 import ColorFun from 'color';
 
 const Tag: React.FC<{ name: JSX.Element | string; isColor?: boolean; color?: string }> = ({
   name,
   isColor,
-  color,
+  color: baseColor,
 }) => {
+  const [color, setColor] = useState<string>('');
+  useEffect(() => {
+    try {
+      setColor(ColorFun(color).hex());
+    } catch {
+      setColor('');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseColor]);
   return (
     <span
       className={`${styles['tag']} ${color ? styles['tag-color'] : ''}`}

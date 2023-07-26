@@ -122,8 +122,8 @@ dependencies:
     specifier: ^2.4.5
     version: 2.7.6(webpack@5.88.2)
   oauth-teams-ts:
-    specifier: 1.0.7
-    version: 1.0.7
+    specifier: ^1.1.1
+    version: 1.1.1
   postcss:
     specifier: ^8.4.4
     version: 8.4.26
@@ -7271,8 +7271,8 @@ packages:
   /nwsapi@2.2.7:
     resolution: {integrity: sha512-ub5E4+FBPKwAZx0UwIQOjYWGHTEq5sPqHQNRN8Z9e4A7u3Tj1weLJsL59yH9vmvqEtBHaOmT6cYQKIZOxp35FQ==}
 
-  /oauth-teams-ts@1.0.7:
-    resolution: {integrity: sha512-mQ8MzN/J3ngaa0PklAoV+HlkaOTs7xpFDG32RKZFgNbIXF5Ycq9qRO6CPav/fjg4GZQuwIVDjW8xbbpn2fcbmw==}
+  /oauth-teams-ts@1.1.1:
+    resolution: {integrity: sha512-gVsf0HcyDaZLlR2nbUlgNAQaf3DEcEn/NeOVHf+/QUfheqjf2cYCZwAAK2EnU9oiKBwzJWri7bukMdhnXJak7w==}
     dependencies:
       casdoor-js-sdk: 0.10.0
       fingerprintjs2: 2.1.4
