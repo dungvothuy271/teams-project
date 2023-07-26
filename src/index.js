@@ -14,15 +14,17 @@ const { wxworkParams, uniteParams } = onGetLoginParams(backFetchQuery(window.loc
 
 const container = document.getElementById('root');
 const root = createRoot(container);
-const result = openAuth(
-  sdkConfig,
-  () => wxworkLogin(wxworkParams),
-  () => uniteLogin(uniteParams),
-  (e, text) => {
-    console.log(e, text, 'e');
-  },
-);
-console.log('123456798', result);
+if (!window.__POWERED_BY_QIANKUN__) {
+  const result = openAuth(
+    sdkConfig,
+    () => wxworkLogin(wxworkParams),
+    () => uniteLogin(uniteParams),
+    (e, text) => {
+      console.log(e, text, 'e');
+    },
+  );
+  console.log('123456798', result);
+}
 function render(props) {
   console.log(props, "propsprops", props?.basePath)
   root.render(
