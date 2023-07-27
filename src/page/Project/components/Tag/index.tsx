@@ -10,7 +10,7 @@ const Tag: React.FC<{ name: JSX.Element | string; isColor?: boolean; color?: str
   const [color, setColor] = useState<string>('');
   useEffect(() => {
     try {
-      setColor(ColorFun(color).hex());
+      setColor(ColorFun(baseColor).hex());
     } catch {
       setColor('');
     }
