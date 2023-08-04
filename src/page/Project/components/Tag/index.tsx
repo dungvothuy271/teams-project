@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import styles from './index.module.scss';
+import styles from './index.less';
 import ColorFun from 'color';
 
 const Tag: React.FC<{ name: JSX.Element | string; isColor?: boolean; color?: string }> = ({
