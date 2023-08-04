@@ -19,7 +19,7 @@ import {
   Drawer,
 } from 'antd';
 import { debounce } from 'lodash';
-import styles from './index.module.scss';
+import styles from './index.less';
 import {
   SearchOutlined,
   ExportOutlined,

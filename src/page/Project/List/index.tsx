@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './index.module.scss';
+import styles from './index.less';
 import ProjectLayout from '../components/Layout';
 import { Space, Table, Row, Col, Avatar, Typography, Button, Popconfirm } from 'antd';
 import Tag from '../components/Tag';

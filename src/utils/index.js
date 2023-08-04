@@ -170,3 +170,13 @@ export const validateData = (data, beforeValidate) => {
   }
   return true;
 };
+
+export function getInformationMenu(){
+  const token = JSON.parse(localStorage.getItem('token') || '{}')
+  return JSON.parse(localStorage.getItem(`${token.uid  }_informationMenu`) || '{}')
+}
+
+export function setInformationMenu(obj){
+  const token = JSON.parse(localStorage.getItem('token') || '{}')
+  return localStorage.setItem(`${token.uid  }_informationMenu`, JSON.stringify(obj))
+}
