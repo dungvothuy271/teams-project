@@ -1,5 +1,7 @@
 import React from 'react'
 import { BehaviorSubject } from 'rxjs'
+import { Image } from 'antd';
+import styles from './utils.less'
 
 
 export const state = {
@@ -73,6 +75,174 @@ const uploadPastePro = (frontfile, url, fileName, fileId, callBack: (data: any) 
   });
 }
 
+const elementDictionarie = {
+  'bulleted-list': (style, attributes, children) => <ul style={style} {...attributes}>
+    {children}
+  </ul>,
+  'heading-one': (style, attributes, children) => <h1 style={style} {...attributes}>
+    {children}
+  </h1>,
+  'heading-two': (style, attributes, children) => <h2 style={style} {...attributes}>
+    {children}
+  </h2>,
+  'list-item': (style, attributes, children) => <li style={{ ...style }} {...attributes}>
+    {children}
+  </li>,
+  'numbered-list': (style, attributes, children) => <ol className={styles.olList} style={{ ...style }} {...attributes}>
+    {children}
+  </ol>,
+  'paragraph': (style, attributes, children) => <span style={{ ...style, display: 'block' }} {...attributes}>
+    {children}
+  </span>,
+  'text': (style, children, msg) => <div style={{ ...style, display: 'block' }}>
+    {
+      msg.title && <span style={{ display: 'block' }} dangerouslySetInnerHTML={{ __html: msg.title }}></span>
+    }
+    {
+      <span dangerouslySetInnerHTML={{ __html: children }}></span>
+    }
+  </div>,
+  'title': (style, children, msg) => <div style={{ ...style, display: 'block' }}>
+    {
+      children && <span style={{ display: 'block' }} dangerouslySetInnerHTML={{ __html: children }}></span>
+    }
+    {
+      msg.text && <span dangerouslySetInnerHTML={{ __html: msg.text }}></span>
+    }
+  </div>,
+  'image2': (style={}, item) => {
+    console.log(style, item, 'childrenchildrenchildren')
+    return <Image className={styles.imageMessage} src={item.url} />
+  },
+  'file': (style={}, item) => {
+    //console.log(style, item, 'childrenchildrenchildren')
+    const suffix = item.filename.slice(item.filename.lastIndexOf('.')+1);
+    let filetype = '';
+    if(item.url){
+      switch (suffix){
+        case 'png': filetype = 'img'; break;
+        case 'jpg': filetype = 'img'; break;
+        case 'gif': filetype = 'img'; break;
+        case 'ico': filetype = 'img'; break;
+        case 'jpeg': filetype = 'img'; break;
+        case 'xsl': filetype = 'excel'; break;
+        case 'xslx': filetype = 'excel'; break;
+        case 'pdf': filetype = 'pdf'; break;
+        case 'exe': filetype = 'exe'; break;
+        case 'doc': filetype = 'word'; break;
+        case 'docx': filetype = 'word'; break;
+        case 'ppt': filetype = 'ppt'; break;
+        case 'pptx': filetype = 'ppt'; break;
+        case 'zip': filetype = 'zip'; break;
+        case 'txt': filetype = 'txt'; break;
+        case 'inf': filetype = 'txt'; break;
+        case 'jsjtg': filetype = 'txt'; break;
+        case 'pem': filetype = 'txt'; break;
+        case 'jfif': filetype = 'txt'; break;
+        case 'msi': filetype = 'exe'; break;
+        case 'gz': filetype = 'zip'; break;
+        case 'rar': filetype = 'zip'; break;
+        case 'mp3': filetype = 'audio'; break;
+        case 'mkv': filetype = 'video'; break;
+        case 'mp4': filetype = 'video'; break;
+        case 'flv': filetype = 'video'; break;
+        case 'rvt': filetype = 'design'; break;
+        case 'rfa': filetype = 'design'; break;
+        case 'cg': filetype = 'design'; break;
+        case 'dmx': filetype = 'design'; break;
+        case 'dwg': filetype = 'design'; break;
+        case 'gis': filetype = 'design'; break;
+        case 'glb': filetype = 'design'; break;
+        case 'icd': filetype = 'design'; break;
+        case 'rp': filetype = 'design'; break;
+        case 'html': filetype = 'code'; break;
+        case 'log': filetype = 'code'; break;
+        case 'xml': filetype = 'code'; break;
+        case 'kml': filetype = 'code'; break;
+        case 'json': filetype = 'code'; break;
+        case 'md': filetype = 'code'; break;
+        case 'h': filetype = 'code'; break;
+        case 'cpp': filetype = 'code'; break;
+        default: filetype = 'bg_default';
+      }
+    }else{
+      switch (suffix) {
+        case 'zip':
+          filetype = 'bg_zip';
+          break;
+        default:
+          filetype = 'bg_default';
+      }
+    }
+    const imgUrl = 'https://public.osisbim.com/icon/file/file_'+filetype+'.png';
+    const loadImgUrl = 'https://public.osisbim.com/icon/file/file_uploading.png';
+    let temp = item.size / (1024 * 1024)
+    temp = Number(temp.toFixed(2))
+
+    const downloadFile = (e,url,fileName)=> {
+      e.stopPropagation();
+      if(!url){
+        return
+      }
+      const x = new XMLHttpRequest()
+      x.open("GET", url, true)
+      x.responseType = 'blob'
+      x.onload=function(e) {
+        const url = window.URL.createObjectURL(x.response)
+        const a = document.createElement('a')
+        a.href = url
+        a.target = '_blank'
+        a.download = fileName
+        a.click()
+        a.remove()
+      }
+      x.send()
+    }
+
+    return <div className={styles.fileBox} onClick={(e)=>downloadFile(e,item.url, item.filename)} style={{cursor: 'pointer'}}>
+      <div className={styles.fileBoxTitle}>
+        {/*<FileAdditionOne theme="outline" size="20" fill="#36cb67"/>*/}
+        <img src={imgUrl} style={{width: 20}}/>
+        {!item.url && <img src={loadImgUrl} style={{position: 'absolute', width: 20}}/>}
+        <span className={styles.fileBoxName}>{item.filename}</span>
+      </div>
+      <span className={styles.fileBoxSize}>{temp}MB</span>
+    </div>
+  }
+}
+
+const ElementDom = ({ attributes = {}, children, element }) => {
+  const style = { textAlign: element.align, listStyle: element.type === 'numbered-list' ? 'decimal' : 'disc' }
+  console.log(element, 'elementelementelement', attributes, children)
+  if (elementDictionarie[element.type]) {
+    return elementDictionarie[element.type](style, attributes, children)
+  } else {
+    return <span style={{ ...style, display: 'block' }} {...attributes}>
+      {children}
+    </span>
+  }
+}
+
+const Leaf = ({ attributes = {}, children, leaf }) => {
+  console.log(attributes, children, leaf, '66666666')
+  if (leaf.bold) {
+    children = <strong>{children}</strong>
+  }
+
+  if (leaf.italic) {
+    children = <em>{children}</em>
+  }
+
+  if (leaf.underline) {
+    children = <u>{children}</u>
+  }
+
+  return <span {...attributes}>{children}</span>
+}
+
 export {
-  uploadPastePro
+  uploadPastePro,
+  elementDictionarie,
+  ElementDom,
+  Leaf
 }

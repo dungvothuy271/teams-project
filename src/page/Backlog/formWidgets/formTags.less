@@ -1,0 +1,147 @@
+.tagsDropdown {
+  width: 250px !important;
+  min-width: 250px !important;
+}
+.dropdownWrap {
+  :global {
+    .ant-select-item-option {
+      padding: 4px 16px;
+      align-items: center;
+    }
+    .ant-space-item{
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      max-width: 140px;
+    }
+  }
+
+  .newItemWrap {
+    margin: 1px 8px;
+    padding: 0 8px;
+    display: flex;
+    flex-wrap: nowrap;
+    //box-shadow: 0px 0px 4px 0px rgba(0, 122, 235, 50);
+    //border: 1px solid rgba(0, 122, 235, 1);
+    box-shadow: 0px 0px 4px 0px rgba(0,122,235,0.5);
+    border-radius: 4px 4px 4px 4px;
+    border: 1px solid #007AEB;
+
+    .colorPickerTrigger {
+      width: 20px;
+      width: min-content;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      flex-direction: row;
+
+      &:hover {
+        cursor: pointer;
+      }
+
+      .triangle {
+
+        width: 0;
+        height: 0;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 4px solid var(--triggerColor);
+        margin-left: 6px;
+
+        &[data-arrow='up'] {
+          border-top: none;
+          border-bottom: 4px solid var(--triggerColor);
+        }
+      }
+
+    }
+  }
+
+  .colorPickerIcon {
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    position: relative;
+
+    &:hover {
+      cursor: pointer;
+    }
+
+    //&[data-selected='true'] {
+    //  width: 18px;
+    //  height: 18px;
+    //}
+
+    .tickMark {
+      position: absolute;
+      top: 64%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  .colorPickerWrap {
+    margin: 0 8px;
+    padding: 10px 8px;
+    box-shadow: 0 0 4px 0 rgba(0,0,0,0.15);
+    border-radius: 4px 4px 4px 4px;
+    opacity: 1;
+    border: 1px solid #D9D9D9;
+    background-color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tagsDropdownTop {
+    padding: 8px 16px;
+    color: #101010;
+  }
+
+  .optionWrap {
+    min-width: 182px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0px;
+    position: relative;
+
+    .actionGroup {
+      display: none;
+
+      &::after {
+        content: '';
+        display: block;
+        position: absolute;
+        right: -6px;
+        width: 1px;
+        height: 16px;
+        background-color: rgba(0, 0, 0, 0.1);
+      }
+    }
+
+    &:hover {
+      .actionGroup {
+        display: flex !important;
+      }
+    }
+
+  }
+
+  .colourIcon {
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+  }
+
+}
+
+.optionLabel {
+  width: 100%;
+}
+
+.addIcon {
+  &:hover {
+    color: #007AEB !important;
+  }
+}

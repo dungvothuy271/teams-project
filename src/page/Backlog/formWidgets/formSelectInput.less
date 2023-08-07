@@ -1,0 +1,54 @@
+.statusWrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+
+  // 第一个span是表单头的icon
+  &>span {
+    margin-right: -7px;
+
+    svg {
+      vertical-align: sub;
+    }
+
+  }
+}
+
+.dropdownWrap {
+  .addBtn {
+    color: #007AEB;
+  }
+}
+
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  .text {
+    flex-grow: 1;
+  }
+
+  .divider {
+    margin: 0 8px;
+  }
+
+  .checkmarkArea {
+    color: #007AEB;
+    width: 14px;
+  }
+
+  .btnGroup {
+    display: none;
+
+    .deleteIcon {
+      margin-left: 8px;
+    }
+  }
+
+  &:hover .btnGroup {
+    display: flex !important;
+  }
+}

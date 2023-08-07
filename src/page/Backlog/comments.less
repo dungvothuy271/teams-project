@@ -1,0 +1,86 @@
+.commentsWrap {
+  padding: 0 24px;
+}
+
+.chatAreaWrapperInput {
+  margin-bottom: 20px;
+}
+
+.commentItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 0px;
+
+  .info {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    position: relative;
+
+    .text {
+      margin-left: 10px;
+      flex: 1;
+    }
+
+  }
+
+  .content {
+    width: 100%;
+    position: relative;
+    padding-left: 58px;
+    transform: translateX(-10px);
+  }
+
+  &:hover {
+    .delete {
+      display: block;
+    }
+  }
+
+  .delete {
+    display: none;
+    position: absolute;
+    bottom: -5px;
+    right: 0;
+
+    &:hover {
+      cursor: pointer;
+    }
+  }
+}
+
+
+.chanlogItem {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+
+
+  .name {
+    margin-left: 8px;
+  }
+
+  .text {
+    flex: 1;
+    margin-left: 8px;
+  }
+}
+.dropBox{
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 150px;
+  background: #F2F2F2;
+  border-radius: 4px 4px 4px 4px;
+  border: 1px dashed rgba(0,0,0,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: rgba(0,0,0,0.35);
+  font-weight: 400;
+  z-index: 1;
+}

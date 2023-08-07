@@ -94,14 +94,21 @@
   },
   "devDependencies": {
     "@craco/craco": "^7.1.0",
+    "@emotion/css": "^11.11.2",
     "@icon-park/react": "^1.4.2",
     "@types/color": "^3.0.3",
     "@types/lodash": "^4.14.195",
+    "react-beautiful-dnd": "^13.1.1",
     "react-helmet": "^6.1.0",
     "react-infinite-scroll-component": "^6.1.0",
     "rxjs": "^7.8.1",
+    "slate": "^0.81.1",
+    "slate-history": "^0.66.0",
+    "slate-react": "^0.81.0",
     "ts-loader": "^9.4.4",
-    "worker-loader": "^3.0.8"
+    "uuid": "^8.1.0",
+    "worker-loader": "^3.0.8",
+    "wangeditor": "^4.7.15"
   },
   "browserslist": {
     "production": [
