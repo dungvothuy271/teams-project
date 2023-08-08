@@ -293,7 +293,7 @@ const InputArea: React.FC<InputAreaProps> = (props) => {
     useSlate.current && useSlate.current.addEventListener('keydown', keydownDeal)
 
     return () => {
-      useSlate.current.removeEventListener('keydown', keydownDeal)
+      useSlate.current && useSlate.current.removeEventListener('keydown', keydownDeal)
     }
   }, [value])
 

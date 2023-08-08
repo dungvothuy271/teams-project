@@ -36,17 +36,19 @@ export default class RcWangEdite extends Component {
     const that = this
 
     const editorDom = document.querySelector('.click-editor-image-mark')
-    editorDom.onclick = function (event) {
-      event = event || window.event;
-      var target = event.target || event.srcElement,
-        link = target.src ? target.parentNode : target,
-        options = {index: link, event: event},
-        links = this.getElementsByTagName('a');
-      console.log(options, 'optionsoptions')
-      if (link.href) {
-        that.setState({
-          showImage: link.href
-        })
+    if (editorDom) {
+      editorDom.onclick = function (event) {
+        event = event || window.event;
+        var target = event.target || event.srcElement,
+          link = target.src ? target.parentNode : target,
+          options = {index: link, event: event},
+          links = this.getElementsByTagName('a');
+        console.log(options, 'optionsoptions')
+        if (link.href) {
+          that.setState({
+            showImage: link.href
+          })
+        }
       }
     }
   };
@@ -65,16 +67,20 @@ export default class RcWangEdite extends Component {
     console.log('初始化editor===',props)
     const div = this.containerRef.current;
     const editor = new Wangeditor(div);
-    console.log('editor创建===',editor,div)
     this.editor = editor;
     this.setCustomConfig();
     editor.create();
     let eds = document.getElementsByClassName('w-e-text-container')
-    eds[0].style = eds[0].style.cssText + `height: ${this.props?.height || '500px'}`;
-    eds[0].style = eds[0].style.cssText + 'border-bottom: none !important';
+    console.log(eds, 'editor创建===',editor,div)
+    if (eds.length) {
+      eds[0].style = eds[0].style.cssText + `height: ${this.props?.height || '500px'}`;
+      eds[0].style = eds[0].style.cssText + 'border-bottom: none !important';
+    }
 
     const toolbar = document.getElementsByClassName('w-e-toolbar')[0];
-    toolbar.style = toolbar.style.cssText + 'height: 56px;align-items: center';
+    if (toolbar) {
+      toolbar.style = toolbar.style.cssText + 'height: 56px;align-items: center';
+    }
 
     const tooltip = document.getElementsByClassName('w-e-menu-tooltip');
     for(const item of tooltip){
@@ -83,7 +89,7 @@ export default class RcWangEdite extends Component {
     editor.txt.html(props?.defaultHtml)
 
     let domim = document.getElementsByClassName('ant-image')
-    domim[0].remove();
+    domim[0] && domim[0].remove();
     // 要放在editor实例化之后创建上传菜单
     props?.isUploadFile &&
     fileMenu(
@@ -102,46 +108,51 @@ export default class RcWangEdite extends Component {
     // }, false);
     // 自定义图标
     // head
-    document.querySelector("div[data-title='标题']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_heading.png" alt="" style="width: 16px"/>`;
-    // bold
-    document.querySelector("div[data-title='加粗']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_bold.png" alt="" style="width: 16px"/>`;
-    // fontSize
-    document.querySelector("div[data-title='字号']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_font.png" alt="" style="width: 16px"/>`;
-    // strikeThrough
-    document.querySelector("div[data-title='删除线']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_strikethrough.png" alt="" style="width: 16px"/>`;
-    // underline
-    document.querySelector("div[data-title='下划线']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_underline.png" alt="" style="width: 16px"/>`;
-    //link
-    document.querySelector("div[data-title='链接']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_link.png" alt="" style="width: 16px"/>`;
-    // italic
-    document.querySelector("div[data-title='斜体']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_italic.png" alt="" style="width: 16px"/>`;
-    // list
-    document.querySelector("div[data-title='序列']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_ul.png" alt="" style="width: 16px"/>`;
-    // justify
-    document.querySelector("div[data-title='对齐']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_align_left.png" alt="" style="width: 16px"/>`;
-    // code
-    document.querySelector("div[data-title='代码']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_code.png" alt="" style="width: 16px"/>`;
-    // image
-    document.querySelector("div[data-title='图片']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_img.png" alt="" style="width: 16px"/>`;
-    // table
-    document.querySelector("div[data-title='表格']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_align_table.png" alt="" style="width: 16px"/>`;
-    // video
-    document.querySelector("div[data-title='视频']").innerHTML =
-      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_video.png" alt="" style="width: 16px;color: #4da1f1"/>`;
-
     const menu = document.getElementsByClassName('w-e-menu');
+    try {
+      document.querySelector("div[data-title='标题']").innerHTML =
+      `<img src="https://public.osisbim.com/icon/plugins/editor/editor_heading.png" alt="" style="width: 16px"/>`;
+      // bold
+      document.querySelector("div[data-title='加粗']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_bold.png" alt="" style="width: 16px"/>`;
+      // fontSize
+      document.querySelector("div[data-title='字号']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_font.png" alt="" style="width: 16px"/>`;
+      // strikeThrough
+      document.querySelector("div[data-title='删除线']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_strikethrough.png" alt="" style="width: 16px"/>`;
+      // underline
+      document.querySelector("div[data-title='下划线']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_underline.png" alt="" style="width: 16px"/>`;
+      //link
+      document.querySelector("div[data-title='链接']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_link.png" alt="" style="width: 16px"/>`;
+      // italic
+      document.querySelector("div[data-title='斜体']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_italic.png" alt="" style="width: 16px"/>`;
+      // list
+      document.querySelector("div[data-title='序列']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_ul.png" alt="" style="width: 16px"/>`;
+      // justify
+      document.querySelector("div[data-title='对齐']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_align_left.png" alt="" style="width: 16px"/>`;
+      // code
+      document.querySelector("div[data-title='代码']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_code.png" alt="" style="width: 16px"/>`;
+      // image
+      document.querySelector("div[data-title='图片']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_img.png" alt="" style="width: 16px"/>`;
+      // table
+      document.querySelector("div[data-title='表格']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_align_table.png" alt="" style="width: 16px"/>`;
+      // video
+      document.querySelector("div[data-title='视频']").innerHTML =
+        `<img src="https://public.osisbim.com/icon/plugins/editor/editor_video.png" alt="" style="width: 16px;color: #4da1f1"/>`;
+    } catch (e) {
+      console.log("document.querySelector error", e)
+    }
+
+
     for(const item of menu){
       item.onmouseover = ()=>{
         item.firstElementChild.style = item.firstElementChild.style.cssText + 'color: #4da1f1';

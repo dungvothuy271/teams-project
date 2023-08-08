@@ -45,8 +45,10 @@ export default (editor, editorSelector, options, changeUploading) => {
     添加附件</div>`;
       div.appendChild(input);
       const divToolbar = document.getElementsByClassName('w-e-toolbar')[0];
-      divToolbar.style.flexWrap = 'wrap'
-      divToolbar.append(div);
+      if (divToolbar) {
+        divToolbar.style.flexWrap = 'wrap'
+        divToolbar.append(div);
+      }
 
       input.onchange = e => {
         changeUploading(true);
