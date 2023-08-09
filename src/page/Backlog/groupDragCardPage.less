@@ -1,0 +1,112 @@
+.groupDragCardPageOut {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 50px);
+  padding: 15px 10px;
+  overflow-x: scroll;
+  background-color: rgb(232, 235, 242);
+
+  .groupDragCardList {
+    display: flex;
+    flex-direction: row;
+    width: fit-content;
+    position: relative;
+    height: 100%;
+
+    .groupDragCardSingle {
+      width: 306px;
+      height: 100%;
+      position: relative;
+      margin-right: 50px;
+      overflow-y: auto;
+
+      .groupDragSticky {
+        position: sticky;
+        top: 0px;
+        z-index: 10;
+        background-color: rgb(232, 235, 242);
+        padding-right: 8px;
+      }
+
+      .addBlockButton {
+        cursor: pointer;
+        color: #333;
+        display: flex;
+        margin-right: 6px;
+      }
+
+      .addBlockText {
+        margin-left: 5px;
+      }
+
+      .operateBar {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        font-weight: bold;
+      }
+
+      .addBlock {
+        background-color: #fff;
+        padding: 5px 8px;
+        text-align: center;
+        margin-bottom: 10px;
+        cursor: pointer;
+        border-radius: 5px;
+        margin-right: 6px;
+
+        .addBlockInner {
+          display: flex;
+          width: fit-content;
+          margin: auto;
+        }
+
+        .addBlockIcon {
+          margin-top: 4px;
+        }
+
+        .addBlockText {
+          margin: auto 0 auto 5px
+        }
+      }
+
+      .addBlock:hover {
+        background-color: #fbfcfd;
+      }
+
+      .cardBlockWrapper {
+       width: 100%;
+      //  height: 150px;
+       background-color: #fff;
+       margin-bottom: 15px;
+       border-radius: 5px;
+      }
+
+      .cardListViewSingleWrapper {
+        display: block;
+        overflow-y: scroll;
+        height: calc(100% - 100px);
+      }
+
+      .buttonPosition {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-end;
+      }
+    }
+  }
+}
+
+.inviteWarper {
+  .cellSingle {
+    min-height: 20px;
+  }
+  .cellSingleInput {
+    max-width: 100px;
+    min-width: 60px;
+  }
+}

@@ -1,0 +1,67 @@
+.statusWrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100px;
+
+  // 第一个span是表单头的icon
+  &>span {
+    margin-right: -7px;
+
+    svg {
+      vertical-align: sub;
+    }
+
+  }
+}
+
+.dropdownWrap {
+  .addBtn {
+    color: #007AEB;
+  }
+}
+
+.optionWrap{
+  min-height: 36px;
+  font-weight: normal !important;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  .text {
+    flex-grow: 1;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .divider {
+    margin: 0 8px;
+  }
+
+  .checkmarkArea {
+    color: #007AEB;
+    width: 14px;
+  }
+
+  .btnGroup {
+    display: none;
+
+    .deleteIcon {
+      margin-left: 8px;
+    }
+  }
+
+  &:hover .btnGroup {
+    display: flex !important;
+  }
+}
+.statusInput{
+  box-shadow: 0px 0px 4px 0px rgba(0,122,235,0.5);
+  border-radius: 4px 4px 4px 4px;
+  margin: 0 8px;
+  width: calc(100% - 16px);
+  border: 1px solid #007AEB;
+}
