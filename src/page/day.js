@@ -399,7 +399,7 @@ const Day = () => {
             <Button onClick={unsubscribe}>已订阅</Button>
           )}
           <Button type="primary" onClick={() => {
-            window.location = process.env.REACT_APP_PRESSPOINT + `?origan=${window.location.href}`;
+            window.location.href = `${process.env.REACT_APP_PRESSPOINT}?origan=${window.location.href}`;
           }}>点一点</Button>
         </div>
         <div className="right">
