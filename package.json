@@ -109,7 +109,8 @@
     "ts-loader": "^9.4.4",
     "uuid": "^8.1.0",
     "worker-loader": "^3.0.8",
-    "wangeditor": "^4.7.15"
+    "wangeditor": "^4.7.15",
+    "moment": "^2.24.0"
   },
   "browserslist": {
     "production": [
