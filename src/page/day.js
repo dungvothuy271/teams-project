@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import './day.css';
 import { getTitleList, postListData, getNetWorkTime } from '../API/api';
 import Table from '../components/TableComponent';
-import { DayEnum, getDayColumns as getColumns, ifSameOptions } from '../utils/data';
+import { DayEnum, getDayColumns as getColumns } from '../utils/data';
 import {
   formatTableSelectData,
   formatDate,
@@ -191,6 +191,10 @@ const Day = () => {
   };
 
   const handleDataChange = async (values, options) => {
+    console.log(values, options, "handleDataChangehandleDataChange")
+    // values.map((item) => {
+    //   item.innernumber = Number(item.innernumber)
+    // })
     if (!options.name) {
       setData(values);
     } else {
@@ -229,6 +233,7 @@ const Day = () => {
     };
     try {
       setSubmitLoading(true);
+      console.log(submitData, "submitDatasubmitData", data, startAt, timePeriod)
       const res = await postListData(submitData);
       message.success(res.msg);
     } catch {
@@ -256,6 +261,8 @@ const Day = () => {
         return true;
       })
     ) {
+      console.log("验证失败")
+      setCollapse(false)
       return;
     }
     const { group_id } = getUrlSearchParams(['group_id', 'name']);
@@ -333,7 +340,7 @@ const Day = () => {
             major_name: categoryOptions,
             projectrole: roleOptions,
             // title: titleOptions,
-            if_same: ifSameOptions,
+            // if_same: ifSameOptions,
           },
         };
       }),
@@ -353,6 +360,8 @@ const Day = () => {
       setLoading(false);
     });
   }, [day]);
+
+  console.log(columns, "columnscolumnscolumns")
 
   return (
     <div className="day">
@@ -389,6 +398,9 @@ const Day = () => {
           ) : (
             <Button onClick={unsubscribe}>已订阅</Button>
           )}
+          <Button type="primary" onClick={() => {
+            window.location = process.env.REACT_APP_PRESSPOINT + `?origan=${window.location.href}`;
+          }}>点一点</Button>
         </div>
         <div className="right">
           <Button onClick={() => setCollapse(!collapse)}>{collapse ? '展开' : '收起'}</Button>

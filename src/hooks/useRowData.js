@@ -142,7 +142,7 @@ const useRowData = () => {
       title: '',
       create_at,
       innernumber: 0,
-      if_same: 0,
+      // if_same: 0,
     };
   };
 
