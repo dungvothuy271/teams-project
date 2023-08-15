@@ -361,6 +361,9 @@ const Day = () => {
     setLoading(true);
     getInitData(selectedDate).then(async (_data) => {
       _data = await setSelectOptionsByData(_data);
+      _data.map((item) => {
+        item.work_category = "直接"
+      })
       setLoading(false);
       updateData(_data);
     });

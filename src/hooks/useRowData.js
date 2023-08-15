@@ -51,9 +51,9 @@ const useRowData = () => {
       getPhaseList({
         taskid,
       }),
-      getMajorList({
-        taskid,
-      }),
+      // getMajorList({
+      //   taskid,
+      // }),
       getGroupRole({
         taskid,
       }),
@@ -71,17 +71,17 @@ const useRowData = () => {
           label: item.tag,
           value: item.tag,
         }));
-        itemOptions['phaseOptions'] = values[1].map((item) => ({
-          label: item.name,
-          value: item.name,
+        itemOptions['phaseOptions'] = values[1].project_phase_name_arr.map((item) => ({
+          label: item,
+          value: item,
         }));
-        itemOptions['categoryOptions'] = values[2].map((item) => ({
-          label: item.name,
-          value: item.name,
+        itemOptions['categoryOptions'] = values[1].project_major_name_arr.map((item) => ({
+          label: item,
+          value: item,
         }));
-        itemOptions['roleOptions'] = values[3].map((item) => ({
-          label: item.name,
-          value: item.name,
+        itemOptions['roleOptions'] = values[2].map((item) => ({
+          label: item.role_name,
+          value: item.role_name,
         }));
         // itemOptions['titleOptions'] = values[4].map((item) => ({
         //   label: item.content,
