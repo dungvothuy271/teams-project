@@ -15,6 +15,8 @@ import {
 } from '../utils';
 import { useRowData, useSubscribe } from '../hooks';
 
+let initOptions = null
+
 const Day = () => {
   const [day, setDay] = useState(DayEnum.today);
   const [collapse, setCollapse] = useState(true);
@@ -22,6 +24,7 @@ const Day = () => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [date, setDate] = useState('');
   const [data, setData] = useState([]);
+  const [columns, setColumns] = useState([])
   const checkedItems = useMemo(() => {
     return data.filter((item) => item.checkbox);
   }, [data]);
@@ -31,18 +34,20 @@ const Day = () => {
 
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
-  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTaskIdByName } =
+  const { getDefaultRowData, getDefaultOptionSum, getOptionsByTaskName, getTaskIdByName } =
     useRowData();
   const { subscribe, unsubscribe, subscribeStatus } = useSubscribe();
-  const columns = useMemo(() => {
-    if (collapse) {
-      return getColumns().filter((col) =>
-        ['checkbox', 'projectname', 'title', 'innernumber'].includes(col.key),
-      );
-    } else {
-      return getColumns();
+  useMemo(() => {
+    if (initOptions) {
+      if (collapse) {
+        setColumns(getColumns(initOptions).filter((col) =>
+          ['checkbox', 'taskid', 'title', 'innernumber', 'work_category'].includes(col.key),
+        ));
+      } else {
+        return setColumns(getColumns(initOptions));
+      }
     }
-  }, [collapse]);
+  }, [collapse, initOptions]);
 
   useEffect(() => {
     getNetWorkTime().then((val) => {
@@ -98,6 +103,9 @@ const Day = () => {
       startAt,
       endAt,
     });
+    let weekDefaultOption = res?.data?.columns || []
+    initOptions = []
+    initOptions = await getDefaultOptionSum(weekDefaultOption)
     const createAt = await getNetWorkTime();
     const resData = res.data.sourceData;
     if (resData.length === 0) {
@@ -208,7 +216,7 @@ const Day = () => {
     return data.map((item) => {
       return {
         ...item,
-        taskid: getTaskIdByName(item.projectname),
+        taskid: item.taskid,
         innernumber: Number(item.innernumber || 0),
         outernumber: Number(item.outernumber || 0),
         create_at: startAt,
@@ -219,16 +227,17 @@ const Day = () => {
   };
 
   const postSubmit = async (group_id = 0) => {
-    const startAt = await getNetWorkTime(day);
+    const startAt = await getNetWorkTime(day, false, true);
+    const startAtList = await getNetWorkTime(day, false, false);
     const timePeriod = await getNetWorkTime(day, true);
     const submitData = {
-      create_at: startAt,
+      create_at: startAtList,
       group_id,
       is_today: day,
       list: formatSubmitData(data, startAt),
-      startAt,
-      endAt: startAt,
-      time_period: timePeriod,
+      startAt: startAtList,
+      endAt: startAtList,
+      time_period: startAtList,
       type: '日报',
     };
     try {
@@ -325,16 +334,16 @@ const Day = () => {
   };
 
   const setSelectOptionsByData = async (_data) => {
-    const projectOptions = await getProjectOptions();
+    // const projectOptions = await getProjectOptions();
     // const titleOptions = getTitleOptions(_data);
     const newData = await Promise.all(
       _data.map(async (item) => {
         const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
-          await getOptionsByTaskName(item.projectname);
+          await getOptionsByTaskName(item.taskid);
         return {
           ...item,
           selectOptions: {
-            projectname: projectOptions,
+            taskid: initOptions,
             module: moduleOptions,
             node_phase: phaseOptions,
             major_name: categoryOptions,

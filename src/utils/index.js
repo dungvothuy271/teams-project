@@ -127,7 +127,7 @@ export const formatTableSelectData = (data) => {
     ...item,
     selectOptions: {
       log_catetory: [],
-      projectname: [],
+      taskid: [],
       module: [],
       node_phase: [],
       major_name: [],
@@ -143,7 +143,7 @@ export const validateData = (data, beforeValidate) => {
     return false;
   }
   for (let item of data) {
-    if (!item.projectname) {
+    if (!item.taskid) {
       message.error('请填写项目名称');
       return false;
     }

@@ -92,13 +92,22 @@ export const getSubWorKlog = (params) => {
   return post('/project/worklog/subscribe/get', params);
 };
 
-export const getNetWorkTime = async (day = DayEnum.today, isChina = false) => {
+export const getNetWorkTime = async (day = DayEnum.today, isChina = false, showSecond = false) => {
   const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
     return dayjs(res.date);
   });
+  console.log(currentTime, "currentTimecurrentTimecurrentTime")
   if (day === DayEnum.today) {
-    return currentTime.format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+    if (showSecond) {
+      return currentTime.format(isChina ? 'YYYY年M月D日 HH:mm:ss' : 'YYYY-MM-DD HH:mm:ss');
+    } else {
+      return currentTime.format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+    }
   } else {
-    return currentTime.subtract(1, 'day').format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+    if (showSecond) {
+      return currentTime.subtract(1, 'day').format(isChina ? 'YYYY年M月D日 HH:mm:ss' : 'YYYY-MM-DD HH:mm:ss');
+    } else {
+      return currentTime.subtract(1, 'day').format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+    }
   }
 };
