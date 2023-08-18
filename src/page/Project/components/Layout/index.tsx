@@ -19,7 +19,7 @@ import {
   Drawer,
 } from 'antd';
 import { debounce } from 'lodash';
-import styles from './index.module.scss';
+import styles from './index.less';
 import {
   SearchOutlined,
   ExportOutlined,
@@ -75,7 +75,7 @@ const LeftMenu: React.FC<IMenuProps> = ({
               }`}
               gutter={4}
               onClick={() => {
-                if (item.main_depart_oid === -1) return;
+                // if (item.main_depart_oid === -1) return;
                 changeChosenItem(item);
               }}
             >
@@ -139,6 +139,10 @@ const ProjectLayout: React.FC<
     ajax: getListByDepartId,
     params: { page: 1, num: 18 },
     isPageData: true,
+    convert: ({ department_id, ...rest }) => ({
+      ...rest,
+      ...(department_id === -1 ? {} : { department_id }),
+    }),
   });
 
   useEffect(() => {
@@ -161,11 +165,12 @@ const ProjectLayout: React.FC<
   const triggerToExport = async () => {
     if (!chosenItem?.main_depart_oid) return;
     setExportLoading(true);
+    const { main_depart_oid: department_id } = chosenItem;
     try {
       const {
         data: { list },
       } = await getListExport(
-        { key, department_id: chosenItem.main_depart_oid },
+        { key, ...(department_id !== -1 ? { department_id } : {}) },
         { timeout: 1000 * 60 * 5 },
       );
       console.log({ list });

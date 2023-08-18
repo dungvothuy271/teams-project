@@ -127,7 +127,7 @@ export const formatTableSelectData = (data) => {
     ...item,
     selectOptions: {
       log_catetory: [],
-      projectname: [],
+      taskid: [],
       module: [],
       node_phase: [],
       major_name: [],
@@ -143,14 +143,14 @@ export const validateData = (data, beforeValidate) => {
     return false;
   }
   for (let item of data) {
-    if (!item.projectname) {
+    if (!item.taskid) {
       message.error('请填写项目名称');
       return false;
     }
-    // if (!item.module) {
-    //   message.error('请填写模块');
-    //   return false;
-    // }
+    if (!item.work_category) {
+      message.error('请填写工作种类');
+      return false;
+    }
     if (!item.node_phase) {
       message.error('请填写项目阶段');
       return false;
@@ -170,3 +170,13 @@ export const validateData = (data, beforeValidate) => {
   }
   return true;
 };
+
+export function getInformationMenu(){
+  const token = JSON.parse(localStorage.getItem('token') || '{}')
+  return JSON.parse(localStorage.getItem(`${token.uid  }_informationMenu`) || '{}')
+}
+
+export function setInformationMenu(obj){
+  const token = JSON.parse(localStorage.getItem('token') || '{}')
+  return localStorage.setItem(`${token.uid  }_informationMenu`, JSON.stringify(obj))
+}

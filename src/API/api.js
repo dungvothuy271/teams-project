@@ -8,7 +8,7 @@ export const getGroupRole = (params) => {
   for (let k in params) {
     bodyStr += k + '=' + params[k] + '&';
   }
-  return get(`/project/group_role/list?${bodyStr}`);
+  return get(`/project/depart/group_role/list/v2?${bodyStr}`);
 };
 
 // 获取表头数据
@@ -56,7 +56,7 @@ export const getMajorList = (params) => {
   for (let k in params) {
     bodyStr += k + '=' + params[k] + '&';
   }
-  return get(`/project/task/worklog/nodes/get?${bodyStr}`);
+  return get(`/project/task/worklog/nodes_phases/get/v2?${bodyStr}`);
 };
 
 // 获取项目阶段列表
@@ -65,7 +65,7 @@ export const getPhaseList = (params) => {
   for (let k in params) {
     bodyStr += k + '=' + params[k] + '&';
   }
-  return get(`/project/task/worklog/phases/get?${bodyStr}`);
+  return get(`/project/task/worklog/nodes_phases/get/v2?${bodyStr}`);
 };
 
 // 获取模块列表
@@ -74,7 +74,7 @@ export const getModuleList = (params) => {
   for (let k in params) {
     bodyStr += k + '=' + params[k] + '&';
   }
-  return get(`/project/task/worklog/tags/get?${bodyStr}`);
+  return get(`/project/task/worklog/tags/get/v2?${bodyStr}`);
 };
 
 // 工时订阅
@@ -92,13 +92,22 @@ export const getSubWorKlog = (params) => {
   return post('/project/worklog/subscribe/get', params);
 };
 
-export const getNetWorkTime = async (day = DayEnum.today, isChina = false) => {
+export const getNetWorkTime = async (day = DayEnum.today, isChina = false, showSecond = false) => {
   const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
     return dayjs(res.date);
   });
+  console.log(currentTime, "currentTimecurrentTimecurrentTime")
   if (day === DayEnum.today) {
-    return currentTime.format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+    if (showSecond) {
+      return currentTime.format(isChina ? 'YYYY年M月D日 HH:mm:ss' : 'YYYY-MM-DD HH:mm:ss');
+    } else {
+      return currentTime.format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+    }
   } else {
-    return currentTime.subtract(1, 'day').format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+    if (showSecond) {
+      return currentTime.subtract(1, 'day').format(isChina ? 'YYYY年M月D日 HH:mm:ss' : 'YYYY-MM-DD HH:mm:ss');
+    } else {
+      return currentTime.subtract(1, 'day').format(isChina ? 'YYYY年M月D日' : 'YYYY-MM-DD');
+    }
   }
 };

@@ -1,0 +1,55 @@
+.expandableArea {
+  &:hover {
+    cursor: pointer;
+  }
+}
+
+.expandBtn {
+  &:hover {
+    cursor: pointer;
+  }
+}
+
+.editBtn {
+  color: #ababab;
+  &:hover {
+    cursor: pointer;
+  }
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  height: 48px;
+  padding: 0 16px;
+  background-color: #fff;
+  display: flex;
+  flex-direction: row-reverse;
+
+  .cancelBtn {
+    margin-right: 8px;
+  }
+}
+
+.formEditorWrap {
+  overflow: hidden !important;
+}
+
+.mask{
+  position: fixed;
+  height: 100%;
+  width: calc(100% - 759px);
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.imgBox{
+  position: fixed;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.45);
+}

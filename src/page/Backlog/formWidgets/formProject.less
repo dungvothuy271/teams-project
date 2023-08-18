@@ -1,0 +1,33 @@
+.projectWrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 250px;
+
+  &>span {
+    margin-right: 2px;
+    margin-bottom: 2px;
+  }
+
+
+  :global {
+
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+      border-color: transparent;
+    }
+    .ant-select-selection-search {
+      left: 0 !important;
+    }
+    .ant-select-selector{
+      padding-left: 0 !important;
+    }
+
+  }
+  .projectSelect{
+    :global {
+      .ant-space-align-center{
+        align-items: baseline !important;
+      }
+    }
+  }
+}

@@ -15,25 +15,26 @@ const useRowData = () => {
   const optionsMapRef = useRef({});
   const optiionsPromiseMapRef = useRef({});
 
-  const getProjectList = async () => {
-    if (projectOptionsRef.current.length) {
-      return projectOptionsRef.current;
-    }
-    const res = await postWorkTimeList({ key: "" });
-    const data = res.data;
-    // 项目name和项目id对应关系
-    data.forEach((op) => {
-      projectOptionsMapRef.current[op.name] = op.project_taskid;
-    });
-    const options = data.map((item) => ({
-      label: item.name,
-      value: item.name,
-    }));
-    projectOptionsRef.current = options;
+  // const getProjectList = async () => {
+  //   if (projectOptionsRef.current.length) {
+  //     return projectOptionsRef.current;
+  //   }
+  //   const res = await postWorkTimeList({ key: "" });
+  //   const data = res.data;
+  //   // 项目name和项目id对应关系
+  //   data.forEach((op) => {
+  //     projectOptionsMapRef.current[op.name] = op.project_taskid;
+  //   });
+  //   const options = data.map((item) => ({
+  //     label: item.name,
+  //     value: item.name,
+  //   }));
+  //   projectOptionsRef.current = options;
 
-    return projectOptionsRef.current;
-  };
+  //   return projectOptionsRef.current;
+  // };
   const getOptionsByTaskName = (name) => {
+    console.log(projectOptionsMapRef.current, name, "projectOptionsMapRefprojectOptionsMapRef")
     if (optionsMapRef.current[name]) {
       return Promise.resolve(optionsMapRef.current[name]);
     }
@@ -42,7 +43,8 @@ const useRowData = () => {
         return optionsMapRef.current[name];
       });
     }
-    const taskid = projectOptionsMapRef.current[name];
+    console.log(projectOptionsMapRef.current, name, "projectOptionsMapRefprojectOptionsMapRef")
+    const taskid = name;
 
     const promise = Promise.all([
       getModuleList({
@@ -51,9 +53,9 @@ const useRowData = () => {
       getPhaseList({
         taskid,
       }),
-      getMajorList({
-        taskid,
-      }),
+      // getMajorList({
+      //   taskid,
+      // }),
       getGroupRole({
         taskid,
       }),
@@ -71,17 +73,17 @@ const useRowData = () => {
           label: item.tag,
           value: item.tag,
         }));
-        itemOptions['phaseOptions'] = values[1].map((item) => ({
-          label: item.name,
-          value: item.name,
+        itemOptions['phaseOptions'] = values[1].project_phase_name_arr.map((item) => ({
+          label: item,
+          value: item,
         }));
-        itemOptions['categoryOptions'] = values[2].map((item) => ({
-          label: item.name,
-          value: item.name,
+        itemOptions['categoryOptions'] = values[1].project_major_name_arr.map((item) => ({
+          label: item,
+          value: item,
         }));
-        itemOptions['roleOptions'] = values[3].map((item) => ({
-          label: item.name,
-          value: item.name,
+        itemOptions['roleOptions'] = values[2].map((item) => ({
+          label: item.role_name,
+          value: item.role_name,
         }));
         // itemOptions['titleOptions'] = values[4].map((item) => ({
         //   label: item.content,
@@ -98,7 +100,7 @@ const useRowData = () => {
     return projectOptionsMapRef.current[name];
   };
   const addNewRow = (todayOrYesterday) => {
-    const projectname = projectOptionsRef.current[0].label;
+    const projectname = projectOptionsRef.current[0].value;
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       optionsMapRef.current[projectname];
     const module = moduleOptions[0]?.label;
@@ -107,7 +109,7 @@ const useRowData = () => {
     const projectrole = roleOptions[0]?.label;
     return {
       log_category: '成果',
-      projectname: projectname,
+      taskid: projectname,
       module,
       node_phase,
       node_category,
@@ -118,11 +120,12 @@ const useRowData = () => {
   };
   const getDefaultRowData = async (todayOrYesterday, pname) => {
     let p = Promise.resolve();
-    if (projectOptionsRef.current.length === 0) {
-      p = getProjectList();
-    }
+    // if (projectOptionsRef.current.length === 0) {
+    //   p = getProjectList();
+    // }
     await p;
-    const projectname = pname || projectOptionsRef.current[0].label;
+    const projectname = pname || projectOptionsRef.current[0].value;
+    console.log(projectOptionsRef.current, "projectOptionsRef.current", projectname)
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       await getOptionsByTaskName(projectname);
 
@@ -134,7 +137,7 @@ const useRowData = () => {
     const create_at = getCreateAt(todayOrYesterday);
     return {
       log_category: '成果',
-      projectname: projectname,
+      taskid: projectname,
       module,
       node_phase,
       major_name,
@@ -142,7 +145,8 @@ const useRowData = () => {
       title: '',
       create_at,
       innernumber: 0,
-      if_same: 0,
+      work_category: '直接'
+      // if_same: 0,
     };
   };
 
@@ -167,14 +171,61 @@ const useRowData = () => {
     // getProjectList();
   }, []);
 
+  const getDefaultOptionSum = async (weekDefaultOption) => {
+    let defaultOption = []
+    if (weekDefaultOption && weekDefaultOption.length) {
+      const filterArray = weekDefaultOption.filter((item) => item.key === 'taskid')
+      defaultOption = filterArray[0]?.options || []
+    }
+    const params = { key: "" }
+    const resTimeList = await postWorkTimeList(params);
+    const data = resTimeList.data || [];
+    let initOptions = []
+    data.map((item) => {
+      if (item.name) {
+        initOptions.push({
+          label: item.name,
+          value: item.project_taskid,
+          avatar: item.project_type_avatar ? process.env.REACT_APP_FILEPATH + item.project_type_avatar : null,
+          tag: item.current_user_role_name ? [{ text: item.current_user_role_name, color: item.color }] : null,
+        })
+      }
+    });
+    defaultOption.map((defaultOptionItem) => {
+      const isInclude = initOptions.findIndex((aItem) => aItem.value === defaultOptionItem.value)
+      if (isInclude === -1) {
+        initOptions.push({
+          label: defaultOptionItem.label,
+          value: defaultOptionItem.value,
+          avatar: process.env.REACT_APP_FILEPATH + defaultOptionItem.avatar,
+          tag: defaultOptionItem.role ? [{ text: defaultOptionItem.role, color: defaultOptionItem.color || "#007aeb" }]: null
+        })
+      }
+    })
+
+    initOptions.forEach((op) => {
+      projectOptionsMapRef.current[op.label] = op.value;
+    });
+    const options = initOptions.map((item) => ({
+      label: item.label,
+      value: item.value,
+    }));
+    console.log(projectOptionsRef.current, "projectOptionsRef.current")
+    projectOptionsRef.current = options;
+    console.log(projectOptionsRef.current, "projectOptionsRef.current", projectOptionsMapRef.current["q2测试"])
+
+    return initOptions;
+  }
+
   return {
     // projectOptions: projectOptionsRef.current,
-    getProjectOptions: getProjectList,
+    // getProjectOptions: getProjectList,
     getOptionsByTaskName,
     getDefaultRowData,
     // getTitleOptions,
     addNewRow,
     getTaskIdByName,
+    getDefaultOptionSum
   };
 };
 

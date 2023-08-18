@@ -9,6 +9,7 @@ import Week from '../../page/week';
 import Detail from '../../page/detail';
 import ProjectList from '../../page/Project/List'
 import HeaderLayout from 'src/components/HeaderLayout';
+import ProjectInformation from 'src/page/Backlog'
 
 export const routes = [
   {
@@ -27,6 +28,10 @@ export const routes = [
   {
     path: '/detail',
     element: <Detail />,
+  },
+  {
+    path: '/backlog',
+    element: <ProjectInformation />,
   },
   {
     path: '/projectList',

@@ -3,10 +3,10 @@ import {
 } from '../API/api';
 const filePath = "https://public.osisbim.com/";
 
-let saveColumnsData = null
+// let saveColumnsData = null
 
 // 表格列
-export const getColumns = (isWeek) =>
+export const getColumns = (isWeek, weekDefaultOption) =>
   [
     {
       title: '',
@@ -38,12 +38,13 @@ export const getColumns = (isWeek) =>
       : false,
     {
       title: '项目名称',
-      dataIndex: 'projectname',
-      key: 'projectname',
+      dataIndex: 'taskid',
+      key: 'taskid',
       type: 'select',
       disabled: false,
       options: async (val) => {
-        if (val || (!val && !saveColumnsData)) {
+        console.log("defaultOptiondefaultOptiondefaultOption", weekDefaultOption, val)
+        if (val) {
           const params = val ? { key: val } : { key: "" }
           const res = await postWorkTimeList(params);
           const data = res.data;
@@ -58,13 +59,9 @@ export const getColumns = (isWeek) =>
               })
             }
           });
-          console.log('onSearch', val, options);
-          if (!val) {
-            saveColumnsData = options
-          }
           return options
         } else {
-          return saveColumnsData
+          return weekDefaultOption
         }
       },
     },
@@ -107,6 +104,24 @@ export const getColumns = (isWeek) =>
       options: [],
     },
     {
+      title: '工作种类',
+      dataIndex: 'work_category',
+      minWidth: 140,
+      key: 'work_category',
+      type: 'select',
+      disabled: false,
+      options: [
+        {
+          value: '直接',
+          label: '直接工作：外业、计算、出图等',
+        },
+        {
+          value: '间接',
+          label: '间接工作：沟通、协调、管理等',
+        }
+      ],
+    },
+    {
       title: '内容',
       dataIndex: 'title',
       key: 'title',
@@ -122,16 +137,16 @@ export const getColumns = (isWeek) =>
       disabled: false,
       options: null,
     },
-    {
-      title: '与任务书一致',
-      dataIndex: 'if_same',
-      minWidth: 140,
-      key: 'if_same',
-      type: 'select',
-      dataLinkage: true,
-      disabled: false,
-      options: [],
-    },
+    // {
+    //   title: '与任务书一致',
+    //   dataIndex: 'if_same',
+    //   minWidth: 140,
+    //   key: 'if_same',
+    //   type: 'select',
+    //   dataLinkage: true,
+    //   disabled: false,
+    //   options: [],
+    // },
     isWeek
       ? {
           title: '差旅时间（天）',
@@ -165,11 +180,12 @@ export const getColumns = (isWeek) =>
       : false,
   ].filter(Boolean);
 
-export const getWeekColumns = () => {
-  return getColumns(true);
+export const getWeekColumns = (weekDefaultOption) => {
+  console.log('走了初始化')
+  return getColumns(true, weekDefaultOption);
 };
-export const getDayColumns = () => {
-  return getColumns(false);
+export const getDayColumns = (weekDefaultOption) => {
+  return getColumns(false, weekDefaultOption);
 };
 export const logCategoryOptions = [
   {
@@ -203,7 +219,7 @@ export const WeekEnum = {
 export const getDefaultRowData = () => {
   return {
     log_category: '计划',
-    projectname: '',
+    taskid: '',
     module: '',
     node_phase: '',
     major_name: '',

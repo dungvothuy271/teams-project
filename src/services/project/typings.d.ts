@@ -12,6 +12,13 @@ declare namespace API {
     department_id?: number;
   };
 
+  type memberList_openAPI_exportParams = {
+    /** 搜索关键字 */
+    key?: string;
+    token?: string;
+    department_id?: number;
+  };
+
   type getListByDepartIdParams = {
     /** 部门ID */
     department_id?: number;

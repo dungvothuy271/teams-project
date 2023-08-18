@@ -1,0 +1,248 @@
+import React from 'react'
+import { BehaviorSubject } from 'rxjs'
+import { Image } from 'antd';
+import styles from './utils.less'
+
+
+export const state = {
+  uploadData: new BehaviorSubject<any>({}),
+  uploadResult: new BehaviorSubject<any>({})
+}
+
+const uploadPastePro = (frontfile, url, fileName, fileId, callBack: (data: any) => void, key: number | string, data: { [index: string]: any }) => {
+  callBack({ fileId, state: 'init', progress: 0, url: '', msg: 'progress', fileName, key: fileId, status: <span style={{ color: '#1a90ff' }}>上传中</span> })
+  console.log(data, 'dataObjectdataObject', fileName, frontfile)
+  let token: any = localStorage.getItem('token')
+  const { uploadResult } = state
+  if (token) {
+    token = JSON.parse(token)
+  } else {
+    return
+  }
+  return new Promise((success, error) => {
+    var formData = new FormData();
+    frontfile && formData.append("file", frontfile);
+    console.log(data, 'dataObjectdataObject', '进入请求', '6666668888866688888')
+    if (data) {
+      for (let i in data) {
+        // FIXME 这里最好是改成配置的
+        // if (data[i]?.type === 'file' && data[i]) {
+        //   data[i] = new File([fs.readFileSync(data[i]?.value as string)], data[i]?.options?.filename)
+        // }
+
+        console.log(i, 'dataObjectdataObject', data[i])
+        formData.append(i, data[i]);
+      }
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.onload = function () {
+      // console.log(xhr.readyState, '6666668888866688888', xhr);
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          var data = JSON.parse(xhr.responseText);
+          console.log(data, token, '6666668888866688888');
+          if (data.code === 0) {
+            uploadResult.next(data.data)
+            callBack({ fileId, state: 'completed', progress: 100, url: data.data?.url, msg: data.msg, fileName, key: fileId, identification: key, res: data, status: data.code === 0 ? <span style={{ color: '#1a90ff' }}>上传完成</span> : <span style={{ color: '#F39C12' }}>服务器处理中</span> });
+          } else {
+            callBack({ fileId, state: 'interrupted', progress: 100, url: data.data?.url, msg: data.msg, fileName, key: fileId, identification: key, res: data, status: <span style={{ color: '#E74C3C' }}>传输错误</span> });
+          }
+        } else {
+          callBack({ fileId, state: 'interrupted', progress: 100, url: '', msg: '', fileName, key: fileId, identification: key, res: {}, status: <span style={{ color: '#E74C3C' }}>传输错误</span> });
+          error(xhr.statusText);
+        }
+      }
+    };
+    xhr.onerror = function (e) {
+      // console.log(xhr.statusText, xhr, '6666668888866688888', 'error');
+      callBack({ fileId, state: 'interrupted', progress: 100, url: '', msg: '', fileName, key: fileId, identification: key, res: {}, status: <span style={{ color: '#E74C3C' }}>传输错误</span> });
+      error(xhr.statusText);
+    };
+    xhr.upload.onprogress = function (event) {
+      // console.log(event.loaded, '6666668888866688888')
+      // console.log(event.total, '6666668888866688888')
+      if (event.lengthComputable) {
+        var percent = Math.floor(event.loaded / event.total * 100);
+        callBack({ fileId, state: 'progress', progress: percent === 100 ? 99 : percent, url: '', msg: 'progress', fileName, key: fileId, xhr, identification: key, status: percent === 100 ? <span style={{ color: '#F39C12' }}>服务器处理中</span> : <span style={{ color: '#1a90ff' }}>上传中</span> });
+        // 设置进度显示
+        console.log(percent, '这是进度', '6666668888866688888')
+      }
+    }
+    xhr.setRequestHeader('Authorization', 'Bearer ' + token.token);
+    xhr.setRequestHeader('token', token.token);
+    xhr.send(formData);
+  });
+}
+
+const elementDictionarie = {
+  'bulleted-list': (style, attributes, children) => <ul style={style} {...attributes}>
+    {children}
+  </ul>,
+  'heading-one': (style, attributes, children) => <h1 style={style} {...attributes}>
+    {children}
+  </h1>,
+  'heading-two': (style, attributes, children) => <h2 style={style} {...attributes}>
+    {children}
+  </h2>,
+  'list-item': (style, attributes, children) => <li style={{ ...style }} {...attributes}>
+    {children}
+  </li>,
+  'numbered-list': (style, attributes, children) => <ol className={styles.olList} style={{ ...style }} {...attributes}>
+    {children}
+  </ol>,
+  'paragraph': (style, attributes, children) => <span style={{ ...style, display: 'block' }} {...attributes}>
+    {children}
+  </span>,
+  'text': (style, children, msg) => <div style={{ ...style, display: 'block' }}>
+    {
+      msg.title && <span style={{ display: 'block' }} dangerouslySetInnerHTML={{ __html: msg.title }}></span>
+    }
+    {
+      <span dangerouslySetInnerHTML={{ __html: children }}></span>
+    }
+  </div>,
+  'title': (style, children, msg) => <div style={{ ...style, display: 'block' }}>
+    {
+      children && <span style={{ display: 'block' }} dangerouslySetInnerHTML={{ __html: children }}></span>
+    }
+    {
+      msg.text && <span dangerouslySetInnerHTML={{ __html: msg.text }}></span>
+    }
+  </div>,
+  'image2': (style={}, item) => {
+    console.log(style, item, 'childrenchildrenchildren')
+    return <Image className={styles.imageMessage} src={item.url} />
+  },
+  'file': (style={}, item) => {
+    //console.log(style, item, 'childrenchildrenchildren')
+    const suffix = item.filename.slice(item.filename.lastIndexOf('.')+1);
+    let filetype = '';
+    if(item.url){
+      switch (suffix){
+        case 'png': filetype = 'img'; break;
+        case 'jpg': filetype = 'img'; break;
+        case 'gif': filetype = 'img'; break;
+        case 'ico': filetype = 'img'; break;
+        case 'jpeg': filetype = 'img'; break;
+        case 'xsl': filetype = 'excel'; break;
+        case 'xslx': filetype = 'excel'; break;
+        case 'pdf': filetype = 'pdf'; break;
+        case 'exe': filetype = 'exe'; break;
+        case 'doc': filetype = 'word'; break;
+        case 'docx': filetype = 'word'; break;
+        case 'ppt': filetype = 'ppt'; break;
+        case 'pptx': filetype = 'ppt'; break;
+        case 'zip': filetype = 'zip'; break;
+        case 'txt': filetype = 'txt'; break;
+        case 'inf': filetype = 'txt'; break;
+        case 'jsjtg': filetype = 'txt'; break;
+        case 'pem': filetype = 'txt'; break;
+        case 'jfif': filetype = 'txt'; break;
+        case 'msi': filetype = 'exe'; break;
+        case 'gz': filetype = 'zip'; break;
+        case 'rar': filetype = 'zip'; break;
+        case 'mp3': filetype = 'audio'; break;
+        case 'mkv': filetype = 'video'; break;
+        case 'mp4': filetype = 'video'; break;
+        case 'flv': filetype = 'video'; break;
+        case 'rvt': filetype = 'design'; break;
+        case 'rfa': filetype = 'design'; break;
+        case 'cg': filetype = 'design'; break;
+        case 'dmx': filetype = 'design'; break;
+        case 'dwg': filetype = 'design'; break;
+        case 'gis': filetype = 'design'; break;
+        case 'glb': filetype = 'design'; break;
+        case 'icd': filetype = 'design'; break;
+        case 'rp': filetype = 'design'; break;
+        case 'html': filetype = 'code'; break;
+        case 'log': filetype = 'code'; break;
+        case 'xml': filetype = 'code'; break;
+        case 'kml': filetype = 'code'; break;
+        case 'json': filetype = 'code'; break;
+        case 'md': filetype = 'code'; break;
+        case 'h': filetype = 'code'; break;
+        case 'cpp': filetype = 'code'; break;
+        default: filetype = 'bg_default';
+      }
+    }else{
+      switch (suffix) {
+        case 'zip':
+          filetype = 'bg_zip';
+          break;
+        default:
+          filetype = 'bg_default';
+      }
+    }
+    const imgUrl = 'https://public.osisbim.com/icon/file/file_'+filetype+'.png';
+    const loadImgUrl = 'https://public.osisbim.com/icon/file/file_uploading.png';
+    let temp = item.size / (1024 * 1024)
+    temp = Number(temp.toFixed(2))
+
+    const downloadFile = (e,url,fileName)=> {
+      e.stopPropagation();
+      if(!url){
+        return
+      }
+      const x = new XMLHttpRequest()
+      x.open("GET", url, true)
+      x.responseType = 'blob'
+      x.onload=function(e) {
+        const url = window.URL.createObjectURL(x.response)
+        const a = document.createElement('a')
+        a.href = url
+        a.target = '_blank'
+        a.download = fileName
+        a.click()
+        a.remove()
+      }
+      x.send()
+    }
+
+    return <div className={styles.fileBox} onClick={(e)=>downloadFile(e,item.url, item.filename)} style={{cursor: 'pointer'}}>
+      <div className={styles.fileBoxTitle}>
+        {/*<FileAdditionOne theme="outline" size="20" fill="#36cb67"/>*/}
+        <img src={imgUrl} style={{width: 20}}/>
+        {!item.url && <img src={loadImgUrl} style={{position: 'absolute', width: 20}}/>}
+        <span className={styles.fileBoxName}>{item.filename}</span>
+      </div>
+      <span className={styles.fileBoxSize}>{temp}MB</span>
+    </div>
+  }
+}
+
+const ElementDom = ({ attributes = {}, children, element }) => {
+  const style = { textAlign: element.align, listStyle: element.type === 'numbered-list' ? 'decimal' : 'disc' }
+  console.log(element, 'elementelementelement', attributes, children)
+  if (elementDictionarie[element.type]) {
+    return elementDictionarie[element.type](style, attributes, children)
+  } else {
+    return <span style={{ ...style, display: 'block' }} {...attributes}>
+      {children}
+    </span>
+  }
+}
+
+const Leaf = ({ attributes = {}, children, leaf }) => {
+  console.log(attributes, children, leaf, '66666666')
+  if (leaf.bold) {
+    children = <strong>{children}</strong>
+  }
+
+  if (leaf.italic) {
+    children = <em>{children}</em>
+  }
+
+  if (leaf.underline) {
+    children = <u>{children}</u>
+  }
+
+  return <span {...attributes}>{children}</span>
+}
+
+export {
+  uploadPastePro,
+  elementDictionarie,
+  ElementDom,
+  Leaf
+}

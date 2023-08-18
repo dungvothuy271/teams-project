@@ -23,6 +23,7 @@ import {
   validateData,
 } from '../utils';
 import { useRowData } from '../hooks';
+let initOptions = null
 
 const Day = () => {
   const [selectedDate, setSelectedDate] = useState('');
@@ -30,6 +31,7 @@ const Day = () => {
   const [loading, setLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
   const currentNetworkTime = useRef('');
+  const [columns, setColumns] = useState([])
   const checkedItems = useMemo(() => {
     return data.filter((item) => item.checkbox);
   }, [data]);
@@ -47,11 +49,14 @@ const Day = () => {
   }, [selectedDate]);
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
-  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTaskIdByName } =
+  const { getDefaultRowData, getOptionsByTaskName, getTaskIdByName, getDefaultOptionSum } =
     useRowData();
-  const columns = useMemo(() => {
-    return getColumns();
-  }, []);
+  useMemo(() => {
+    console.log(initOptions, "initOptionsinitOptions")
+    if (initOptions) {
+      setColumns(getColumns(initOptions));
+    }
+  }, [initOptions]);
 
   useEffect(() => {
     getNetWorkTime().then((val) => {
@@ -96,6 +101,11 @@ const Day = () => {
       startAt,
       endAt,
     });
+    let weekDefaultOption = res?.data?.columns || []
+    initOptions = []
+    initOptions = await getDefaultOptionSum(weekDefaultOption)
+
+
     const resData = res.data.sourceData;
     if (resData.length === 0) {
       if (isCopy || !isCurrentWeek) {
@@ -162,6 +172,7 @@ const Day = () => {
   };
 
   const handleProjectChange = async (values, options) => {
+    console.log(options,"namenamenamename--", values)
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       await getOptionsByTaskName(options.name);
     let targetRowData = values[options.rowIndex];
@@ -196,7 +207,7 @@ const Day = () => {
     return data.map((item) => {
       return {
         ...item,
-        taskid: getTaskIdByName(item.projectname),
+        taskid: item.taskid,
         innernumber: Number(item.innernumber || 0),
         outernumber: Number(item.outernumber || 0),
         create_at: date,
@@ -205,7 +216,7 @@ const Day = () => {
   };
 
   const postSubmit = async (group_id = 0) => {
-    const createAt = await getNetWorkTime();
+    const createAt = await getNetWorkTime(DayEnum.today, false, true);
     const timePeriod = await getNetWorkTime(DayEnum.today, true);
     // const endAt = dayjs().endOf('week').add(1, 'day').format('YYYY-MM-DD');
     const submitData = {
@@ -333,17 +344,18 @@ const Day = () => {
   };
 
   const setSelectOptionsByData = async (_data) => {
-    const projectOptions = await getProjectOptions();
+    // const projectOptions = await getProjectOptions();
     const newData = await Promise.all(
       _data.map(async (item) => {
+        console.log(item.taskid,"namenamenamename", item)
         const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
-          await getOptionsByTaskName(item.projectname);
+          await getOptionsByTaskName(item.taskid);
         return {
           ...item,
           selectOptions: {
             log_category: logCategoryOptions,
             if_same: ifSameOptions,
-            projectname: projectOptions,
+            taskid: initOptions,
             module: moduleOptions,
             node_phase: phaseOptions,
             major_name: categoryOptions,
@@ -358,14 +370,20 @@ const Day = () => {
   };
 
   useEffect(() => {
-    setLoading(true);
-    getInitData(selectedDate).then(async (_data) => {
-      _data = await setSelectOptionsByData(_data);
-      setLoading(false);
-      updateData(_data);
-    });
+    console.log(selectedDate, "selectedDate")
+    if (selectedDate) {
+      setLoading(true);
+      getInitData(selectedDate).then(async (_data) => {
+        _data = await setSelectOptionsByData(_data);
+        _data.map((item) => {
+          item.work_category = "直接"
+        })
+        setLoading(false);
+        updateData(_data);
+      });
+    }
   }, [selectedDate]);
-
+  console.log(data, "datadatadatadatadatadata")
   return (
     <div className="week">
       <div className="top">

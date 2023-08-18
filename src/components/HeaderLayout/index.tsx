@@ -3,7 +3,7 @@ import { getTokenObj } from 'src/utils/cookie';
 import { Button, Layout, Popover, App as AntApp, Col, Row } from 'antd';
 import { checkAuthToLogin } from 'src/hooks/useLogin';
 import { iconUrl, name } from 'src/config';
-import styles from './index.module.scss';
+import styles from './index.less';
 
 const UserInfoMenu: React.FC<{ nick?: string }> = ({ nick }) => {
   const { modal, message } = AntApp.useApp();

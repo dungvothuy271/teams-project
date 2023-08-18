@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import './day.css';
 import { getTitleList, postListData, getNetWorkTime } from '../API/api';
 import Table from '../components/TableComponent';
-import { DayEnum, getDayColumns as getColumns, ifSameOptions } from '../utils/data';
+import { DayEnum, getDayColumns as getColumns } from '../utils/data';
 import {
   formatTableSelectData,
   formatDate,
@@ -15,6 +15,8 @@ import {
 } from '../utils';
 import { useRowData, useSubscribe } from '../hooks';
 
+let initOptions = null
+
 const Day = () => {
   const [day, setDay] = useState(DayEnum.today);
   const [collapse, setCollapse] = useState(true);
@@ -22,6 +24,7 @@ const Day = () => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [date, setDate] = useState('');
   const [data, setData] = useState([]);
+  const [columns, setColumns] = useState([])
   const checkedItems = useMemo(() => {
     return data.filter((item) => item.checkbox);
   }, [data]);
@@ -31,18 +34,20 @@ const Day = () => {
 
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
-  const { getDefaultRowData, getProjectOptions, getOptionsByTaskName, getTaskIdByName } =
+  const { getDefaultRowData, getDefaultOptionSum, getOptionsByTaskName, getTaskIdByName } =
     useRowData();
   const { subscribe, unsubscribe, subscribeStatus } = useSubscribe();
-  const columns = useMemo(() => {
-    if (collapse) {
-      return getColumns().filter((col) =>
-        ['checkbox', 'projectname', 'title', 'innernumber'].includes(col.key),
-      );
-    } else {
-      return getColumns();
+  useMemo(() => {
+    if (initOptions) {
+      if (collapse) {
+        setColumns(getColumns(initOptions).filter((col) =>
+          ['checkbox', 'taskid', 'title', 'innernumber', 'work_category'].includes(col.key),
+        ));
+      } else {
+        return setColumns(getColumns(initOptions));
+      }
     }
-  }, [collapse]);
+  }, [collapse, initOptions]);
 
   useEffect(() => {
     getNetWorkTime().then((val) => {
@@ -98,6 +103,9 @@ const Day = () => {
       startAt,
       endAt,
     });
+    let weekDefaultOption = res?.data?.columns || []
+    initOptions = []
+    initOptions = await getDefaultOptionSum(weekDefaultOption)
     const createAt = await getNetWorkTime();
     const resData = res.data.sourceData;
     if (resData.length === 0) {
@@ -191,6 +199,10 @@ const Day = () => {
   };
 
   const handleDataChange = async (values, options) => {
+    console.log(values, options, "handleDataChangehandleDataChange")
+    // values.map((item) => {
+    //   item.innernumber = Number(item.innernumber)
+    // })
     if (!options.name) {
       setData(values);
     } else {
@@ -204,7 +216,7 @@ const Day = () => {
     return data.map((item) => {
       return {
         ...item,
-        taskid: getTaskIdByName(item.projectname),
+        taskid: item.taskid,
         innernumber: Number(item.innernumber || 0),
         outernumber: Number(item.outernumber || 0),
         create_at: startAt,
@@ -215,20 +227,22 @@ const Day = () => {
   };
 
   const postSubmit = async (group_id = 0) => {
-    const startAt = await getNetWorkTime(day);
+    const startAt = await getNetWorkTime(day, false, true);
+    const startAtList = await getNetWorkTime(day, false, false);
     const timePeriod = await getNetWorkTime(day, true);
     const submitData = {
-      create_at: startAt,
+      create_at: startAtList,
       group_id,
       is_today: day,
       list: formatSubmitData(data, startAt),
-      startAt,
-      endAt: startAt,
-      time_period: timePeriod,
+      startAt: startAtList,
+      endAt: startAtList,
+      time_period: startAtList,
       type: '日报',
     };
     try {
       setSubmitLoading(true);
+      console.log(submitData, "submitDatasubmitData", data, startAt, timePeriod)
       const res = await postListData(submitData);
       message.success(res.msg);
     } catch {
@@ -256,6 +270,8 @@ const Day = () => {
         return true;
       })
     ) {
+      console.log("验证失败")
+      setCollapse(false)
       return;
     }
     const { group_id } = getUrlSearchParams(['group_id', 'name']);
@@ -318,22 +334,22 @@ const Day = () => {
   };
 
   const setSelectOptionsByData = async (_data) => {
-    const projectOptions = await getProjectOptions();
+    // const projectOptions = await getProjectOptions();
     // const titleOptions = getTitleOptions(_data);
     const newData = await Promise.all(
       _data.map(async (item) => {
         const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
-          await getOptionsByTaskName(item.projectname);
+          await getOptionsByTaskName(item.taskid);
         return {
           ...item,
           selectOptions: {
-            projectname: projectOptions,
+            taskid: initOptions,
             module: moduleOptions,
             node_phase: phaseOptions,
             major_name: categoryOptions,
             projectrole: roleOptions,
             // title: titleOptions,
-            if_same: ifSameOptions,
+            // if_same: ifSameOptions,
           },
         };
       }),
@@ -349,10 +365,15 @@ const Day = () => {
     setLoading(true);
     getInitData(day).then(async (_data) => {
       _data = await setSelectOptionsByData(_data);
+      _data.map((item) => {
+        item.work_category = "直接"
+      })
       updateData(_data);
       setLoading(false);
     });
   }, [day]);
+
+  console.log(columns, "columnscolumnscolumns")
 
   return (
     <div className="day">
@@ -389,6 +410,9 @@ const Day = () => {
           ) : (
             <Button onClick={unsubscribe}>已订阅</Button>
           )}
+          <Button type="primary" onClick={() => {
+            window.location.href = `${process.env.REACT_APP_PRESSPOINT}?origan=${window.location.href}`;
+          }}>点一点</Button>
         </div>
         <div className="right">
           <Button onClick={() => setCollapse(!collapse)}>{collapse ? '展开' : '收起'}</Button>
