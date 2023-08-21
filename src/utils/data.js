@@ -53,7 +53,7 @@ export const getColumns = (isWeek, weekDefaultOption) =>
             if (item.name) {
               options.push({
                 label: item.name,
-                value: item.name,
+                value: item.project_taskid,
                 avatar: item.project_type_avatar ? filePath + item.project_type_avatar : null,
                 tag: item.current_user_role_name ? [{ text: item.current_user_role_name, color: item.color }] : null,
               })
