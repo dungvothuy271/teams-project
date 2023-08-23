@@ -25,10 +25,10 @@ const priorityArray = [
 const IconText = ({ text, type, label }: any) => (
   <div className={styles.optionLeft}>
     {type === 4?<img src="https://public.osisbim.com/icon/apps/todo/todo_priority.png" alt=""
-                     style={{width: 16, paddingBottom: label?3:0}}/>
+                     style={{width: 16, paddingBottom: label ? 3 : 0, verticalAlign: 'middle'}}/>
       :<img src={`https://public.osisbim.com/icon/apps/todo/todo_priority_p${type}.png`} alt=""
-            style={{width: 16, paddingBottom: label?3:0}}/>}
-    <span style={{ margin: '0 4px' }}>{text}</span>
+            style={{width: 16, paddingBottom: label ? 3 : 0, verticalAlign: 'middle'}}/>}
+    <span style={{ margin: '0 4px', verticalAlign: 'middle' }}>{text}</span>
   </div>
 )
 
@@ -53,7 +53,7 @@ const BacklogPrioritySelect: React.FC<any> = (props) => {
           typeof onChange === 'function' && onChange(value)
         }}
         optionLabelProp='label'
-        dropdownMatchSelectWidth={160}
+        popupMatchSelectWidth={160}
         filterOption={(input, option) => {
           if (option) {
             return (option.children as any).toLowerCase().indexOf(input.toLowerCase()) >= 0

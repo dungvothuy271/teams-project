@@ -41,7 +41,7 @@ const BacklogProject: React.FC<any> = (props) => {
         onDropdownVisibleChange={(open) => {
           setOpen(open)
         }}
-        dropdownClassName={dropdownClassName}
+        popupClassName={dropdownClassName}
         filterOption={(input, option) => {
           if (option.children) {
             return (option.children as any).toLowerCase().indexOf(input.toLowerCase()) >= 0
