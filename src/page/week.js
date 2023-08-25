@@ -404,7 +404,7 @@ const Day = () => {
         <div className="work-long">
           {totalHours <= 7 * 24 ? (
             <span>
-              当前总工时<span className="highlight">{totalHours}</span>小时，
+              当前总工时<span className="highlight">{totalHours.toFixed(1)}</span>小时，
             </span>
           ) : (
             <span className="red"> 当前总工时超出7*24小时，</span>
