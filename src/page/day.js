@@ -159,7 +159,6 @@ const Day = () => {
   };
   const copyRow = () => {
     Modal.confirm({
-      title: '温馨提示',
       content: '是否复制数据到所选行下方？',
       async onOk() {
         const createAt = await getNetWorkTime();
@@ -281,7 +280,7 @@ const Day = () => {
         return;
       }
       Modal.confirm({
-        title: '您确定提交该操作吗？',
+        title: '您确定提交日报吗？',
         content: (
           <>
             <p>
@@ -299,7 +298,7 @@ const Day = () => {
                   notShowModalRef.current = e.target.checked;
                 }}
               >
-                下回不在提示
+                下回不再提示
               </Checkbox>
             </p>
           </>
@@ -321,7 +320,6 @@ const Day = () => {
       // 网络时间和填报时间是否一致
       if (day === DayEnum.today && currentTime !== date) {
         Modal.confirm({
-          title: '温馨提示',
           content: `您确定提交${date}的日报吗？`,
           onOk() {
             postSubmit();
