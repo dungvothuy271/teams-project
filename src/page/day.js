@@ -159,7 +159,6 @@ const Day = () => {
   };
   const copyRow = () => {
     Modal.confirm({
-      title: '温馨提示',
       content: '是否复制数据到所选行下方？',
       async onOk() {
         const createAt = await getNetWorkTime();
@@ -321,7 +320,6 @@ const Day = () => {
       // 网络时间和填报时间是否一致
       if (day === DayEnum.today && currentTime !== date) {
         Modal.confirm({
-          title: '温馨提示',
           content: `您确定提交${date}的日报吗？`,
           onOk() {
             postSubmit();
