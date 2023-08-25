@@ -281,7 +281,7 @@ const Day = () => {
         return;
       }
       Modal.confirm({
-        title: '您确定提交该操作吗？',
+        title: '您确定提交日报吗？',
         content: (
           <>
             <p>
@@ -299,7 +299,7 @@ const Day = () => {
                   notShowModalRef.current = e.target.checked;
                 }}
               >
-                下回不在提示
+                下回不再提示
               </Checkbox>
             </p>
           </>
