@@ -70,12 +70,14 @@ export default class RcWangEdite extends Component {
     this.editor = editor;
     this.setCustomConfig();
     editor.create();
-    let eds = document.getElementsByClassName('w-e-text-container')
-    console.log(eds, 'editor创建===',editor,div)
-    if (eds.length) {
-      eds[0].style = eds[0].style.cssText + `height: ${this.props?.height || '500px'}`;
-      eds[0].style = eds[0].style.cssText + 'border-bottom: none !important';
-    }
+    setTimeout(() => {
+      let eds = document.getElementsByClassName('w-e-text-container')
+      console.log(eds, 'editor创建===',editor,div)
+      if (eds.length) {
+        eds[0].style = eds[0].style.cssText + `height: ${this.props?.height || '500px'}`;
+        eds[0].style = eds[0].style.cssText + 'border-bottom: none !important';
+      }
+    })
 
     const toolbar = document.getElementsByClassName('w-e-toolbar')[0];
     if (toolbar) {
