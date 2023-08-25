@@ -3,7 +3,7 @@ import { DynamicDataSheetGrid, columnsBuild } from 'react-datasheet-grid-teams';
 import 'react-datasheet-grid-teams/dist/style.css';
 
 const TableComponent = ({ columns, data, onDataChange = () => {}, onAddRow = () => {} }) => {
-  const projectColName = 'projectname';
+  const projectColName = 'taskid';
 
   const isProjectNameChanged = (values, rowIndex) => {
     const oldRowData = data[rowIndex];

@@ -340,6 +340,7 @@ const Day = () => {
       _data.map(async (item) => {
         const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
           await getOptionsByTaskName(item.taskid);
+          console.log(initOptions, "initOptionsinitOptionsinitOptions")
         return {
           ...item,
           selectOptions: {
@@ -366,7 +367,9 @@ const Day = () => {
     getInitData(day).then(async (_data) => {
       _data = await setSelectOptionsByData(_data);
       _data.map((item) => {
-        item.work_category = "直接"
+        if (!item.work_category) {
+          item.work_category = "直接"
+        }
       })
       updateData(_data);
       setLoading(false);

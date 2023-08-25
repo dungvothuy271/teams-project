@@ -43,7 +43,6 @@ export const getColumns = (isWeek, weekDefaultOption) =>
       type: 'select',
       disabled: false,
       options: async (val) => {
-        console.log("defaultOptiondefaultOptiondefaultOption", weekDefaultOption, val)
         if (val) {
           const params = val ? { key: val } : { key: "" }
           const res = await postWorkTimeList(params);
@@ -59,6 +58,7 @@ export const getColumns = (isWeek, weekDefaultOption) =>
               })
             }
           });
+          console.log("defaultOptiondefaultOptiondefaultOption", options, weekDefaultOption, val)
           return options
         } else {
           return weekDefaultOption

@@ -194,6 +194,8 @@ const Day = () => {
   };
 
   const handleDataChange = async (values, options) => {
+    console.log(values, options, "handleDataChangehandleDataChange")
+
     if (!options.name) {
       setData(values);
     } else {
@@ -347,9 +349,9 @@ const Day = () => {
     // const projectOptions = await getProjectOptions();
     const newData = await Promise.all(
       _data.map(async (item) => {
-        console.log(item.taskid,"namenamenamename", item)
         const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
           await getOptionsByTaskName(item.taskid);
+          console.log(initOptions, "initOptionsinitOptionsinitOptions")
         return {
           ...item,
           selectOptions: {
@@ -370,13 +372,15 @@ const Day = () => {
   };
 
   useEffect(() => {
-    console.log(selectedDate, "selectedDate")
     if (selectedDate) {
       setLoading(true);
       getInitData(selectedDate).then(async (_data) => {
+        console.log(selectedDate, "selectedDate", _data)
         _data = await setSelectOptionsByData(_data);
         _data.map((item) => {
-          item.work_category = "直接"
+          if (!item.work_category) {
+            item.work_category = "直接"
+          }
         })
         setLoading(false);
         updateData(_data);
