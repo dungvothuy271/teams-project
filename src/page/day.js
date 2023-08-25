@@ -258,8 +258,8 @@ const Day = () => {
           message.error('请填写日报');
           return false;
         }
-        if (totalHours === 0) {
-          message.error('当前总工时不能为0小时，请修改');
+        if (totalHours <= 0) {
+          message.error('当前总工时不能小于等于0小时，请修改');
           return false;
         }
         if (totalHours > 24) {

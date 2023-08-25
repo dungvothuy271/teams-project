@@ -192,7 +192,7 @@ const useRowData = () => {
       }
     });
     defaultOption.map((defaultOptionItem) => {
-      const isInclude = initOptions.findIndex((aItem) => aItem.value === defaultOptionItem.value)
+      const isInclude = initOptions.findIndex((aItem) => aItem.value == defaultOptionItem.value)
       if (isInclude === -1) {
         initOptions.push({
           label: defaultOptionItem.label,

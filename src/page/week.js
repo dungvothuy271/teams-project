@@ -218,6 +218,7 @@ const Day = () => {
   };
 
   const postSubmit = async (group_id = 0) => {
+    setSubmitLoading(true);
     const createAt = await getNetWorkTime(DayEnum.today, false, true);
     const timePeriod = await getNetWorkTime(DayEnum.today, true);
     // const endAt = dayjs().endOf('week').add(1, 'day').format('YYYY-MM-DD');
@@ -232,7 +233,6 @@ const Day = () => {
       type: '周报',
     };
     try {
-      setSubmitLoading(true);
       const res = await postListData(submitData);
       message.success(res.msg);
     } catch {
@@ -297,18 +297,18 @@ const Day = () => {
           message.error('请填写周报');
           return false;
         }
-        if (totalHours === 0) {
-          message.error('当前总工时不能为0小时，请修改');
+        if (totalHours <= 0 || isNaN(totalHours)) {
+          message.error('请输入正确工时并且当前总工时不能小于等于0小时，请修改');
           return false;
         }
-        if (totalHours > 7 * 24 && totalOuterNumber > 7) {
+        if (totalHours > 7 * 24 || totalOuterNumber > 7) {
           message.error('当前总工时超出7*24小时,总出差超出7天,请修改');
           return false;
         } else if (totalHours > 7 * 24) {
           message.error('当前总工时超出7*24小时，请修改');
           return false;
-        } else if (totalOuterNumber > 7) {
-          message.error('当前总出差超出7天，请修改');
+        } else if (totalOuterNumber > 7 || totalOuterNumber <= 0 || isNaN(totalOuterNumber)) {
+          message.error('请正确填写出差时间并且当前总出差超出7天，请修改');
           return false;
         }
 
