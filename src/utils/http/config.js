@@ -42,14 +42,14 @@ instance.interceptors.request.use(
 /** 添加响应拦截器  **/
 instance.interceptors.response.use(
   (response) => {
-    return Promise.resolve({...response.data, date: response.headers['date']});
+    return Promise.resolve({ ...response.data, date: response.headers['date'] });
   },
   (error) => {
     // 请求报错的回调可以和后端协调返回什么状态码，在此根据对应状态码进行对应处理
     if (error.response) {
       // 如401我就让用户返回登录页
       if (error.response.status === 401) {
-        this.props.history.push('/login');
+        // this.props.history.push('/login');
       }
       message.error(error.response.data.msg);
       // 比如返回报错你的页面可能会崩溃，你需要在它崩溃之前做一些操作的话，可以在这里

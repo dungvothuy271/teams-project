@@ -2,11 +2,7 @@ import { Form, type FormItemProps } from 'antd';
 import React, { Fragment, memo } from 'react';
 
 export type BlankFormItemProps<T> = Pick<FormItemProps<T>, 'name' | 'children'>;
-// export type
 
-// const BlankFormItem = () => {
-//   return <Form.Item></Form.Item>;
-// };
 function BlankFormItemWrapper<T>({ item }: { item: BlankFormItemProps<T> }) {
   return (
     <Form.Item style={{ marginBottom: 0, height: 0, overflow: 'hidden' }} {...item}>

@@ -1,7 +1,10 @@
-import { Form, List, type FormInstance, Space, Tag, Tooltip } from 'antd';
+import { Form, List, type FormInstance, Space, Tag, Tooltip, Button } from 'antd';
 import React, { type MutableRefObject, useEffect, useState, memo } from 'react';
 import { OTHER_USER_COMMON_KEY } from '../common/const';
 import { type FormModalInstance } from 'src/components/form/FormModal';
+import ItemTitle from '../common/ItemTitle';
+import { EditOutlined } from '@ant-design/icons';
+import { useLocation } from 'react-router-dom';
 
 const TagTooltip = memo(({ list }: { list?: string[] }) => {
   const tagList = list?.slice(0, 3)?.map((tag, j) => (
@@ -41,6 +44,7 @@ const OtherUserShowList = ({
   modalTableRef: MutableRefObject<FormModalInstance>;
   userJsonRef: MutableRefObject<Record<string, string>>;
 }) => {
+  const location = useLocation();
   const other_user_table = Form.useWatch(
     'other_user_table',
     outFormInstance,
@@ -76,51 +80,76 @@ const OtherUserShowList = ({
   }, [other_user_table, tableColumns]);
   if (!other_user_table?.length)
     return (
-      <div
-        onClick={() => {
-          modalTableRef.current.show({ other_user_table }, { title: '添加人员' });
-        }}
-        style={{
-          borderRadius: '4px',
-          border: '0.5px dashed rgba(0, 0, 0, 0.35)',
-          padding: '42px 0',
-          textAlign: 'center',
-          color: 'rgba(0, 0, 0, 0.35)',
-          background: '#F2F2F2',
-        }}
-      >
-        暂无其他人员，点击添加
-      </div>
+      <>
+        <ItemTitle title="其他人员"></ItemTitle>
+        <div
+          onClick={() => {
+            modalTableRef.current.show({ other_user_table }, { title: '添加人员' });
+          }}
+          style={{
+            borderRadius: '4px',
+            border: '0.5px dashed rgba(0, 0, 0, 0.35)',
+            padding: '42px 0',
+            textAlign: 'center',
+            color: 'rgba(0, 0, 0, 0.35)',
+            background: '#F2F2F2',
+          }}
+        >
+          暂无其他人员，点击添加
+        </div>
+      </>
     );
   return (
-    <List
-      dataSource={dataSource}
-      rowKey={'dataIndex'}
-      split={false}
-      renderItem={(item) => (
-        <List.Item>
-          <Form.Item
-            labelCol={{ span: 4 }}
-            wrapperCol={{ span: 20 }}
-            label={item.title}
-            style={{ width: '100%', marginBottom: 0 }}
-          >
-            <Space wrap size={[12, 8]}>
-              {dataJson?.[item.dataIndex]?.map?.((item, i) => (
-                <Space
-                  key={`${item.id}-${i}`}
-                  style={{ lineHeight: '32px', cursor: 'pointer' }}
-                  size={8}
-                >
-                  {userJsonRef.current?.[item.id]}
-                  <TagTooltip list={item.major || []}></TagTooltip>
-                </Space>
-              ))}
-            </Space>
-          </Form.Item>
-        </List.Item>
-      )}
-    ></List>
+    <>
+      <ItemTitle
+        title="其他人员"
+        right={
+          !location.state?.isRead && (
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => {
+                modalTableRef.current.show(
+                  { other_user_table: other_user_table },
+                  { title: '编辑人员' },
+                );
+              }}
+            >
+              编辑
+            </Button>
+          )
+        }
+      ></ItemTitle>
+      <List
+        dataSource={dataSource}
+        rowKey={'dataIndex'}
+        split={false}
+        renderItem={(item) => (
+          <List.Item>
+            <Form.Item
+              labelCol={{ span: 4 }}
+              wrapperCol={{ span: 20 }}
+              label={item.title}
+              style={{ width: '100%', marginBottom: 0 }}
+            >
+              <Space wrap size={[12, 8]}>
+                {dataJson?.[item.dataIndex]?.map?.((item, i) => (
+                  <Space
+                    key={`${item.id}-${i}`}
+                    style={{ lineHeight: '32px', cursor: 'pointer' }}
+                    size={8}
+                  >
+                    {userJsonRef.current?.[item.id]}
+                    <TagTooltip list={item.major || []}></TagTooltip>
+                  </Space>
+                ))}
+              </Space>
+            </Form.Item>
+          </List.Item>
+        )}
+      ></List>
+    </>
   );
 };
 

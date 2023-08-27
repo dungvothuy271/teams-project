@@ -35,8 +35,9 @@ import {
   OTHER_USER_COMMON_KEY,
   type PROJECT_COMMON_LIST_KEY_TYPE,
 } from '../components/common/const';
-import { EditOutlined, RightOutlined } from '@ant-design/icons';
+import { RightOutlined } from '@ant-design/icons';
 import ItemTitle from '../components/common/ItemTitle';
+import styles from './index.module.less';
 
 const useCommonListJsonHooks = () => {
   const [listJson, setListJson] = useState<
@@ -247,7 +248,6 @@ const Detail = () => {
   const modalRef = useRef<FormModalInstance>();
   const modalTableRef = useRef<FormModalInstance>();
 
-  const other_user_table_value = Form.useWatch('other_user_table', form);
   const project_type_value = Form.useWatch('project_type', form);
   const avatar = Form.useWatch('avatar', form);
 
@@ -268,7 +268,7 @@ const Detail = () => {
     }
   };
 
-  const onValuesChange = (changedValues: any, values: API.postProjectInfoCreateParams) => {
+  const onValuesChange = (changedValues: any) => {
     const [key, value] = Object.entries(changedValues)[0];
 
     switch (key) {
@@ -287,202 +287,180 @@ const Detail = () => {
   };
 
   return (
-    <>
+    <div className={styles['project-detail']}>
       <Breadcrumb
-        style={{ padding: '12px 24px' }}
         separator={<RightOutlined />}
         items={[
           { title: <Link to="/projectList">返回项目库</Link> },
           { title: <div style={{ fontWeight: 'bold' }}>{location.state?.title}</div> },
         ]}
+        className={styles['breadcrumb']}
       />
-      <div
-        style={{
-          maxWidth: '800px',
-          padding: '0 20px 10px',
-          margin: '0 auto',
-          height: 'calc(100% - 110px)',
-          overflow: 'auto',
-        }}
-      >
-        <FormModal ref={modalRef}></FormModal>
-        <OtherUserTable
-          modalRef={modalTableRef}
-          tableColumns={tableColumns}
-          outFormInstance={form as FormInstance<API.postProjectInfoCreateParams>}
-          listJson={listJson}
-          userList={userListRef.current}
-          changeUserListRefByOptions={changeUserListRefByOptions}
-        ></OtherUserTable>
-        <Spin spinning={spinning}>
-          <div>
-            <Form<API.postProjectInfoCreateParams>
-              form={form as FormInstance<API.postProjectInfoCreateParams>}
-              colon={false}
-              labelCol={{ span: 4 }}
-              wrapperCol={{ span: 20 }}
-              onValuesChange={onValuesChange}
-            >
-              <BlankFormList
-                list={[{ name: 'project_taskid' }, { name: 'other_user_table' }]}
-              ></BlankFormList>
-              <ItemTitle title="基本信息"></ItemTitle>
-              <Form.Item name="avatar" label="项目封面">
-                <div style={{ width: 80, height: 80 }}>
-                  <img
-                    // fallback={fallback}
-                    width={'100%'}
-                    src={`${process.env.REACT_APP_FILEPATH}${avatar}`}
-                    alt=""
-                  ></img>
-                </div>
-              </Form.Item>
-              <Form.Item
-                name="name"
-                label="项目名称"
-                rules={[{ required: true, message: '请输入项目名称' }]}
+      <div className={styles['content']}>
+        <div className={styles['content-wrapper']}>
+          <FormModal ref={modalRef}></FormModal>
+          <OtherUserTable
+            modalRef={modalTableRef}
+            tableColumns={tableColumns}
+            outFormInstance={form as FormInstance<API.postProjectInfoCreateParams>}
+            listJson={listJson}
+            userList={userListRef.current}
+            changeUserListRefByOptions={changeUserListRefByOptions}
+          ></OtherUserTable>
+          <Spin spinning={spinning}>
+            <div>
+              <Form<API.postProjectInfoCreateParams>
+                form={form as FormInstance<API.postProjectInfoCreateParams>}
+                colon={false}
+                labelCol={{ span: 4 }}
+                wrapperCol={{ span: 20 }}
+                onValuesChange={onValuesChange}
               >
-                <Input {...{ readOnly: isRead }}></Input>
-              </Form.Item>
-              <Form.Item label="项目类型">
-                <Row gutter={[10, 10]}>
-                  <Col {...{ xs: 24, sm: 12, md: 12 }}>
-                    <Form.Item name="project_type" style={{ marginBottom: 0 }}>
-                      <Select
-                        options={typeList}
-                        fieldNames={{ label: 'name', value: 'id' }}
-                        optionFilterProp="label"
-                        // disabled
-                        {...{ disabled: isRead }}
-                      ></Select>
-                    </Form.Item>
-                  </Col>
-                  <Col {...{ xs: 24, sm: 12, md: 12 }}>
-                    <Form.Item
-                      name="child_type_id"
-                      rules={[{ required: true, message: '请选择项目子类' }]}
-                      style={{ marginBottom: 0 }}
-                    >
-                      <Select
-                        options={
-                          typeList?.find((item) => item.id === project_type_value)?.child || []
+                <BlankFormList
+                  list={[{ name: 'project_taskid' }, { name: 'other_user_table' }]}
+                ></BlankFormList>
+                <ItemTitle title="基本信息"></ItemTitle>
+                <Form.Item name="avatar" label="项目封面">
+                  <div
+                    style={{ width: 80, height: 80, background: '#d2d2d2', borderRadius: '8px' }}
+                  >
+                    <img
+                      width={'100%'}
+                      src={`${process.env.REACT_APP_FILEPATH}${avatar}`}
+                      alt=""
+                    ></img>
+                  </div>
+                </Form.Item>
+                <Form.Item
+                  name="name"
+                  label="项目名称"
+                  rules={[{ required: true, message: '请输入项目名称' }]}
+                >
+                  <Input placeholder="请输入项目名称" {...{ readOnly: isRead }}></Input>
+                </Form.Item>
+                <Form.Item label="项目类型">
+                  <Row gutter={[10, 10]}>
+                    <Col {...{ xs: 24, sm: 12, md: 12 }}>
+                      <Form.Item name="project_type" style={{ marginBottom: 0 }}>
+                        <Select
+                          options={typeList}
+                          fieldNames={{ label: 'name', value: 'id' }}
+                          optionFilterProp="label"
+                          placeholder="请选择项目类型"
+                          // disabled
+                          {...{ disabled: isRead }}
+                        ></Select>
+                      </Form.Item>
+                    </Col>
+                    <Col {...{ xs: 24, sm: 12, md: 12 }}>
+                      <Form.Item
+                        name="child_type_id"
+                        rules={[{ required: true, message: '请选择项目子类' }]}
+                        style={{ marginBottom: 0 }}
+                      >
+                        <Select
+                          options={
+                            typeList?.find((item) => item.id === project_type_value)?.child || []
+                          }
+                          placeholder="请选择项目子类"
+                          fieldNames={{ label: 'name', value: 'id' }}
+                          showSearch
+                          optionFilterProp="name"
+                          {...{ disabled: isRead }}
+                        ></Select>
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Form.Item>
+                <Form.Item label="项目编码">
+                  <Input
+                    {...{ readOnly: true }}
+                    value={`ZDY-${location.state?.project_taskid || ''}`}
+                  ></Input>
+                </Form.Item>
+                <Form.Item
+                  name="main_depart"
+                  label="主办部门"
+                  rules={[{ required: true, message: '请选择主办部门' }]}
+                >
+                  <Select
+                    options={listJson.depart || []}
+                    fieldNames={{ label: 'name', value: 'id' }}
+                    optionFilterProp="name"
+                    mode="multiple"
+                    placeholder="请选择主办部门"
+                    {...{ disabled: isRead }}
+                  ></Select>
+                </Form.Item>
+                <Form.Item name="other_depart" label="协办部门">
+                  <Select
+                    options={listJson.depart || []}
+                    fieldNames={{ label: 'name', value: 'id' }}
+                    optionFilterProp="name"
+                    mode="multiple"
+                    placeholder="请选择协办部门"
+                    {...{ disabled: isRead }}
+                  ></Select>
+                </Form.Item>
+
+                <ItemTitle title="管理人员"></ItemTitle>
+                <Form.List
+                  name="mange_members"
+                  rules={[
+                    {
+                      validator: async (
+                        _,
+                        value: API.postProjectInfoCreateParams['mange_members'],
+                      ) => {
+                        if (!value?.reduce((pre, item) => [...pre, ...item?.list], [])?.length) {
+                          throw new Error('请至少选择一个管理人员');
                         }
-                        fieldNames={{ label: 'name', value: 'id' }}
-                        showSearch
-                        optionFilterProp="name"
-                        {...{ disabled: isRead }}
-                      ></Select>
-                    </Form.Item>
-                  </Col>
-                </Row>
-              </Form.Item>
-              <Form.Item label="项目编码">
-                <Input
-                  {...{ readOnly: true }}
-                  value={`ZDY-${location.state?.project_taskid || ''}`}
-                ></Input>
-              </Form.Item>
-              <Form.Item
-                name="main_depart"
-                label="主办部门"
-                rules={[{ required: true, message: '请选择主办部门' }]}
-              >
-                <Select
-                  options={listJson.depart || []}
-                  fieldNames={{ label: 'name', value: 'id' }}
-                  optionFilterProp="name"
-                  mode="multiple"
-                  {...{ disabled: isRead }}
-                ></Select>
-              </Form.Item>
-              <Form.Item name="other_depart" label="协办部门">
-                <Select
-                  options={listJson.depart || []}
-                  fieldNames={{ label: 'name', value: 'id' }}
-                  optionFilterProp="name"
-                  mode="multiple"
-                  {...{ disabled: isRead }}
-                ></Select>
-              </Form.Item>
-
-              <ItemTitle title="管理人员"></ItemTitle>
-              <Form.List
-                name="mange_members"
-                rules={[
-                  {
-                    validator: async (
-                      _,
-                      value: API.postProjectInfoCreateParams['mange_members'],
-                    ) => {
-                      if (!value?.reduce((pre, item) => [...pre, ...item?.list], [])?.length) {
-                        throw new Error('至少有一个管理人员');
-                      }
+                      },
                     },
-                  },
-                ]}
-              >
-                {(
-                  _fields,
-                  _operation,
-                  meta: {
-                    errors: React.ReactNode[];
-                    warnings: React.ReactNode[];
-                  },
-                ) => (
-                  <Fragment>
-                    {manaFormList.map((item, index) => (
-                      <Fragment key={item.role_id}>
-                        <Form.Item label={item.role_name} name={[String(index), 'list']}>
-                          <UserSelect
-                            initialOptions={userListRef.current}
-                            onOptionsChange={changeUserListRefByOptions}
-                            props={{ disabled: isRead }}
-                          ></UserSelect>
-                        </Form.Item>
-                        <BlankFormItem item={{ name: [String(index), 'role_id'] }}></BlankFormItem>
-                      </Fragment>
-                    ))}
-                    <Form.Item wrapperCol={{ md: { offset: 4 } }} style={{ marginBottom: 0 }}>
-                      <Form.ErrorList errors={meta.errors}></Form.ErrorList>
-                    </Form.Item>
-                  </Fragment>
-                )}
-              </Form.List>
+                  ]}
+                >
+                  {(
+                    _fields,
+                    _operation,
+                    meta: {
+                      errors: React.ReactNode[];
+                      warnings: React.ReactNode[];
+                    },
+                  ) => (
+                    <Fragment>
+                      {manaFormList.map((item, index) => (
+                        <Fragment key={item.role_id}>
+                          <Form.Item label={item.role_name} name={[String(index), 'list']}>
+                            <UserSelect
+                              initialOptions={userListRef.current}
+                              onOptionsChange={changeUserListRefByOptions}
+                              props={{ disabled: isRead, placeholder: `请选择${item.role_name}` }}
+                            ></UserSelect>
+                          </Form.Item>
+                          <BlankFormItem
+                            item={{ name: [String(index), 'role_id'] }}
+                          ></BlankFormItem>
+                        </Fragment>
+                      ))}
+                      <Form.Item wrapperCol={{ md: { offset: 4 } }} style={{ marginBottom: 0 }}>
+                        <Form.ErrorList errors={meta.errors}></Form.ErrorList>
+                      </Form.Item>
+                    </Fragment>
+                  )}
+                </Form.List>
 
-              <ItemTitle
-                title="其他人员"
-                right={
-                  !!other_user_table_value?.length && !isRead ? (
-                    <Button
-                      type="link"
-                      size="small"
-                      icon={<EditOutlined />}
-                      onClick={() => {
-                        modalTableRef.current.show(
-                          { other_user_table: other_user_table_value },
-                          { title: '编辑人员' },
-                        );
-                      }}
-                    >
-                      编辑
-                    </Button>
-                  ) : (
-                    <></>
-                  )
-                }
-              ></ItemTitle>
-
-              <OtherUserShowList
-                tableColumns={tableColumns}
-                modalTableRef={modalTableRef}
-                outFormInstance={form as FormInstance<API.postProjectInfoCreateParams>}
-                userJsonRef={userJsonRef}
-              ></OtherUserShowList>
-            </Form>
-          </div>
-        </Spin>
+                <OtherUserShowList
+                  tableColumns={tableColumns}
+                  modalTableRef={modalTableRef}
+                  outFormInstance={form as FormInstance<API.postProjectInfoCreateParams>}
+                  userJsonRef={userJsonRef}
+                ></OtherUserShowList>
+              </Form>
+            </div>
+          </Spin>
+        </div>
       </div>
-      <div style={{ textAlign: 'center', padding: '20px 0' }}>
+      <div className={styles['footer']}>
         <Space>
           {!isRead && (
             <Button
@@ -508,7 +486,7 @@ const Detail = () => {
           </Popconfirm>
         </Space>
       </div>
-    </>
+    </div>
   );
 };
 export default Detail;

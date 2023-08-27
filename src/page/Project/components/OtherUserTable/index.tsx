@@ -173,6 +173,7 @@ function OtherUserTableWrapper<T extends object>({
                           <UserSelect
                             initialOptions={userList}
                             onOptionsChange={changeUserListRefByOptions}
+                            props={{ placeholder: `请选择${title}` }}
                           ></UserSelect>
                         </Form.Item>
                       );
@@ -193,6 +194,7 @@ function OtherUserTableWrapper<T extends object>({
                             fieldNames={{ label: 'name', value: 'name' }}
                             showSearch
                             allowClear
+                            placeholder={`请选择${title}`}
                           ></Select>
                         </Form.Item>
                         {i === tableColumns?.length - 1 && (
