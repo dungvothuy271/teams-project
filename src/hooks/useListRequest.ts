@@ -17,6 +17,7 @@ export interface IUseListHooks {
     changeParams: (p: ReqDTO) => void;
     loading: boolean;
     params?: ReqDTO;
+    getList?: (p?: any) => void;
   };
 }
 
@@ -52,7 +53,7 @@ const useListRequest: IUseListHooks = ({
     getList({ ...params, ...p });
   };
 
-  return { list, changeParams, loading, params, total };
+  return { list, changeParams, loading, params, total, getList };
 };
 
 export default useListRequest;

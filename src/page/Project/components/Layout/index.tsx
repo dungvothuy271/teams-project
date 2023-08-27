@@ -32,6 +32,8 @@ import useMedia from 'src/hooks/useMedia';
 import FolderIcon from '../FolderIcon';
 import { utils as XlsxUtils, writeFile } from 'xlsx';
 import Workers from './export.worker';
+import { useNavigate } from 'react-router-dom';
+import { getNextId } from 'src/utils/common';
 const { Sider, Content, Footer, Header } = Layout;
 const { Title } = Typography;
 
@@ -50,7 +52,6 @@ const LeftMenu: React.FC<IMenuProps> = ({
   changeKey,
   changeChosenItem,
 }) => {
-  // console.log(import.meta.url);
   const onSearch = useMemo(() => {
     const getKey: React.ChangeEventHandler<HTMLInputElement> = ({ target: { value } }) => {
       changeKey(value);
@@ -66,16 +67,16 @@ const LeftMenu: React.FC<IMenuProps> = ({
         <div className={styles['depart-list']}>
           {menuList?.map((item) => (
             <Row
-              key={item.main_depart_oid}
+              key={item.main_depart_id}
               justify="space-between"
               wrap={false}
               align="middle"
               className={`${styles['depart-item']} ${
-                chosenItem.main_depart_oid === item.main_depart_oid ? styles['active'] : ''
+                chosenItem.main_depart_id === item.main_depart_id ? styles['active'] : ''
               }`}
               gutter={4}
               onClick={() => {
-                // if (item.main_depart_oid === -1) return;
+                // if (item.main_depart_id === -1) return;
                 changeChosenItem(item);
               }}
             >
@@ -107,17 +108,17 @@ const ProjectLayout: React.FC<
     loading,
   } = useListRequest<API.getDepartmentListParams, API.DepartmentListModel>({
     ajax: getDepartmentList,
-    list: [{ main_depart_oid: -1, main_depart_name: '全部', total: 0 }],
+    list: [{ main_depart_id: -1, main_depart_name: '全部', total: 0 }],
     transform: (data) => [
       {
-        main_depart_oid: -1,
+        main_depart_id: -1,
         main_depart_name: '全部',
         total: data?.reduce?.((pre, { total }) => pre + total, 0) || 0,
       },
       ...data,
     ],
     cbk: (data) => {
-      if (!chosenItem?.main_depart_oid) {
+      if (!chosenItem?.main_depart_id) {
         setChosenItem(data?.[0] || {});
       }
     },
@@ -135,6 +136,7 @@ const ProjectLayout: React.FC<
     total,
     changeParams,
     loading: spinning,
+    getList,
   } = useListRequest<API.getListByDepartIdParams, API.DepartmentListModel>({
     ajax: getListByDepartId,
     params: { page: 1, num: 18 },
@@ -146,15 +148,14 @@ const ProjectLayout: React.FC<
   });
 
   useEffect(() => {
-    // console.log(chosenItem.main_depart_oid);
-    if (!chosenItem.main_depart_oid) return;
-    changeParams({ department_id: chosenItem.main_depart_oid, key, page: 1, num: 18 });
+    if (!chosenItem.main_depart_id) return;
+    changeParams({ department_id: chosenItem.main_depart_id, key, page: 1, num: 18 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chosenItem.main_depart_oid, key]);
+  }, [chosenItem.main_depart_id, key]);
 
   useEffect(() => {
-    // console.log(new URL('./export.worker', import.meta.url));
     worker = new Workers();
+
     return () => {
       worker.terminate();
     };
@@ -163,9 +164,9 @@ const ProjectLayout: React.FC<
   // 导出
   const [exportLoading, setExportLoading] = useState<boolean>(false);
   const triggerToExport = async () => {
-    if (!chosenItem?.main_depart_oid) return;
+    if (!chosenItem?.main_depart_id) return;
     setExportLoading(true);
-    const { main_depart_oid: department_id } = chosenItem;
+    const { main_depart_id: department_id } = chosenItem;
     try {
       const {
         data: { list },
@@ -173,9 +174,7 @@ const ProjectLayout: React.FC<
         { key, ...(department_id !== -1 ? { department_id } : {}) },
         { timeout: 1000 * 60 * 5 },
       );
-      console.log({ list });
       worker.postMessage(list);
-      console.log(worker);
       worker.onmessage = ({ data }) => {
         const ws = XlsxUtils.aoa_to_sheet(data);
         const wb = XlsxUtils.book_new();
@@ -189,6 +188,8 @@ const ProjectLayout: React.FC<
   };
 
   const [isFolder, setIsFolder] = useState<boolean>(false);
+
+  const navigate = useNavigate();
 
   return (
     <Layout className={styles['project-layout']}>
@@ -267,7 +268,21 @@ const ProjectLayout: React.FC<
             </Col>
             <Col>
               <Space size={16}>
-                <Button type="primary" icon={<PlusOutlined />} disabled={!chosenItem.is_owner}>
+                <Button
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  disabled={!chosenItem.is_owner}
+                  onClick={() => {
+                    navigate('/projectAdd', {
+                      state: {
+                        project_taskid: getNextId(),
+                        isAdd: true,
+                        title: '新增项目',
+                        main_depart: [chosenItem.main_depart_id],
+                      },
+                    });
+                  }}
+                >
                   新建项目
                 </Button>
                 <Button
@@ -298,7 +313,13 @@ const ProjectLayout: React.FC<
         </Header>
         <Content style={{ padding: '0 24px 16px', background: '#fff', overflow: 'auto' }}>
           <Spin spinning={spinning}>
-            {children({ search: key, department_id: chosenItem.main_depart_oid, type, list })}
+            {children({
+              search: key,
+              department_id: chosenItem.main_depart_id,
+              type,
+              list,
+              getList,
+            })}
           </Spin>
         </Content>
 

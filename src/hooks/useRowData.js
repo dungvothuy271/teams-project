@@ -100,7 +100,7 @@ const useRowData = () => {
     return projectOptionsMapRef.current[name];
   };
   const addNewRow = (todayOrYesterday) => {
-    const projectname = projectOptionsRef.current[0].value;
+    const projectname = projectOptionsRef.current[0]?.value;
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       optionsMapRef.current[projectname];
     const module = moduleOptions[0]?.label;
@@ -124,7 +124,7 @@ const useRowData = () => {
     //   p = getProjectList();
     // }
     await p;
-    const projectname = pname || projectOptionsRef.current[0].value;
+    const projectname = pname || projectOptionsRef.current[0]?.value;
     console.log(projectOptionsRef.current, "projectOptionsRef.current", projectname)
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       await getOptionsByTaskName(projectname);

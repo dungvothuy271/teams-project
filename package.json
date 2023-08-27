@@ -23,6 +23,7 @@
     "browserslist": "^4.18.1",
     "camelcase": "^6.2.1",
     "case-sensitive-paths-webpack-plugin": "^2.4.0",
+    "classnames": "^2.3.2",
     "color": "^4.2.3",
     "css-loader": "^6.5.1",
     "css-minimizer-webpack-plugin": "^3.2.0",
@@ -62,9 +63,11 @@
     "react-refresh": "^0.11.0",
     "react-router-dom": "^6.11.2",
     "react-select": "^5.7.3",
+    "redux": "^4.2.1",
     "resolve": "^1.20.0",
     "resolve-url-loader": "^4.0.0",
     "semver": "^7.3.5",
+    "simple-flakeid": "^0.0.5",
     "source-map-loader": "^3.0.0",
     "style-loader": "^3.3.1",
     "tailwindcss": "^3.0.2",
@@ -99,6 +102,8 @@
     "@icon-park/react": "^1.4.2",
     "@types/color": "^3.0.3",
     "@types/lodash": "^4.14.195",
+    "@types/uuid": "^9.0.2",
+    "moment": "^2.24.0",
     "react-beautiful-dnd": "^13.1.1",
     "react-helmet": "^6.1.0",
     "react-infinite-scroll-component": "^6.1.0",
@@ -108,9 +113,8 @@
     "slate-react": "^0.81.0",
     "ts-loader": "^9.4.4",
     "uuid": "^8.1.0",
-    "worker-loader": "^3.0.8",
     "wangeditor": "^4.7.15",
-    "moment": "^2.24.0"
+    "worker-loader": "^3.0.8"
   },
   "browserslist": {
     "production": [

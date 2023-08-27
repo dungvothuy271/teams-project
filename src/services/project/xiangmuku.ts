@@ -54,3 +54,57 @@ export async function getListExport(
     ...(options || {}),
   });
 }
+
+/** 项目编码列表 GET /api/project/code/list */
+export async function getProjectCodeList(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.getProjectCodeListParams,
+  options?: { [key: string]: any },
+) {
+  return request<
+    API.ResponseModel & {
+      data?: API.ResponsePageModel & { res?: API.getProjectCodeListModel[] };
+    }
+  >('/project/code/list', {
+    method: 'GET',
+    params: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}
+
+/** 关联项目 POST /api/project/association */
+export async function postProjectAssociation(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  body: API.postProjectAssociationParams,
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data?: API.postProjectAssociationModel }>(
+    '/project/association',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      data: body,
+      ...(options || {}),
+    },
+  );
+}
+
+/** 删除项目 POST /api//project/delete */
+export async function postProjectDelete(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  body: API.postProjectDeleteParams,
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data?: API.postProjectDeleteModel }>('/project/delete', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
