@@ -74,7 +74,9 @@ const HeaderLayout: React.FC<{ children: JSX.Element }> = ({ children }) => {
             </Col>
           </Row>
         </Layout.Header>
-        <Layout.Content>{children}</Layout.Content>
+        <Layout.Content style={{ height: 'calc(100vh - 56px)', background: '#fff' }}>
+          {children}
+        </Layout.Content>
       </Layout>
     </AntApp>
   );

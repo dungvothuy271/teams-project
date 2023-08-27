@@ -102,6 +102,7 @@
     "@icon-park/react": "^1.4.2",
     "@types/color": "^3.0.3",
     "@types/lodash": "^4.14.195",
+    "@types/uuid": "^9.0.2",
     "moment": "^2.24.0",
     "react-beautiful-dnd": "^13.1.1",
     "react-helmet": "^6.1.0",
