@@ -10,6 +10,8 @@ import {
   Spin,
   Breadcrumb,
   Popconfirm,
+  App,
+  Modal,
 } from 'antd';
 import React, { useEffect, useRef, useState, Fragment } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -58,7 +60,7 @@ const useCommonListJsonHooks = () => {
 
 const Detail = () => {
   const location = useLocation();
-  const [isRead] = useState<boolean>(!!location.state.isRead);
+  const [isRead] = useState<boolean>(!!location.state?.isRead);
 
   const { listJson } = useCommonListJsonHooks();
 
@@ -147,7 +149,7 @@ const Detail = () => {
       get: {
         ajax: getProjectInfoList,
         convertValue: () => {
-          const { project_taskid, project_taskid_copy } = location.state;
+          const { project_taskid, project_taskid_copy } = location.state || {};
           return { project_taskid: project_taskid_copy || project_taskid };
         },
         transform: ({
@@ -165,7 +167,7 @@ const Detail = () => {
             other_depart: other_depart?.map?.((item) => item.depart_id),
             mange_members: sortManaFormList(mange_members),
             other_user_table: sortTableColumns(other_user_table),
-            project_taskid: location.state.project_taskid,
+            project_taskid: location.state?.project_taskid,
           };
         },
       },
@@ -175,7 +177,7 @@ const Detail = () => {
           ...rest,
           project_taskid: String(project_taskid),
         }),
-        successMsg: `${location.state.title}成功,将返回列表`,
+        successMsg: `${location.state?.title}成功,将返回列表`,
         cbk: () => {
           // Navigate
           navigate(-1);
@@ -183,10 +185,10 @@ const Detail = () => {
       },
     },
     {
-      isNotToInitial: location.state.isAdd,
+      isNotToInitial: !location.state || location.state?.isAdd,
       values: {
-        project_taskid: location.state.project_taskid,
-        main_depart: location.state.main_depart,
+        project_taskid: location.state?.project_taskid,
+        main_depart: location.state?.main_depart,
       },
     },
   );
@@ -212,7 +214,7 @@ const Detail = () => {
     try {
       const res = await getProjectTypeList();
       setTypeList(res.data);
-      if (location.state.isAdd) {
+      if (location.state?.isAdd) {
         const value = res.data?.[0]?.id;
         form.setFieldValue('project_type', value);
         onProjectTypeChange(value, res.data);
@@ -220,7 +222,25 @@ const Detail = () => {
     } catch (e) {}
   };
 
+  const { modal } = App.useApp();
+
   useEffect(() => {
+    if (!location.state?.project_taskid) {
+      modal.confirm({
+        title: '非法途径进入，将返回列表页面',
+        centered: true,
+        onOk: () => {
+          navigate({ pathname: '/projectList' }, { replace: true });
+        },
+        onCancel: () => {
+          navigate({ pathname: '/projectList' }, { replace: true });
+        },
+        afterClose: () => {
+          Modal.destroyAll();
+        },
+      });
+      return;
+    }
     getTypeList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -232,7 +252,7 @@ const Detail = () => {
   const avatar = Form.useWatch('avatar', form);
 
   const getOtherUserTableDataFromTypeId = async (child_type_id?: number) => {
-    const { project_taskid } = location.state;
+    const { project_taskid } = location.state || {};
     const { setFieldValue } = form;
     changeSpinning(true);
     try {
@@ -273,7 +293,7 @@ const Detail = () => {
         separator={<RightOutlined />}
         items={[
           { title: <Link to="/projectList">返回项目库</Link> },
-          { title: <div style={{ fontWeight: 'bold' }}>{location.state.title}</div> },
+          { title: <div style={{ fontWeight: 'bold' }}>{location.state?.title}</div> },
         ]}
       />
       <div
@@ -359,7 +379,7 @@ const Detail = () => {
               <Form.Item label="项目编码">
                 <Input
                   {...{ readOnly: true }}
-                  value={`ZDY-${location.state.project_taskid}`}
+                  value={`ZDY-${location.state?.project_taskid || ''}`}
                 ></Input>
               </Form.Item>
               <Form.Item
