@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button, Checkbox, Modal, message, Skeleton } from 'antd';
 import dayjs from 'dayjs';
 import './day.css';
-import { getTitleList, postListData, getNetWorkTime } from '../API/api';
+import { getTitleList, postListData, getNetWorkTime, getAllNetWorkTime } from '../API/api';
 import Table from '../components/TableComponent';
 import { DayEnum, getDayColumns as getColumns } from '../utils/data';
 import {
@@ -226,9 +226,16 @@ const Day = () => {
   };
 
   const postSubmit = async (group_id = 0) => {
-    const startAt = await getNetWorkTime(day, false, true);
-    const startAtList = await getNetWorkTime(day, false, false);
-    const timePeriod = await getNetWorkTime(day, true);
+    // const startAt = await getNetWorkTime(day, false, true);
+    // const startAtList = await getNetWorkTime(day, false, false);
+    // const timePeriod = await getNetWorkTime(day, true);
+    const allDate = await getAllNetWorkTime(day)
+    const startAt = allDate.netWorkSecond;
+    const startAtList = allDate.netWorkaDate;
+    const timePeriod = allDate.netWorkChinaDate;
+
+    setDate(allDate.netWorkaDate)
+
     const submitData = {
       create_at: startAtList,
       group_id,
@@ -320,7 +327,7 @@ const Day = () => {
       // 网络时间和填报时间是否一致
       if (day === DayEnum.today && currentTime !== date) {
         Modal.confirm({
-          content: `您确定提交${date}的日报吗？`,
+          content: `您确定提交${currentTime}的日报吗？`,
           onOk() {
             postSubmit();
           },

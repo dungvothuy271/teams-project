@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Skeleton, DatePicker, Button, Checkbox, Modal, message } from 'antd';
 import dayjs from 'dayjs';
 import './week.css';
-import { getNetWorkTime, getTitleList, postListData } from '../API/api';
+import { getNetWorkTime, getTitleList, postListData, getAllNetWorkTime } from '../API/api';
 import Table from '../components/TableComponent';
 import {
   DayEnum,
@@ -212,15 +212,20 @@ const Day = () => {
         taskid: item.taskid,
         innernumber: Number(item.innernumber || 0),
         outernumber: Number(item.outernumber || 0),
-        create_at: date,
+        create_at: item.create_at ? item.create_at : date,
       };
     });
   };
 
   const postSubmit = async (group_id = 0) => {
     setSubmitLoading(true);
-    const createAt = await getNetWorkTime(DayEnum.today, false, true);
-    const timePeriod = await getNetWorkTime(DayEnum.today, true);
+    // const createAt = await getNetWorkTime(DayEnum.today, false, true);
+    // const timePeriod = await getNetWorkTime(DayEnum.today, true);
+    const allDate = await getAllNetWorkTime(DayEnum.today)
+    const createAt = allDate.netWorkSecond;
+    const timePeriod = allDate.netWorkChinaDate;
+    currentNetworkTime.current = allDate.netWorkaDate;
+
     // const endAt = dayjs().endOf('week').add(1, 'day').format('YYYY-MM-DD');
     const submitData = {
       create_at: createAt,

@@ -92,10 +92,34 @@ export const getSubWorKlog = (params) => {
   return post('/project/worklog/subscribe/get', params);
 };
 
+export const getAllNetWorkTime = async (day = DayEnum.today) => {
+  // const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
+  //   return dayjs(res.date);
+  // });
+  const currentTime = new dayjs()
+  if (day === DayEnum.today) {
+    return {
+      netWorkChinaDate: currentTime.format('YYYY年M月D日'),
+      netWorkChinaSecond: currentTime.format('YYYY年M月D日 HH:mm:ss'),
+      netWorkaDate: currentTime.format('YYYY-MM-DD'),
+      netWorkSecond: currentTime.format('YYYY-MM-DD HH:mm:ss'),
+    }
+  } else {
+    return {
+      netWorkChinaDate: currentTime.subtract(1, 'day').format('YYYY年M月D日'),
+      netWorkChinaSecond: currentTime.subtract(1, 'day').format('YYYY年M月D日 HH:mm:ss'),
+      netWorkaDate: currentTime.subtract(1, 'day').format('YYYY-MM-DD'),
+      netWorkSecond: currentTime.subtract(1, 'day').format('YYYY-MM-DD HH:mm:ss'),
+    }
+  }
+};
+
+// FIXME 这个应该全返回逐步替换成 getAllNetWorkTime
 export const getNetWorkTime = async (day = DayEnum.today, isChina = false, showSecond = false) => {
-  const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
-    return dayjs(res.date);
-  });
+  // const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
+  //   return dayjs(res.date);
+  // });
+  const currentTime = new dayjs()
   console.log(currentTime, "currentTimecurrentTimecurrentTime")
   if (day === DayEnum.today) {
     if (showSecond) {
