@@ -1,61 +1,174 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import styles from './index.less';
 import ProjectLayout from '../components/Layout';
-import { Space, Table, Row, Col, Avatar, Typography, Button, Popconfirm } from 'antd';
+import { Space, Table, Row, Col, Avatar, Typography, Button, Popconfirm, Form, Select } from 'antd';
 import Tag from '../components/Tag';
 import NoneImg from 'src/assets/image/none.png';
+import { useNavigate } from 'react-router-dom';
+import FormModal, { FormModalInstance } from 'src/components/form/FormModal';
+import {
+  getProjectCodeList,
+  postProjectAssociation,
+  postProjectDelete,
+} from 'src/services/project/xiangmuku';
+import { debounce } from 'lodash';
+import { getNextId } from 'src/utils/common';
 
-const IMG_URL = 'https://public.osisbim.com/';
+const IMG_URL = process.env.REACT_APP_FILEPATH;
 const { Text } = Typography;
 enum buttonType {
   copy_enable = 'copy_enable',
   delete_enable = 'delete_enable',
   edit_enable = 'edit_enable',
+  association_enable = 'association_enable',
+  detail_enable = 'detail_enable',
 }
 
 const buttonJson: Record<buttonType, string> = {
   copy_enable: '复制',
   delete_enable: '删除',
   edit_enable: '编辑',
+  association_enable: '关联',
+  detail_enable: '详情',
 };
 
 const ButtonLine: React.FC<{
   list: string[];
   data: API.ProjectListModel;
-}> = ({ list, data }) => {
+  onClickItem?: (key: buttonType, data: API.ProjectListModel) => void;
+}> = ({ list, data: baseData, onClickItem }) => {
+  const data = { ...baseData, detail_enable: true };
   return (
     <Space>
-      {list.map((key: buttonType) => {
-        const buttonElement = (
-          <Button
-            key={key}
-            disabled={!data[key]}
-            type={'primary'}
-            ghost={true}
-            danger={key === 'delete_enable'}
-          >
-            {buttonJson[key]}
-          </Button>
-        );
-        return key === 'delete_enable' ? (
-          <Popconfirm key={key} title="您确定删除此项目吗？" disabled={!data[key]}>
-            {buttonElement}
-          </Popconfirm>
-        ) : (
-          buttonElement
-        );
-      })}
+      {list
+        .filter((key) => data[key])
+        .map((key: buttonType) => {
+          const buttonElement = (
+            <Button
+              key={key}
+              disabled={!data[key]}
+              type={'primary'}
+              ghost={true}
+              danger={key === 'delete_enable'}
+              onClick={() => {
+                if (key !== 'delete_enable') onClickItem?.(key, data);
+              }}
+            >
+              {buttonJson[key]}
+            </Button>
+          );
+          return key === 'delete_enable' ? (
+            <Popconfirm
+              key={key}
+              title="您确定删除此项目吗？"
+              disabled={!data[key]}
+              onConfirm={() => {
+                onClickItem?.(key, data);
+              }}
+            >
+              {buttonElement}
+            </Popconfirm>
+          ) : (
+            buttonElement
+          );
+        })}
     </Space>
   );
 };
 
 const List = () => {
-  // const [type, setType] = useState<'card' | 'table'>('card');
+  const navigate = useNavigate();
+  const modalRef = useRef<FormModalInstance>();
+  const onClickItem = (key: buttonType, { project_taskid }: API.ProjectListModel) => {
+    switch (key) {
+      case 'edit_enable':
+        navigate('/projectDetail', { state: { project_taskid, title: '编辑项目' } });
+        break;
+      case 'delete_enable':
+        modalRef.current.onFinish({ project_taskid }, 'delete');
+        break;
+      case 'association_enable':
+        modalRef.current.show({ project_taskid }, { title: '关联项目', type: 'association' });
+        break;
+      case 'copy_enable':
+        navigate('/projectCopy', {
+          state: {
+            project_taskid_copy: project_taskid,
+            project_taskid: getNextId(),
+            title: '复制项目',
+          },
+        });
+        break;
+      case 'detail_enable':
+        navigate('/projectDetail', {
+          state: {
+            project_taskid,
+            title: '项目详情',
+            isRead: true,
+          },
+        });
+        break;
+      default:
+        break;
+    }
+  };
+
+  const [codeList, setCodeList] = useState<API.getProjectCodeListModel[]>([]);
+  const onSearch = async (key: string) => {
+    if (!key || key === ' ') return;
+
+    const res = await getProjectCodeList({
+      key,
+      num: 100000,
+      orderType: 'DESC',
+      page: 1,
+      sort: 'createdAt',
+    });
+    setCodeList(res.data.res);
+  };
+
   return (
     <>
       <ProjectLayout>
-        {({ list, type }) => (
+        {({ list, type, getList }) => (
           <div>
+            <FormModal
+              ref={modalRef}
+              hooks={{
+                json: {
+                  delete: {
+                    ajax: postProjectDelete,
+                    operateName: '删除',
+                    cbk: () => {
+                      getList();
+                    },
+                  },
+                  association: {
+                    ajax: postProjectAssociation,
+                    operateName: '关联',
+                    cbk: () => {
+                      modalRef.current.hide();
+                      getList();
+                    },
+                  },
+                },
+              }}
+            >
+              <Form.Item
+                name="code"
+                label="项目编码"
+                rules={[{ required: true, message: '请选择项目编码' }]}
+              >
+                <Select
+                  options={codeList || []}
+                  fieldNames={{ label: 'name', value: 'code' }}
+                  showSearch={true}
+                  onSearch={debounce(onSearch, 800)}
+                  filterOption={false}
+                  placeholder="请选择编码"
+                ></Select>
+              </Form.Item>
+            </FormModal>
             {type === 'card' && !list?.length && (
               <Row justify={'center'} align={'middle'}>
                 <Col>
@@ -97,7 +210,17 @@ const List = () => {
                       </Row>
                       <div style={{ marginTop: '16px', textAlign: 'right' }}>
                         <ButtonLine
-                          {...{ list: ['delete_enable', 'copy_enable', 'edit_enable'], data: item }}
+                          {...{
+                            list: [
+                              'delete_enable',
+                              'association_enable',
+                              'copy_enable',
+                              'edit_enable',
+                              'detail_enable',
+                            ],
+                            data: item,
+                            onClickItem,
+                          }}
                         ></ButtonLine>
                       </div>
                     </div>
@@ -111,7 +234,7 @@ const List = () => {
                   dataSource: list,
                   pagination: false,
                   rowKey: 'project_taskid',
-                  scroll: { y: 'max-content', x: 'max-content' },
+                  scroll: { y: 'calc(100vh - 280px)', x: 'max-content' },
                   columns: [
                     { dataIndex: 'name', title: '项目名称' },
                     {
@@ -126,8 +249,11 @@ const List = () => {
                       width: '200px',
                       render: (v: API.ProjectListModel['child_project_type_list']) => (
                         <Space wrap={true}>
-                          {v?.map?.(({ id, name }) => (
-                            <Tag key={id} {...{ name }}></Tag>
+                          {v?.map?.(({ id, name, color, role_group_id }) => (
+                            <Tag
+                              key={id || role_group_id}
+                              {...{ name, isColor: true, color }}
+                            ></Tag>
                           ))}
                         </Space>
                       ),
@@ -152,14 +278,21 @@ const List = () => {
                       width: '200px',
                       render: (v, item) => {
                         return (
-                          <>
+                          <Space>
                             <ButtonLine
                               {...{
-                                list: ['copy_enable', 'edit_enable', 'delete_enable'],
+                                list: [
+                                  'association_enable',
+                                  'copy_enable',
+                                  'edit_enable',
+                                  'delete_enable',
+                                  'detail_enable',
+                                ],
                                 data: item,
+                                onClickItem,
                               }}
                             ></ButtonLine>
-                          </>
+                          </Space>
                         );
                       },
                     },

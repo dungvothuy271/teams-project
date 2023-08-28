@@ -508,7 +508,7 @@ const BacklogComponent: React.FC<BacklogComponentProps> = (props) => {
   }
 
   const backlogWrapRef = useRef()
-  return <div className={`${styles.backlogWrapper} targetElementForCenterEditor`} ref={backlogWrapRef} id='backlogWrap'>
+  return <div className={`${styles.backlogWrapper} ${styles.commonWrapper} targetElementForCenterEditor`} ref={backlogWrapRef} id='backlogWrap'>
     <Form form={form} layout='horizontal' colon={false} labelAlign='left' {...{ labelCol: { span: 3 } }}>
       <div className={styles.formHeader}>
         <Form.Item

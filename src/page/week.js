@@ -23,6 +23,7 @@ import {
   validateData,
 } from '../utils';
 import { useRowData } from '../hooks';
+import React from 'react';
 let initOptions = null
 
 const Day = () => {
@@ -172,7 +173,7 @@ const Day = () => {
   };
 
   const handleProjectChange = async (values, options) => {
-    console.log(options,"namenamenamename--", values)
+    console.log(options, "namenamenamename--", values)
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       await getOptionsByTaskName(options.name);
     let targetRowData = values[options.rowIndex];
@@ -354,6 +355,7 @@ const Day = () => {
     // const projectOptions = await getProjectOptions();
     const newData = await Promise.all(
       _data.map(async (item) => {
+        console.log(item.taskid, "namenamenamename", item)
         const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
           await getOptionsByTaskName(item.taskid);
           console.log(initOptions, "initOptionsinitOptionsinitOptions")
@@ -401,8 +403,8 @@ const Day = () => {
           <span className="date">
             {selectedDate
               ? `${dateRange[0]}（${getDay(dateRange[0])}）- ${dateRange[1]}（${getDay(
-                  dateRange[1],
-                )}）`
+                dateRange[1],
+              )}）`
               : ''}
           </span>
         </div>
