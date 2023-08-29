@@ -207,13 +207,14 @@ const Day = () => {
 
   const formatSubmitData = (data) => {
     const date = getDateWithHms(currentNetworkTime.current);
+    console.log(date, "datedatedatedatedate")
     return data.map((item) => {
       return {
         ...item,
         taskid: item.taskid,
         innernumber: Number(item.innernumber || 0),
         outernumber: Number(item.outernumber || 0),
-        create_at: item.create_at ? item.create_at : date,
+        create_at: item.create_at ? getDateWithHms(item.create_at) : date,
       };
     });
   };
@@ -313,8 +314,8 @@ const Day = () => {
         } else if (totalHours > 7 * 24) {
           message.error('当前总工时超出7*24小时，请修改');
           return false;
-        } else if (totalOuterNumber > 7 || totalOuterNumber <= 0 || isNaN(totalOuterNumber)) {
-          message.error('请正确填写出差时间并且当前总出差超出7天，请修改');
+        } else if (totalOuterNumber > 7 || totalOuterNumber < 0 || isNaN(totalOuterNumber)) {
+          message.error('请正确填写出差时间并且当前总出差不能超出7天，请修改');
           return false;
         }
 

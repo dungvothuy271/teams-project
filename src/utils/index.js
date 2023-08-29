@@ -147,6 +147,10 @@ export const validateData = (data, beforeValidate) => {
       message.error('请填写项目名称');
       return false;
     }
+    if (!item.log_category) {
+      message.error('请填写成果计划');
+      return false;
+    }
     if (!item.work_category) {
       message.error('请填写工作种类');
       return false;
