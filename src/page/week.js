@@ -326,7 +326,7 @@ const Day = () => {
     }
     if (isCurrentWeek && isWithinWeek()) {
       Modal.confirm({
-        content: '本周暂未结束（周一~周日），确定要现在填写本周周报吗？',
+        title: '本周暂未结束（周一~周日），确定要现在填写本周周报吗？',
         onOk() {
           submitModal();
         },

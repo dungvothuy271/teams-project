@@ -139,7 +139,7 @@ const Day = () => {
   const deleteRow = () => {
     const uuids = checkedItems.filter((item) => item.uuid);
     Modal.confirm({
-      content: uuids.length ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
+      title: uuids.length ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
       onOk() {
         const selectedIndexs = data.reduce((memo, item, index) => {
           if (item.checkbox) {
