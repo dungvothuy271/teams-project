@@ -145,7 +145,8 @@ const useRowData = () => {
       title: '',
       create_at,
       innernumber: 0,
-      work_category: '直接'
+      work_category: '直接',
+      outernumber: 0
       // if_same: 0,
     };
   };
