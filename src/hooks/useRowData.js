@@ -65,6 +65,9 @@ const useRowData = () => {
     ])
       .then((resValues) => {
         const values = resValues.map((resVlaue) => resVlaue.data);
+        if (!values.length) {
+          return
+        }
         if (!optionsMapRef.current[name]) {
           optionsMapRef.current[name] = {};
         }
@@ -100,13 +103,13 @@ const useRowData = () => {
     return projectOptionsMapRef.current[name];
   };
   const addNewRow = (todayOrYesterday) => {
-    const projectname = projectOptionsRef.current[0]?.value;
+    const projectname = projectOptionsRef.current && projectOptionsRef.current[0] ? projectOptionsRef.current[0]?.value : '';
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       optionsMapRef.current[projectname];
-    const module = moduleOptions[0]?.label;
-    const node_phase = phaseOptions[0]?.label;
-    const node_category = categoryOptions[0]?.label;
-    const projectrole = roleOptions[0]?.label;
+    const module = moduleOptions && moduleOptions[0] ? moduleOptions[0]?.label : '';
+    const node_phase = phaseOptions && phaseOptions[0] ? phaseOptions[0]?.label : '';
+    const node_category = categoryOptions && categoryOptions[0] ? categoryOptions[0]?.label : '';
+    const projectrole = roleOptions && roleOptions[0] ? roleOptions[0]?.label : '';
     return {
       log_category: '成果',
       taskid: projectname,
@@ -124,15 +127,15 @@ const useRowData = () => {
     //   p = getProjectList();
     // }
     await p;
-    const projectname = pname || projectOptionsRef.current[0]?.value;
+    const projectname = pname || (projectOptionsRef.current && projectOptionsRef.current[0] ? projectOptionsRef.current[0]?.value : '');
     console.log(projectOptionsRef.current, "projectOptionsRef.current", projectname)
     const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
       await getOptionsByTaskName(projectname);
 
-    const module = moduleOptions[0]?.label;
-    const node_phase = phaseOptions[0]?.label;
-    const major_name = categoryOptions[0]?.label;
-    const projectrole = roleOptions[0]?.label;
+    const module = moduleOptions && moduleOptions[0] ? moduleOptions[0]?.label : '';
+    const node_phase = phaseOptions && phaseOptions[0] ? phaseOptions[0]?.label : '';
+    const major_name = categoryOptions && categoryOptions[0] ? categoryOptions[0]?.label : '';
+    const projectrole = roleOptions && roleOptions[0] ? roleOptions[0]?.label : '';
     // const title = titleOptions[0]?.label;
     const create_at = getCreateAt(todayOrYesterday);
     return {
@@ -176,7 +179,7 @@ const useRowData = () => {
     let defaultOption = []
     if (weekDefaultOption && weekDefaultOption.length) {
       const filterArray = weekDefaultOption.filter((item) => item.key === 'taskid')
-      defaultOption = filterArray[0]?.options || []
+      defaultOption = filterArray[0] && filterArray[0]?.options ? filterArray[0]?.options : []
     }
     const params = { key: "" }
     const resTimeList = await postWorkTimeList(params);
