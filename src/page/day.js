@@ -260,6 +260,9 @@ const Day = () => {
   };
 
   const submit = async () => {
+    const allDate = await getAllNetWorkTime(day)
+
+    setDate(allDate.netWorkaDate)
     if (
       !validateData(data, () => {
         if (!data?.length) {
