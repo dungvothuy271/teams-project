@@ -4,4 +4,5 @@ export type IListProps = {
   type: 'card' | 'table';
   list: API.ProjectListModel[];
   getList: (p?: any) => void;
+  menuList?: API.DepartmentListModel[];
 };
