@@ -169,7 +169,7 @@ export const getColumns = (isWeek, weekDefaultOption) =>
       : false,
     isWeek
       ? {
-          title: '填报日期',
+          title: '最后修改日期',
           minWidth: 120,
           dataIndex: 'create_at',
           key: 'create_at',
