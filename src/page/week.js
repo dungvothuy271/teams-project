@@ -420,7 +420,7 @@ const Day = () => {
           {totalOuterNumber <= 7 ? (
             <span>
               总出差
-              <span className="highlight">{totalOuterNumber}</span>天
+              <span className="highlight">{totalOuterNumber.toFixed(1)}</span>天
             </span>
           ) : (
             <span className="red">总出差超出7天！</span>
