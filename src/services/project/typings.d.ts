@@ -85,6 +85,10 @@ declare namespace API {
     main_depart_name?: string;
     project_phase_type_list?: string[];
     child_project_type_list?: ChildProjectTypeListModel[];
+    copy_enable?: boolean;
+    delete_enable?: boolean;
+    edit_enable?: boolean;
+    association_enable?: boolean;
   };
 
   type getProjectCodeListParams = {

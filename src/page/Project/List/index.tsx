@@ -1,7 +1,19 @@
 import React, { useRef, useState } from 'react';
 import styles from './index.less';
 import ProjectLayout from '../components/Layout';
-import { Space, Table, Row, Col, Avatar, Typography, Button, Popconfirm, Form, Select } from 'antd';
+import {
+  Space,
+  Table,
+  Row,
+  Col,
+  Avatar,
+  Typography,
+  Button,
+  Popconfirm,
+  Form,
+  Select,
+  App,
+} from 'antd';
 import Tag from '../components/Tag';
 import NoneImg from 'src/assets/image/none.png';
 import { useNavigate } from 'react-router-dom';
@@ -34,10 +46,10 @@ const buttonJson: Record<buttonType, string> = {
 
 const ButtonLine: React.FC<{
   list: string[];
-  data: API.ProjectListModel;
+  data: API.ProjectListModel & { main_depart?: number[] };
   onClickItem?: (key: buttonType, data: API.ProjectListModel) => void;
 }> = ({ list, data: baseData, onClickItem }) => {
-  const data = { ...baseData, detail_enable: true };
+  const data = { ...baseData, detail_enable: !baseData.edit_enable };
   return (
     <Space>
       {list
@@ -79,7 +91,10 @@ const ButtonLine: React.FC<{
 const List = () => {
   const navigate = useNavigate();
   const modalRef = useRef<FormModalInstance>();
-  const onClickItem = (key: buttonType, { project_taskid }: API.ProjectListModel) => {
+  const onClickItem = (
+    key: buttonType,
+    { project_taskid, main_depart }: API.ProjectListModel & { main_depart?: number[] },
+  ) => {
     switch (key) {
       case 'edit_enable':
         navigate('/projectDetail', { state: { project_taskid, title: '编辑项目' } });
@@ -95,6 +110,7 @@ const List = () => {
           state: {
             project_taskid_copy: project_taskid,
             project_taskid: getNextId(),
+            main_depart,
             title: '复制项目',
           },
         });
@@ -127,13 +143,16 @@ const List = () => {
     setCodeList(res.data.res);
   };
 
+  const { modal } = App.useApp();
+
   return (
     <>
       <ProjectLayout>
-        {({ list, type, getList }) => (
+        {({ list, type, getList, menuList }) => (
           <div>
             <FormModal
               ref={modalRef}
+              modalProps={{}}
               hooks={{
                 json: {
                   delete: {
@@ -146,6 +165,23 @@ const List = () => {
                   association: {
                     ajax: postProjectAssociation,
                     operateName: '关联',
+                    beforeFun: () => {
+                      // const status = await modal.confirm({});
+                      // return status;
+                      return new Promise((resolve, reject) => {
+                        modal.confirm({
+                          title: '关联项目',
+                          content: '此操作将导致项目数据被OA数据覆盖，不可撤销。您确定继续关联吗？',
+                          centered: true,
+                          onOk: () => {
+                            resolve(true);
+                          },
+                          onCancel: () => {
+                            reject(false);
+                          },
+                        });
+                      });
+                    },
                     cbk: () => {
                       modalRef.current.hide();
                       getList();
@@ -218,7 +254,16 @@ const List = () => {
                               'edit_enable',
                               'detail_enable',
                             ],
-                            data: item,
+                            data: {
+                              ...item,
+                              main_depart: menuList?.reduce(
+                                (pre, { is_owner, main_depart_id }) => [
+                                  ...pre,
+                                  ...(is_owner ? [main_depart_id] : []),
+                                ],
+                                [],
+                              ),
+                            },
                             onClickItem,
                           }}
                         ></ButtonLine>
