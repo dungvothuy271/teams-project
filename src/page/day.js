@@ -218,7 +218,7 @@ const Day = () => {
         taskid: item.taskid,
         innernumber: Number(item.innernumber || 0),
         // outernumber: Number(item.outernumber || 0),
-        outernumber: 0,
+        // outernumber: 0,
         create_at: startAt,
         startAt: startAt,
         endAt: startAt,
