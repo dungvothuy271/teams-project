@@ -23,7 +23,7 @@ const TagTooltip = memo(({ list }: { list?: string[] }) => {
       {tag}
     </Tag>
   ));
-  if (list?.length > 4) {
+  if (list?.length > 3) {
     return (
       <Tooltip title={list.join('/')}>
         <Space size={4}>{tagList}</Space>

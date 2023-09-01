@@ -23,14 +23,14 @@ function OtherUserTableWrapper<T extends object>({
   tableColumns,
   outFormInstance,
   listJson,
-  userList,
+  userListRef,
   changeUserListRefByOptions,
 }: {
   modalRef: MutableRefObject<FormModalInstance>;
   outFormInstance: FormInstance<API.postProjectInfoCreateParams>;
   tableColumns: API.getProjectInfoListModel['other_user_table']['columns'];
   listJson: Partial<Record<PROJECT_COMMON_LIST_KEY_TYPE, { id?: number; name?: string }[]>>;
-  userList?: { avatar: string; user_id: number; user_name: string }[];
+  userListRef?: MutableRefObject<{ avatar: string; user_id: number; user_name: string }[]>;
   changeUserListRefByOptions: (list?: API.getUserListModel[]) => void;
 }) {
   const [selectedRowKeys, setSelectedRowKeys] = useState<FormListFieldData['name'][]>([]);
@@ -40,6 +40,7 @@ function OtherUserTableWrapper<T extends object>({
   }>[];
 
   const { modal } = App.useApp();
+  // console.log({ userList });
   return (
     <FormModal<T>
       ref={modalRef}
@@ -118,6 +119,7 @@ function OtherUserTableWrapper<T extends object>({
                 <Button
                   type="primary"
                   ghost
+                  disabled={!selectedRowKeys?.length}
                   onClick={() => {
                     selectedRowKeys.forEach((key) => {
                       add({ ...other_user_table[key], uuid: getUUID() });
@@ -130,6 +132,7 @@ function OtherUserTableWrapper<T extends object>({
                   type="primary"
                   ghost
                   danger
+                  disabled={!selectedRowKeys?.length}
                   onClick={() => {
                     remove(selectedRowKeys);
                     setSelectedRowKeys([]);
@@ -171,7 +174,7 @@ function OtherUserTableWrapper<T extends object>({
                           style={{ marginBottom: 0 }}
                         >
                           <UserSelect
-                            initialOptions={userList}
+                            initialOptions={userListRef.current}
                             onOptionsChange={changeUserListRefByOptions}
                             props={{ placeholder: `请选择${title}` }}
                           ></UserSelect>

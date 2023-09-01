@@ -319,6 +319,7 @@ const ProjectLayout: React.FC<
               type,
               list,
               getList,
+              menuList,
             })}
           </Spin>
         </Content>

@@ -14,7 +14,7 @@ import {
   Modal,
 } from 'antd';
 import React, { useEffect, useRef, useState, Fragment } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import useFormHooks from 'src/hooks/useForm';
 import {
   getProjectInfoList,
@@ -85,7 +85,9 @@ const Detail = () => {
       ),
     };
   };
+
   const changeUserListRefByOptions = (list?: API.getUserListModel[]) => {
+    console.log({ list });
     changeUserListRef(
       list?.map(({ avatar, id, realName }) => ({ avatar, user_id: id, user_name: realName })) || [],
     );
@@ -164,7 +166,8 @@ const Detail = () => {
           return {
             ...rest,
             child_type_id,
-            main_depart: main_depart?.map?.((item) => item.depart_id),
+            main_depart:
+              location.state?.main_depart || main_depart?.map?.((item) => item.depart_id),
             other_depart: other_depart?.map?.((item) => item.depart_id),
             mange_members: sortManaFormList(mange_members),
             other_user_table: sortTableColumns(other_user_table),
@@ -178,7 +181,8 @@ const Detail = () => {
           ...rest,
           project_taskid: String(project_taskid),
         }),
-        successMsg: `${location.state?.title}成功,将返回列表`,
+        // successMsg: `${location.state?.title}成功,将返回列表`,
+        successMsg: '提交成功',
         cbk: () => {
           // Navigate
           navigate(-1);
@@ -291,7 +295,29 @@ const Detail = () => {
       <Breadcrumb
         separator={<RightOutlined />}
         items={[
-          { title: <Link to="/projectList">返回项目库</Link> },
+          {
+            title: !isRead ? (
+              <Popconfirm
+                title={'是否确认返回项目库'}
+                onConfirm={() => {
+                  navigate(-1);
+                }}
+                placement="left"
+              >
+                <div style={{ cursor: 'pointer' }}>项目库</div>
+              </Popconfirm>
+            ) : (
+              <div
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  navigate(-1);
+                }}
+              >
+                项目库
+              </div>
+            ),
+            // onClick: () => {},
+          },
           { title: <div style={{ fontWeight: 'bold' }}>{location.state?.title}</div> },
         ]}
         className={styles['breadcrumb']}
@@ -304,7 +330,7 @@ const Detail = () => {
             tableColumns={tableColumns}
             outFormInstance={form as FormInstance<API.postProjectInfoCreateParams>}
             listJson={listJson}
-            userList={userListRef.current}
+            userListRef={userListRef}
             changeUserListRefByOptions={changeUserListRefByOptions}
           ></OtherUserTable>
           <Spin spinning={spinning}>
@@ -336,7 +362,11 @@ const Detail = () => {
                   label="项目名称"
                   rules={[{ required: true, message: '请输入项目名称' }]}
                 >
-                  <Input placeholder="请输入项目名称" {...{ readOnly: isRead }}></Input>
+                  <Input
+                    placeholder="请输入项目名称"
+                    {...{ readOnly: isRead }}
+                    maxLength={35}
+                  ></Input>
                 </Form.Item>
                 <Form.Item label="项目类型">
                   <Row gutter={[10, 10]}>
@@ -346,9 +376,9 @@ const Detail = () => {
                           options={typeList}
                           fieldNames={{ label: 'name', value: 'id' }}
                           optionFilterProp="label"
-                          placeholder="请选择项目类型"
-                          // disabled
-                          {...{ disabled: isRead }}
+                          placeholder={isRead ? '' : '请选择项目类型'}
+                          disabled
+                          // {...{ disabled: isRead }}
                         ></Select>
                       </Form.Item>
                     </Col>
@@ -362,7 +392,9 @@ const Detail = () => {
                           options={
                             typeList?.find((item) => item.id === project_type_value)?.child || []
                           }
-                          placeholder="请选择项目子类"
+                          // placeholder="请选择项目子类"
+
+                          placeholder={isRead ? '' : '请选择项目子类'}
                           fieldNames={{ label: 'name', value: 'id' }}
                           showSearch
                           optionFilterProp="name"
@@ -388,8 +420,10 @@ const Detail = () => {
                     fieldNames={{ label: 'name', value: 'id' }}
                     optionFilterProp="name"
                     mode="multiple"
-                    placeholder="请选择主办部门"
-                    {...{ disabled: isRead }}
+                    // placeholder="请选择主办部门"
+                    placeholder={isRead ? '' : '请选择主办部门'}
+                    // {...{ disabled: isRead }}
+                    disabled
                   ></Select>
                 </Form.Item>
                 <Form.Item name="other_depart" label="协办部门">
@@ -398,7 +432,8 @@ const Detail = () => {
                     fieldNames={{ label: 'name', value: 'id' }}
                     optionFilterProp="name"
                     mode="multiple"
-                    placeholder="请选择协办部门"
+                    // placeholder="请选择协办部门"
+                    placeholder={isRead ? '' : '请选择协办部门'}
                     {...{ disabled: isRead }}
                   ></Select>
                 </Form.Item>
@@ -434,7 +469,10 @@ const Detail = () => {
                             <UserSelect
                               initialOptions={userListRef.current}
                               onOptionsChange={changeUserListRefByOptions}
-                              props={{ disabled: isRead, placeholder: `请选择${item.role_name}` }}
+                              props={{
+                                disabled: isRead,
+                                placeholder: isRead ? '' : `请选择${item.role_name}`,
+                              }}
                             ></UserSelect>
                           </Form.Item>
                           <BlankFormItem
@@ -463,27 +501,38 @@ const Detail = () => {
       <div className={styles['footer']}>
         <Space>
           {!isRead && (
+            <>
+              <Button
+                type="primary"
+                loading={loading}
+                onClick={async () => {
+                  try {
+                    const values = await form.validateFields();
+                    onFinish(values as API.postProjectInfoCreateParams);
+                  } catch {}
+                }}
+              >
+                提交
+              </Button>
+              <Popconfirm
+                title={'是否确认返回项目库'}
+                onConfirm={() => {
+                  navigate(-1);
+                }}
+              >
+                <Button>取消</Button>
+              </Popconfirm>
+            </>
+          )}
+          {isRead && (
             <Button
-              type="primary"
-              loading={loading}
-              onClick={async () => {
-                try {
-                  const values = await form.validateFields();
-                  onFinish(values as API.postProjectInfoCreateParams);
-                } catch {}
+              onClick={() => {
+                navigate(-1);
               }}
             >
-              提交
+              返回
             </Button>
           )}
-          <Popconfirm
-            title={'是否确认返回首页'}
-            onConfirm={() => {
-              navigate(-1);
-            }}
-          >
-            <Button>{isRead ? '返回' : '取消'}</Button>
-          </Popconfirm>
         </Space>
       </div>
     </div>

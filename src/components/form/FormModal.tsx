@@ -58,12 +58,9 @@ function FormModalWithoutRef<T extends object>(
   const [ajaxKey, setAjaxKey] = useState<keyof IAjaxJson>('add');
   const [baseData, setBaseData] = useState<T>(undefined);
 
-  const { loading, onFinish, reload, form, spinning,  } = useFormHooks<object, T>(
-    hooks?.json,
-    {
-      isNotToInitial: true,
-    },
-  );
+  const { loading, onFinish, reload, form, spinning } = useFormHooks<object, T>(hooks?.json, {
+    isNotToInitial: true,
+  });
 
   // useEffect(() => {}, []);
 
@@ -107,19 +104,13 @@ function FormModalWithoutRef<T extends object>(
       title={title}
       confirmLoading={loading}
       centered={true}
-      // forceRender={true}
       onOk={async () => {
-        // setLoading(true)
-        // changeLoading(true);
         try {
-          console.log(123, ajaxKey);
           const values = await form.validateFields();
           onFinish({ ...baseData, ...values }, ajaxKey);
         } catch {
           console.log('error');
         } finally {
-          // changeLoading(false);
-          // setLoading(true)
         }
       }}
       maskClosable={false}

@@ -17,6 +17,8 @@ export type IAjaxJson = {
     afterMsgCbk?: () => void; // 提示结束后操作
     /** 自定义成功提示句 */
     successMsg?: string;
+    /** 开始之前的操作 */
+    beforeFun?: () => Promise<boolean>;
   };
 };
 
@@ -98,8 +100,14 @@ const useFormHooks: IUseFormHooks = (ajaxJson, settings) => {
       isNotShowMessage,
       afterMsgCbk,
       successMsg,
+      beforeFun,
     } = ajaxJson[key || 'update'] || {};
     if (!ajax) return;
+    if (beforeFun) {
+      const status = await beforeFun();
+      if (!status) return;
+    }
+
     setLoading(true);
     try {
       const res = await ajax(convertValue?.(values) || values);
