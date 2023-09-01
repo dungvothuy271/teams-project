@@ -93,10 +93,9 @@ export const getSubWorKlog = (params) => {
 };
 
 export const getAllNetWorkTime = async (day = DayEnum.today) => {
-  // const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
-  //   return dayjs(res.date);
-  // });
-  const currentTime = new dayjs()
+  const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
+    return dayjs(res.date);
+  });
   if (day === DayEnum.today) {
     return {
       netWorkChinaDate: currentTime.format('YYYY年M月D日'),
@@ -116,10 +115,9 @@ export const getAllNetWorkTime = async (day = DayEnum.today) => {
 
 // FIXME 这个应该全返回逐步替换成 getAllNetWorkTime
 export const getNetWorkTime = async (day = DayEnum.today, isChina = false, showSecond = false) => {
-  // const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
-  //   return dayjs(res.date);
-  // });
-  const currentTime = new dayjs()
+  const currentTime = await post('/project/worklog/subscribe/get', {}).then((res) => {
+    return dayjs(res.date);
+  });
   console.log(currentTime, "currentTimecurrentTimecurrentTime")
   if (day === DayEnum.today) {
     if (showSecond) {
