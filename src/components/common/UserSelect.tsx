@@ -1,4 +1,4 @@
-import { Select, Space, Image as AImage, Spin, type SelectProps } from 'antd';
+import { Select, Space, Spin, type SelectProps } from 'antd';
 import { debounce } from 'lodash';
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { getUserList } from 'src/services/project/common';
@@ -66,14 +66,19 @@ const UserSelect = ({
     >
       {options.map(({ id, user_id, realName, user_name, avatar }) => (
         <Select.Option key={id || user_id} value={id || user_id}>
-          <Space>
-            <AImage
+          <Space align="center">
+            <img
+              alt=""
+              style={{
+                width: '20px',
+                height: '20px',
+                display: 'block',
+                marginTop: '2px',
+                borderRadius: '4px',
+              }}
               src={`${process.env.REACT_APP_FILEPATH}${avatar}`}
-              width={20}
-              alt={realName || user_name}
-              preview={false}
-            />
-            {realName || user_name}
+            ></img>
+            <span style={{ display: 'block' }}>{realName || user_name}</span>
           </Space>
         </Select.Option>
       ))}

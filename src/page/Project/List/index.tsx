@@ -196,13 +196,24 @@ const List = () => {
                 rules={[{ required: true, message: '请选择项目编码' }]}
               >
                 <Select
-                  options={codeList || []}
-                  fieldNames={{ label: 'name', value: 'code' }}
+                  // options={codeList || []}
+                  // fieldNames={{ label: 'name', value: 'code' }}
                   showSearch={true}
                   onSearch={debounce(onSearch, 800)}
                   filterOption={false}
-                  placeholder="请选择编码"
-                ></Select>
+                  placeholder="请选择"
+                >
+                  {codeList.map((item) => (
+                    <Select.Option
+                      key={item.code}
+                      value={item.code}
+                      title={`${item.code}${item.name}`}
+                    >
+                      {item.code}
+                      {item.name}
+                    </Select.Option>
+                  ))}
+                </Select>
               </Form.Item>
             </FormModal>
             {type === 'card' && !list?.length && (
