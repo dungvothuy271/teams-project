@@ -106,6 +106,7 @@ const ProjectLayout: React.FC<
     changeParams: changeMenuParams,
     list: menuList,
     loading,
+    getList: reloadDepartmentList,
   } = useListRequest<API.getDepartmentListParams, API.DepartmentListModel>({
     ajax: getDepartmentList,
     list: [{ main_depart_id: -1, main_depart_name: '全部', total: 0 }],
@@ -320,6 +321,7 @@ const ProjectLayout: React.FC<
               list,
               getList,
               menuList,
+              reloadDepartmentList,
             })}
           </Spin>
         </Content>

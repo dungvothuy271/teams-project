@@ -148,7 +148,7 @@ const List = () => {
   return (
     <>
       <ProjectLayout>
-        {({ list, type, getList, menuList }) => (
+        {({ list, type, getList, menuList, reloadDepartmentList }) => (
           <div>
             <FormModal
               ref={modalRef}
@@ -159,6 +159,7 @@ const List = () => {
                     ajax: postProjectDelete,
                     operateName: '删除',
                     cbk: () => {
+                      reloadDepartmentList();
                       getList();
                     },
                   },
@@ -166,8 +167,6 @@ const List = () => {
                     ajax: postProjectAssociation,
                     operateName: '关联',
                     beforeFun: () => {
-                      // const status = await modal.confirm({});
-                      // return status;
                       return new Promise((resolve, reject) => {
                         modal.confirm({
                           title: '关联项目',
@@ -184,6 +183,7 @@ const List = () => {
                     },
                     cbk: () => {
                       modalRef.current.hide();
+                      reloadDepartmentList();
                       getList();
                     },
                   },

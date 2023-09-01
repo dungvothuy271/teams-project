@@ -5,4 +5,5 @@ export type IListProps = {
   list: API.ProjectListModel[];
   getList: (p?: any) => void;
   menuList?: API.DepartmentListModel[];
+  reloadDepartmentList?: () => void;
 };
