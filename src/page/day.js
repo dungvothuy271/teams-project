@@ -262,7 +262,6 @@ const Day = () => {
   const submit = async () => {
     const allDate = await getAllNetWorkTime(day)
 
-    setDate(allDate.netWorkaDate)
     if (
       !validateData(data, () => {
         if (!data?.length) {
@@ -329,7 +328,8 @@ const Day = () => {
     } else {
       const currentTime = await getNetWorkTime();
       // 网络时间和填报时间是否一致
-      if (day === DayEnum.today && currentTime !== date) {
+      // if (day === DayEnum.today && currentTime !== date) {
+      if (currentTime !== date) {
         Modal.confirm({
           content: `您确定提交${currentTime}的日报吗？`,
           onOk() {
@@ -340,6 +340,7 @@ const Day = () => {
         postSubmit();
       }
     }
+    setDate(allDate.netWorkaDate)
   };
 
   const setSelectOptionsByData = async (_data) => {
