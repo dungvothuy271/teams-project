@@ -326,12 +326,12 @@ const Day = () => {
         },
       });
     } else {
-      const currentTime = await getNetWorkTime();
+      // const currentTime = await getNetWorkTime();
       // 网络时间和填报时间是否一致
       // if (day === DayEnum.today && currentTime !== date) {
-      if (currentTime !== date) {
+      if (allDate.netWorkaDate !== date) {
         Modal.confirm({
-          content: `您确定提交${currentTime}的日报吗？`,
+          content: `您确定提交${allDate.netWorkaDate}的日报吗？`,
           onOk() {
             postSubmit();
           },
