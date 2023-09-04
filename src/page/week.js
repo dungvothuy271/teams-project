@@ -30,6 +30,7 @@ const Day = () => {
   const [selectedDate, setSelectedDate] = useState('');
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
   const currentNetworkTime = useRef('');
   const [columns, setColumns] = useState([])
@@ -395,6 +396,29 @@ const Day = () => {
       });
     }
   }, [selectedDate]);
+
+  // 后面测试一下有没有更好的方案
+  const datePickerDom = useMemo(() => {
+    return <DatePicker
+      allowClear={false}
+      style={{ width: '200px', marginRight: '10px' }}
+      value={dayjs(selectedDate)}
+      picker="week"
+      showToday
+      disabledDate={disabledDate}
+      onChange={handleWeekChange}
+      format={() => customFormat(dayjs(selectedDate))}
+      onOpenChange={(e) => {
+        // setSelectedDate("")
+        // getNetWorkTime(DayEnum.yesterday).then((val) => {
+        //   setSelectedDate(val);
+        //   currentNetworkTime.current = val;
+        // });
+        console.log(e, '132456')
+        setShowPicker(e)
+      }}
+    />
+  }, [showPicker, selectedDate])
   console.log(data, "datadatadatadatadatadata")
   return (
     <div className="week">
@@ -430,15 +454,7 @@ const Day = () => {
       <div className="buttons">
         <div className="left">
           <span className="picker-label">选择日期</span>
-          <DatePicker
-            allowClear={false}
-            style={{ width: '200px', marginRight: '10px' }}
-            value={dayjs(selectedDate)}
-            picker="week"
-            disabledDate={disabledDate}
-            onChange={handleWeekChange}
-            format={() => customFormat(dayjs(selectedDate))}
-          />
+          {datePickerDom}
           {isCurrentWeek && <Button onClick={copyLastWeekData}>复制上周</Button>}
         </div>
         <div className="right">
