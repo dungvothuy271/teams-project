@@ -236,12 +236,16 @@ const Day = () => {
     const timePeriod = allDate.netWorkChinaDate;
 
     setDate(allDate.netWorkaDate)
+    const postList = formatSubmitData(data, startAt)
+    postList.length && postList.map((item) => {
+      delete item.outernumber
+    })
 
     const submitData = {
       create_at: startAtList,
       group_id,
       is_today: day,
-      list: formatSubmitData(data, startAt),
+      list: postList,
       startAt: startAtList,
       endAt: startAtList,
       time_period: startAtList,
