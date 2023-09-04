@@ -217,7 +217,7 @@ const Day = () => {
         ...item,
         taskid: item.taskid,
         innernumber: Number(item.innernumber || 0),
-        // outernumber: Number(item.outernumber || 0),
+        outernumber: Number(item.outernumber || 0),
         // outernumber: 0,
         create_at: startAt,
         startAt: startAt,
@@ -238,7 +238,9 @@ const Day = () => {
     setDate(allDate.netWorkaDate)
     const postList = formatSubmitData(data, startAt)
     postList.length && postList.map((item) => {
-      delete item.outernumber
+      if (!item.outernumber) {
+        delete item.outernumber
+      }
     })
 
     const submitData = {
