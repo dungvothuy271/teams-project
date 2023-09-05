@@ -9,24 +9,30 @@ import {
   formatTableSelectData,
   formatDate,
 } from '../utils';
-import { getTitleList } from '../API/api';
+import { getTitleList, getMessageUUid } from '../API/api';
 import { getColumns, DayEnum } from '../utils/data';
+
+const filterArray = ['module', 'if_same', 'outernumber', 'location']
+const filterWeekArray = ['if_same']
 
 const Detail = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [columns, setColumns] = useState([])
+
   const {
     type,
     startAt: start,
     endAt: end,
     date,
-  } = getUrlSearchParams(['type', 'startAt', 'endAt', 'date']);
-  const columns = getColumns(type === 'week')
-    .map((column) => ({
-      ...column,
-      disabled: true,
-    }))
-    .filter((item) => item.key !== 'checkbox');
+    uuid,
+  } = getUrlSearchParams(['type', 'startAt', 'endAt', 'date', 'uuid']);
+  // const columns = getColumns(type === 'week')
+  //   .map((column) => ({
+  //     ...column,
+  //     disabled: true,
+  //   }))
+  //   .filter((item) => item.key !== 'checkbox');
   const getDayParams = () => {
     let startAt = '';
     let endAt = '';
@@ -76,6 +82,22 @@ const Detail = () => {
     try {
       setLoading(true);
       const res = await getTitleList(params);
+      if (res.code) {
+        return
+      }
+      let filterClumns
+      if (type === 'day') {
+        filterClumns = res.data.columns.filter((item) => !filterArray.includes(item.dataIndex))
+      } else {
+        filterClumns = res.data.columns.filter((item) => !filterWeekArray.includes(item.dataIndex))
+      }
+      setColumns(
+        filterClumns.map((column) => ({
+          ...column,
+          disabled: true,
+        }))
+        .filter((item) => item.key !== 'checkbox')
+      )
       let resData = res.data.sourceData;
       resData = formatTableSelectData(resData);
       resData = resData.map((item) => ({
@@ -89,8 +111,56 @@ const Detail = () => {
     }
   };
 
+  const getInituuidData = async () => {
+    // let params = {};
+    // // 日报
+    // if (type === 'day') {
+    //   params = getDayParams();
+    // } else if (type === 'week') {
+    //   params = getWeekParams();
+    // } else {
+    //   throw new Error('请传入正确的type类型');
+    // }
+    try {
+      setLoading(true);
+      const res = await getMessageUUid({ uuid });
+      if (res.code !== 0) {
+        return
+      }
+      let filterClumns
+      if (type === 'day') {
+        filterClumns = res.data.columns.filter((item) => !filterArray.includes(item.dataIndex))
+      } else {
+        filterClumns = res.data.columns.filter((item) => !filterWeekArray.includes(item.dataIndex))
+      }
+      setColumns(
+        filterClumns.map((column) => ({
+          ...column,
+          disabled: true,
+        }))
+        .filter((item) => item.key !== 'checkbox')
+      )
+      let resData = res.data.sourceData;
+      resData = formatTableSelectData(resData);
+      resData = resData.map((item) => ({
+        ...item,
+        if_same: item.if_same === 0 ? '不一致' : '一致',
+        create_at: formatDate(item.create_at),
+      }));
+      console.log(resData, "resDataresData")
+      setData(resData);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    getInitData();
+    if (uuid) {
+      getInituuidData();
+    } else {
+      getInitData()
+    }
+
   }, []);
 
   return (

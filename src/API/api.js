@@ -20,6 +20,15 @@ export const getTitleList = (params) => {
   return get(`/project/report/card/get/v2?${bodyStr}`);
 };
 
+// 获取表头数据
+export const getMessageUUid = (params) => {
+  let bodyStr = '';
+  for (let k in params) {
+    bodyStr += k + '=' + params[k] + '&';
+  }
+  return get(`/project/report/card/get/by/uuid?${bodyStr}`);
+};
+
 // 获取列表内容数据
 export const getContentList = (params) => {
   let bodyStr = '';
