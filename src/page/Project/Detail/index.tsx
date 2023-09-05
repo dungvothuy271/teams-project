@@ -174,6 +174,11 @@ const Detail = () => {
             project_taskid: location.state?.project_taskid,
           };
         },
+        cbk: () => {
+          if (location.state?.isCopy) {
+            getTypeList();
+          }
+        },
       },
       update: {
         ajax: postProjectInfoCreate,
@@ -219,7 +224,7 @@ const Detail = () => {
     try {
       const res = await getProjectTypeList();
       setTypeList(res.data);
-      if (location.state?.isAdd) {
+      if (location.state?.isAdd || location.state?.isCopy) {
         const value = res.data?.[0]?.id;
         form.setFieldValue('project_type', value);
         onProjectTypeChange(value, res.data);
@@ -246,7 +251,7 @@ const Detail = () => {
       });
       return;
     }
-    getTypeList();
+    if (!location.state?.isCopy) getTypeList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const modalRef = useRef<FormModalInstance>();
