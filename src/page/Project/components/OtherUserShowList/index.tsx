@@ -38,11 +38,13 @@ const OtherUserShowList = ({
   outFormInstance,
   modalTableRef,
   userJsonRef,
+  isRead,
 }: {
   tableColumns: API.getProjectInfoListModel['other_user_table']['columns'];
   outFormInstance: FormInstance<API.postProjectInfoCreateParams>;
   modalTableRef: MutableRefObject<FormModalInstance>;
   userJsonRef: MutableRefObject<Record<string, string>>;
+  isRead: boolean;
 }) => {
   const location = useLocation();
   const other_user_table = Form.useWatch(
@@ -84,7 +86,7 @@ const OtherUserShowList = ({
         <ItemTitle title="其他人员"></ItemTitle>
         <div
           onClick={() => {
-            modalTableRef.current.show({ other_user_table }, { title: '添加人员' });
+            !isRead && modalTableRef.current.show({ other_user_table }, { title: '添加人员' });
           }}
           style={{
             borderRadius: '4px',
@@ -95,7 +97,7 @@ const OtherUserShowList = ({
             background: '#F2F2F2',
           }}
         >
-          暂无其他人员，点击添加
+          暂无其他人员{isRead ? '' : '，点击添加'}
         </div>
       </>
     );

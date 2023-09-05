@@ -112,6 +112,7 @@ const List = () => {
             project_taskid: getNextId(),
             main_depart,
             title: '复制项目',
+            isCopy: true,
           },
         });
         break;
@@ -235,7 +236,7 @@ const List = () => {
                 {list?.map((item) => (
                   <Col
                     key={item.project_taskid}
-                    {...{ xs: 24, sm: 24, md: 12, lg: 8, xl: 8, xxl: 8 }}
+                    {...{ xs: 24, sm: 24, md: 12, lg: 12, xl: 8, xxl: 8 }}
                   >
                     <div className={styles['project-item']}>
                       <Row wrap={false} gutter={16}>
