@@ -32,7 +32,7 @@ import useMedia from 'src/hooks/useMedia';
 import FolderIcon from '../FolderIcon';
 import { utils as XlsxUtils, writeFile } from 'xlsx';
 import Workers from './export.worker';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getNextId } from 'src/utils/common';
 const { Sider, Content, Footer, Header } = Layout;
 const { Title } = Typography;
@@ -96,6 +96,9 @@ const ProjectLayout: React.FC<
   { test?: string } & { children: (props: IListProps) => React.ReactNode }
 > = ({ children }) => {
   const { isMobile } = useMedia();
+
+  const location = useLocation();
+  console.log(location.state);
   const [key, setKey] = useState<string>('');
   const [type, setType] = useState<IListProps['type']>('card');
 
@@ -119,8 +122,20 @@ const ProjectLayout: React.FC<
       ...data,
     ],
     cbk: (data) => {
+      const { id } = location.state || {};
       if (!chosenItem?.main_depart_id) {
-        setChosenItem(data?.[0] || {});
+        setChosenItem(
+          [
+            {
+              main_depart_id: -1,
+              main_depart_name: '全部',
+              total: data?.reduce?.((pre, { total }) => pre + total, 0) || 0,
+            },
+            ...data,
+          ]?.find((item) => item.main_depart_id === id) ||
+            data?.[0] ||
+            {},
+        );
       }
     },
   });
@@ -160,6 +175,7 @@ const ProjectLayout: React.FC<
     return () => {
       worker.terminate();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 导出
@@ -213,6 +229,7 @@ const ProjectLayout: React.FC<
               chosenItem,
               changeChosenItem: (k) => {
                 setChosenItem(k);
+                navigate('/projectList', { state: { id: k.main_depart_id } });
               },
             }}
           ></LeftMenu>
