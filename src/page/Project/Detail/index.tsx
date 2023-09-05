@@ -406,7 +406,7 @@ const Detail = () => {
                 </Form.Item>
                 <Form.Item label="项目编码">
                   <Input
-                    {...{ readOnly: true }}
+                    {...{ disabled: true }}
                     value={`ZDY-${location.state?.project_taskid || ''}`}
                   ></Input>
                 </Form.Item>
@@ -492,6 +492,7 @@ const Detail = () => {
                   modalTableRef={modalTableRef}
                   outFormInstance={form as FormInstance<API.postProjectInfoCreateParams>}
                   userJsonRef={userJsonRef}
+                  isRead={isRead}
                 ></OtherUserShowList>
               </Form>
             </div>
