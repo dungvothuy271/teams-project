@@ -58,6 +58,20 @@ const useCommonListJsonHooks = () => {
   }, []);
   return { listJson };
 };
+/**  project_type  7       复制后         7   ， 子类保持不变
+ project_type  8       复制后         7     13
+ project_type  11      复制后        7     15
+  */
+const childTypeJson = {
+  '8': {
+    project_type: 7,
+    child_type_id: 13,
+  },
+  '11': {
+    project_type: 7,
+    child_type_id: 15,
+  },
+};
 
 const Detail = () => {
   const location = useLocation();
@@ -87,7 +101,6 @@ const Detail = () => {
   };
 
   const changeUserListRefByOptions = (list?: API.getUserListModel[]) => {
-    console.log({ list });
     changeUserListRef(
       list?.map(({ avatar, id, realName }) => ({ avatar, user_id: id, user_name: realName })) || [],
     );
@@ -174,9 +187,9 @@ const Detail = () => {
             project_taskid: location.state?.project_taskid,
           };
         },
-        cbk: () => {
+        cbk: ({ project_type }) => {
           if (location.state?.isCopy) {
-            getTypeList();
+            getTypeList(project_type);
           }
         },
       },
@@ -209,25 +222,31 @@ const Detail = () => {
    * @title 当类型改变时操作函数
    * @param value project_type 值
    * @param list 可选，防止新增时typeList没更新，导致获取不到值
+   * @param childTypeId 子类
    */
-  const onProjectTypeChange = (value: number, list?: API.getProjectTypeListModel[]) => {
+  const onProjectTypeChange = (
+    value: number,
+    list?: API.getProjectTypeListModel[],
+    childTypeId?: number,
+  ) => {
     const { setFieldValue } = form;
 
     setFieldValue('avatar', `icon/apps/projects/type/project_${value}_default.png`);
     const child_type_id = ((list || typeList)?.find((item) => item.id === value)?.child || [])?.[0]
       ?.id;
-    setFieldValue('child_type_id', child_type_id);
-    getOtherUserTableDataFromTypeId(child_type_id);
+    setFieldValue('child_type_id', childTypeId || child_type_id);
+    getOtherUserTableDataFromTypeId(childTypeId || child_type_id);
   };
   /** 获取类型 */
-  const getTypeList = async () => {
+  const getTypeList = async (project_type?: number) => {
     try {
       const res = await getProjectTypeList();
       setTypeList(res.data);
       if (location.state?.isAdd || location.state?.isCopy) {
         const value = res.data?.[0]?.id;
-        form.setFieldValue('project_type', value);
-        onProjectTypeChange(value, res.data);
+        const projectTypeData = childTypeJson[project_type] || {};
+        form.setFieldValue('project_type', projectTypeData.project_type || value);
+        onProjectTypeChange(value, res.data, projectTypeData.child_type_id);
       }
     } catch (e) {}
   };
@@ -261,11 +280,14 @@ const Detail = () => {
   const avatar = Form.useWatch('avatar', form);
 
   const getOtherUserTableDataFromTypeId = async (child_type_id?: number) => {
-    const { project_taskid } = location.state || {};
+    const { project_taskid, project_taskid_copy } = location.state || {};
     const { setFieldValue } = form;
     changeSpinning(true);
     try {
-      const res = await getProjectRoleList({ child_type_id, project_taskid });
+      const res = await getProjectRoleList({
+        child_type_id,
+        project_taskid: project_taskid_copy || project_taskid,
+      });
       const { mange_members, other_user_table } = res.data;
       const mange_members_value = sortManaFormList(mange_members);
       const other_user_table_value = sortTableColumns(other_user_table);
