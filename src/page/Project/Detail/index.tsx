@@ -237,7 +237,11 @@ const Detail = () => {
     setFieldValue('child_type_id', childTypeId || child_type_id);
     getOtherUserTableDataFromTypeId(childTypeId || child_type_id);
   };
-  /** 获取类型 */
+
+  /**
+   * @description 获取项目类型列表
+   * @param project_type 复制的时候将project_type 重置
+   */
   const getTypeList = async (project_type?: number) => {
     try {
       const res = await getProjectTypeList();
