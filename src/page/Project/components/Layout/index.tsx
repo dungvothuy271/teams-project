@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { IListProps } from '../../index.d';
 import {
   getDepartmentList,
@@ -43,6 +43,7 @@ type IMenuProps = {
   chosenItem: API.DepartmentListModel;
   changeKey: (k: string) => void;
   changeChosenItem: (k: API.DepartmentListModel) => void;
+  defaultValue: string;
 };
 
 const LeftMenu: React.FC<IMenuProps> = ({
@@ -51,6 +52,7 @@ const LeftMenu: React.FC<IMenuProps> = ({
   chosenItem = {},
   changeKey,
   changeChosenItem,
+  defaultValue,
 }) => {
   const onSearch = useMemo(() => {
     const getKey: React.ChangeEventHandler<HTMLInputElement> = ({ target: { value } }) => {
@@ -62,7 +64,13 @@ const LeftMenu: React.FC<IMenuProps> = ({
 
   return (
     <div className={styles['sider']}>
-      <Input onChange={onSearch} prefix={<SearchOutlined />} placeholder="搜索" allowClear></Input>
+      <Input
+        onChange={onSearch}
+        defaultValue={defaultValue}
+        prefix={<SearchOutlined />}
+        placeholder="搜索"
+        allowClear
+      ></Input>
       <Spin spinning={loading}>
         <div className={styles['depart-list']}>
           {menuList?.map((item) => (
@@ -98,8 +106,7 @@ const ProjectLayout: React.FC<
   const { isMobile } = useMedia();
 
   const location = useLocation();
-  console.log(location.state);
-  const [key, setKey] = useState<string>('');
+  const [key, setKey] = useState<string>(location.state?.key || '');
   const [type, setType] = useState<IListProps['type']>('card');
 
   const [chosenItem, setChosenItem] = useState<API.DepartmentListModel>({});
@@ -122,8 +129,8 @@ const ProjectLayout: React.FC<
       ...data,
     ],
     cbk: (data) => {
-      const { id } = location.state || {};
-      if (!chosenItem?.main_depart_id) {
+      const { department_id } = location.state || {};
+      if (!chosenItem?.main_depart_id && typeof chosenItem?.main_depart_id !== 'number') {
         setChosenItem(
           [
             {
@@ -132,7 +139,7 @@ const ProjectLayout: React.FC<
               total: data?.reduce?.((pre, { total }) => pre + total, 0) || 0,
             },
             ...data,
-          ]?.find((item) => item.main_depart_id === id) ||
+          ]?.find((item) => item.main_depart_id === department_id) ||
             data?.[0] ||
             {},
         );
@@ -145,6 +152,9 @@ const ProjectLayout: React.FC<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
+  const navigate = useNavigate();
+  const idRef = useRef<number>(0);
+
   // 获取项目列表
   const {
     list,
@@ -155,17 +165,28 @@ const ProjectLayout: React.FC<
     getList,
   } = useListRequest<API.getListByDepartIdParams, API.DepartmentListModel>({
     ajax: getListByDepartId,
-    params: { page: 1, num: 18 },
+    params: location.state || { page: 1, num: 18 },
     isPageData: true,
-    convert: ({ department_id, ...rest }) => ({
-      ...rest,
-      ...(department_id === -1 ? {} : { department_id }),
-    }),
+    convert: ({ department_id, ...rest }) => {
+      const toParams = {
+        ...rest,
+        ...(department_id === -1 ? {} : { department_id }),
+      };
+      navigate('/projectList', { state: { department_id, ...rest } });
+      return toParams;
+    },
+    cbk: () => {
+      idRef.current = idRef.current + 1;
+    },
   });
 
   useEffect(() => {
-    if (!chosenItem.main_depart_id && typeof chosenItem.main_depart_id !== 'number') return;
-    changeParams({ department_id: chosenItem.main_depart_id, key, page: 1, num: 18 });
+    if (!chosenItem?.main_depart_id && typeof chosenItem?.main_depart_id !== 'number') return;
+    changeParams({
+      department_id: chosenItem.main_depart_id,
+      key,
+      page: !idRef.current ? location.state?.page || 1 : 1,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosenItem.main_depart_id, key]);
 
@@ -181,7 +202,7 @@ const ProjectLayout: React.FC<
   // 导出
   const [exportLoading, setExportLoading] = useState<boolean>(false);
   const triggerToExport = async () => {
-    if (!chosenItem?.main_depart_id) return;
+    if (!chosenItem?.main_depart_id && typeof chosenItem?.main_depart_id !== 'number') return;
     setExportLoading(true);
     const { main_depart_id: department_id } = chosenItem;
     try {
@@ -206,8 +227,6 @@ const ProjectLayout: React.FC<
 
   const [isFolder, setIsFolder] = useState<boolean>(false);
 
-  const navigate = useNavigate();
-
   return (
     <Layout className={styles['project-layout']}>
       {!isMobile ? (
@@ -223,13 +242,14 @@ const ProjectLayout: React.FC<
             {...{
               loading,
               menuList,
+              defaultValue: key,
               changeKey: (k) => {
                 setKey(k);
               },
               chosenItem,
               changeChosenItem: (k) => {
                 setChosenItem(k);
-                navigate('/projectList', { state: { id: k.main_depart_id } });
+                // navigate('/projectList', { state: { id: k.main_depart_id } });
               },
             }}
           ></LeftMenu>
@@ -250,6 +270,7 @@ const ProjectLayout: React.FC<
             {...{
               loading,
               menuList,
+              defaultValue: key,
               changeKey: (k) => {
                 setKey(k);
               },
