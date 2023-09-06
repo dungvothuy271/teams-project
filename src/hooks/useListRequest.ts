@@ -39,7 +39,8 @@ const useListRequest: IUseListHooks = ({
   const getList = async (p: typeof baseParams) => {
     setLoading(true);
     try {
-      const { data } = await ajax(convert?.({ ...params, ...p }) || { ...params, ...p });
+      const toParams = convert?.({ ...params, ...p }) || { ...params, ...p };
+      const { data } = await ajax(toParams);
       const [tList = [], t] = isPageData ? [data?.list, data?.total] : [data, 0];
       setList(transform?.(tList) || tList);
       setTotal(t);
