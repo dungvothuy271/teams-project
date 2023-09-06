@@ -164,7 +164,7 @@ const ProjectLayout: React.FC<
   });
 
   useEffect(() => {
-    if (!chosenItem.main_depart_id) return;
+    if (!chosenItem.main_depart_id && typeof chosenItem.main_depart_id !== 'number') return;
     changeParams({ department_id: chosenItem.main_depart_id, key, page: 1, num: 18 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosenItem.main_depart_id, key]);
