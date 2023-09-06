@@ -369,7 +369,7 @@ const Detail = () => {
                 >
                   <Input
                     placeholder="请输入项目名称"
-                    {...{ readOnly: isRead }}
+                    {...{ disabled: isRead }}
                     maxLength={35}
                   ></Input>
                 </Form.Item>
