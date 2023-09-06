@@ -8,7 +8,14 @@ import './App.css';
 function App() {
   return (
     <div className="App">
-      <ConfigProvider locale={zhCN}>
+      <ConfigProvider
+        locale={zhCN}
+        theme={{
+          token: {
+            colorTextDisabled: '#595959',
+          },
+        }}
+      >
         <Router />
       </ConfigProvider>
       {/* <div className={styles.card}>按钮</div> */}
