@@ -365,11 +365,11 @@ const Detail = () => {
                 <Form.Item
                   name="name"
                   label="项目名称"
-                  rules={[{ required: true, message: '请输入项目名称' }]}
+                  rules={isRead ? [] : [{ required: true, message: '请输入项目名称' }]}
                 >
                   <Input
                     placeholder="请输入项目名称"
-                    {...{ readOnly: isRead }}
+                    {...{ disabled: isRead }}
                     maxLength={35}
                   ></Input>
                 </Form.Item>
@@ -390,7 +390,7 @@ const Detail = () => {
                     <Col {...{ xs: 24, sm: 12, md: 12 }}>
                       <Form.Item
                         name="child_type_id"
-                        rules={[{ required: true, message: '请选择项目子类' }]}
+                        rules={isRead ? [] : [{ required: true, message: '请选择项目子类' }]}
                         style={{ marginBottom: 0 }}
                       >
                         <Select
@@ -418,7 +418,7 @@ const Detail = () => {
                 <Form.Item
                   name="main_depart"
                   label="主办部门"
-                  rules={[{ required: true, message: '请选择主办部门' }]}
+                  rules={isRead ? [] : [{ required: true, message: '请选择主办部门' }]}
                 >
                   <Select
                     options={listJson.depart || []}
