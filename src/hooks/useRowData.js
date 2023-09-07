@@ -34,6 +34,9 @@ const useRowData = () => {
   //   return projectOptionsRef.current;
   // };
   const getOptionsByTaskName = (name) => {
+    if (!name) {
+      return { moduleOptions: [], phaseOptions: [], categoryOptions: [], roleOptions: [] }
+    }
     console.log(projectOptionsMapRef.current, name, "projectOptionsMapRefprojectOptionsMapRef")
     if (optionsMapRef.current[name]) {
       return Promise.resolve(optionsMapRef.current[name]);
