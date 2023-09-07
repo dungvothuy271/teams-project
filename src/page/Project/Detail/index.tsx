@@ -174,10 +174,10 @@ const Detail = () => {
           other_depart,
           mange_members,
           other_user_table,
-          code,
           ...rest
         }: API.getProjectInfoListModel) => {
           // console.log({ state: location.state });
+          const { isCopy, code } = location.state || {};
           return {
             ...rest,
             child_type_id,
@@ -187,7 +187,7 @@ const Detail = () => {
             mange_members: sortManaFormList(mange_members),
             other_user_table: sortTableColumns(other_user_table),
             project_taskid: location.state?.project_taskid,
-            code: (isRead && code) || location.state?.code,
+            code: isCopy ? code : rest.code,
           };
         },
         cbk: ({ project_type }) => {
