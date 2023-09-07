@@ -26,7 +26,22 @@ const TagTooltip = memo(({ list }: { list?: string[] }) => {
   if (list?.length > 3) {
     return (
       <Tooltip title={list.join('/')}>
-        <Space size={4}>{tagList}</Space>
+        <Space size={4}>
+          {tagList}
+          <Tag
+            style={{
+              fontSize: '14px',
+              lineHeight: '18px',
+              padding: '2px 4px',
+              borderColor: 'rgba(255,255,255,0)',
+              margin: 0,
+            }}
+            color="processing"
+            bordered={false}
+          >
+            +{list?.length - 3}
+          </Tag>
+        </Space>
       </Tooltip>
     );
   }
