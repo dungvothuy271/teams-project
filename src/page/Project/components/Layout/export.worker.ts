@@ -8,13 +8,15 @@ worker.onmessage = ({ data = [] }: { data: API.ProjectListModel[] }) => {
       ({
         name,
         type_name,
-        child_project_type_list = [],
+        // child_project_type_list = [],
+        child_type,
         main_depart_name,
         project_phase_type_list = [],
       }) => [
         name,
         type_name,
-        child_project_type_list?.map?.((item) => item.name)?.join(',') || '',
+        child_type,
+        // child_project_type_list?.map?.((item) => item.name)?.join(',') || '',
         main_depart_name,
         project_phase_type_list?.join?.(',') || '',
       ],
