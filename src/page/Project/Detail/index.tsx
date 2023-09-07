@@ -215,6 +215,7 @@ const Detail = () => {
       values: {
         project_taskid: location.state?.project_taskid,
         main_depart: location.state?.main_depart,
+        code: location.state?.code,
       },
     },
   );
