@@ -235,7 +235,7 @@ const Detail = () => {
     const child_type_id = ((list || typeList)?.find((item) => item.id === value)?.child || [])?.[0]
       ?.id;
     setFieldValue('child_type_id', childTypeId || child_type_id);
-    getOtherUserTableDataFromTypeId(childTypeId || child_type_id);
+    if (!childTypeId) getOtherUserTableDataFromTypeId(childTypeId || child_type_id);
   };
 
   /**
@@ -243,7 +243,6 @@ const Detail = () => {
    * @param project_type 复制的时候将project_type 重置
    */
   const getTypeList = async (project_type?: number) => {
-    changeSpinning(true);
     try {
       const res = await getProjectTypeList();
       setTypeList(res.data);
@@ -252,12 +251,8 @@ const Detail = () => {
         const projectTypeData = childTypeJson[project_type] || {};
         form.setFieldValue('project_type', projectTypeData.project_type || value);
         onProjectTypeChange(value, res.data, projectTypeData.child_type_id);
-      } else {
-        changeSpinning(false);
       }
-    } catch (e) {
-      changeSpinning(false);
-    }
+    } catch (e) {}
   };
 
   const { modal } = App.useApp();
@@ -386,11 +381,13 @@ const Detail = () => {
                   <div
                     style={{ width: 80, height: 80, background: '#d2d2d2', borderRadius: '8px' }}
                   >
-                    <img
-                      width={'100%'}
-                      src={`${process.env.REACT_APP_FILEPATH}${avatar}`}
-                      alt=""
-                    ></img>
+                    {avatar && (
+                      <img
+                        width={'100%'}
+                        src={`${process.env.REACT_APP_FILEPATH}${avatar}`}
+                        alt=""
+                      ></img>
+                    )}
                   </div>
                 </Form.Item>
                 <Form.Item
@@ -536,41 +533,43 @@ const Detail = () => {
         </div>
       </div>
       <div className={styles['footer']}>
-        <Space>
-          {!isRead && (
-            <>
+        <Spin spinning={spinning} indicator={<></>}>
+          <Space>
+            {!isRead && (
+              <>
+                <Button
+                  type="primary"
+                  loading={loading}
+                  onClick={async () => {
+                    try {
+                      const values = await form.validateFields();
+                      onFinish(values as API.postProjectInfoCreateParams);
+                    } catch {}
+                  }}
+                >
+                  提交
+                </Button>
+                <Popconfirm
+                  title={'是否确认返回项目库'}
+                  onConfirm={() => {
+                    navigate(-1);
+                  }}
+                >
+                  <Button>取消</Button>
+                </Popconfirm>
+              </>
+            )}
+            {isRead && (
               <Button
-                type="primary"
-                loading={loading}
-                onClick={async () => {
-                  try {
-                    const values = await form.validateFields();
-                    onFinish(values as API.postProjectInfoCreateParams);
-                  } catch {}
-                }}
-              >
-                提交
-              </Button>
-              <Popconfirm
-                title={'是否确认返回项目库'}
-                onConfirm={() => {
+                onClick={() => {
                   navigate(-1);
                 }}
               >
-                <Button>取消</Button>
-              </Popconfirm>
-            </>
-          )}
-          {isRead && (
-            <Button
-              onClick={() => {
-                navigate(-1);
-              }}
-            >
-              返回
-            </Button>
-          )}
-        </Space>
+                返回
+              </Button>
+            )}
+          </Space>
+        </Spin>
       </div>
     </div>
   );

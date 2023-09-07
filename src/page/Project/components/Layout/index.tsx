@@ -35,7 +35,7 @@ import Workers from './export.worker';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getNextId } from 'src/utils/common';
 const { Sider, Content, Footer, Header } = Layout;
-const { Title } = Typography;
+const { Title, Text } = Typography;
 
 type IMenuProps = {
   menuList?: API.DepartmentListModel[];
@@ -82,13 +82,14 @@ const LeftMenu: React.FC<IMenuProps> = ({
               className={`${styles['depart-item']} ${
                 chosenItem.main_depart_id === item.main_depart_id ? styles['active'] : ''
               }`}
-              gutter={4}
+              gutter={16}
               onClick={() => {
-                // if (item.main_depart_id === -1) return;
                 changeChosenItem(item);
               }}
             >
-              <Col className={styles['depart-name']}>{item.main_depart_name}</Col>
+              <Col className={styles['depart-name']} flex={'auto'}>
+                <Text ellipsis={{ tooltip: item.main_depart_name }}>{item.main_depart_name}</Text>
+              </Col>
               <Col className={styles['depart-num']}>{item.total}</Col>
             </Row>
           ))}
@@ -107,7 +108,7 @@ const ProjectLayout: React.FC<
 
   const location = useLocation();
   const [key, setKey] = useState<string>(location.state?.key || '');
-  const [type, setType] = useState<IListProps['type']>('card');
+  const [type, setType] = useState<IListProps['type']>(location.state?.type || 'card');
 
   const [chosenItem, setChosenItem] = useState<API.DepartmentListModel>({});
 
@@ -227,6 +228,10 @@ const ProjectLayout: React.FC<
 
   const [isFolder, setIsFolder] = useState<boolean>(false);
 
+  const changeType = (value: IListProps['type']) => {
+    navigate('/projectList', { state: { ...location.state, type: value } });
+  };
+
   return (
     <Layout className={styles['project-layout']}>
       {!isMobile ? (
@@ -336,6 +341,7 @@ const ProjectLayout: React.FC<
                 <Radio.Group
                   value={type}
                   onChange={({ target: { value } }) => {
+                    changeType(value);
                     setType(value);
                   }}
                 >
