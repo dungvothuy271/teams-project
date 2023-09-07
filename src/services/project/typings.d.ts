@@ -283,6 +283,7 @@ declare namespace API {
         [key: string]: { avatar?: string; user_id?: number; user_name?: string }[] | string;
       }[];
     };
+    code?: string;
   };
 
   type postProjectInfoCreateParams = {
@@ -315,6 +316,7 @@ declare namespace API {
      * 父级项目ID
      */
     project_type?: number;
+    code?: string;
   };
   type getUserListParams = {
     /** 开始时间 */
