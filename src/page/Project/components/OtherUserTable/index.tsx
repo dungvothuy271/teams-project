@@ -40,7 +40,6 @@ function OtherUserTableWrapper<T extends object>({
   }>[];
 
   const { modal } = App.useApp();
-  // console.log({ userList });
   return (
     <FormModal<T>
       ref={modalRef}

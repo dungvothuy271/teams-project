@@ -95,6 +95,7 @@ const List = () => {
     key: buttonType,
     { project_taskid, main_depart }: API.ProjectListModel & { main_depart?: number[] },
   ) => {
+    console.log({ main_depart });
     switch (key) {
       case 'edit_enable':
         navigate('/projectDetail', { state: { project_taskid, title: '编辑项目' } });
@@ -133,15 +134,16 @@ const List = () => {
   const [codeList, setCodeList] = useState<API.getProjectCodeListModel[]>([]);
   const onSearch = async (key: string) => {
     if (!key || key === ' ') return;
-
-    const res = await getProjectCodeList({
-      key,
-      num: 100000,
-      orderType: 'DESC',
-      page: 1,
-      sort: 'createdAt',
-    });
-    setCodeList(res.data.res);
+    try {
+      const res = await getProjectCodeList({
+        key,
+        num: 100000,
+        orderType: 'DESC',
+        page: 1,
+        sort: 'createdAt',
+      });
+      setCodeList(res?.data?.res || []);
+    } catch {}
   };
 
   const { modal } = App.useApp();
@@ -261,8 +263,8 @@ const List = () => {
                           {...{
                             list: [
                               'delete_enable',
-                              'association_enable',
                               'copy_enable',
+                              'association_enable',
                               'edit_enable',
                               'detail_enable',
                             ],
@@ -334,10 +336,10 @@ const List = () => {
                             <ButtonLine
                               {...{
                                 list: [
-                                  'association_enable',
-                                  'copy_enable',
-                                  'edit_enable',
                                   'delete_enable',
+                                  'copy_enable',
+                                  'association_enable',
+                                  'edit_enable',
                                   'detail_enable',
                                 ],
                                 data: item,

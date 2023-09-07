@@ -176,6 +176,7 @@ const Detail = () => {
           other_user_table,
           ...rest
         }: API.getProjectInfoListModel) => {
+          console.log({ state: location.state });
           return {
             ...rest,
             child_type_id,
