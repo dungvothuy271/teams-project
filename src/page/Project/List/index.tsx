@@ -262,8 +262,8 @@ const List = () => {
                           {...{
                             list: [
                               'delete_enable',
-                              'association_enable',
                               'copy_enable',
+                              'association_enable',
                               'edit_enable',
                               'detail_enable',
                             ],
@@ -335,10 +335,10 @@ const List = () => {
                             <ButtonLine
                               {...{
                                 list: [
-                                  'association_enable',
-                                  'copy_enable',
-                                  'edit_enable',
                                   'delete_enable',
+                                  'copy_enable',
+                                  'association_enable',
+                                  'edit_enable',
                                   'detail_enable',
                                 ],
                                 data: item,
