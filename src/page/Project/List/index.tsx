@@ -252,7 +252,7 @@ const List = () => {
                             {item.name}
                           </Text>
                           <Text ellipsis={true} className={styles['child']}>
-                            {item.child_project_type_list?.map?.(({ name }) => name)?.join?.(',')}
+                            {item.child_type}
                           </Text>
                         </Col>
                       </Row>
@@ -302,16 +302,11 @@ const List = () => {
                     },
                     {
                       title: '项目子类',
-                      dataIndex: 'child_project_type_list',
+                      dataIndex: 'child_type',
                       width: '200px',
-                      render: (v: API.ProjectListModel['child_project_type_list']) => (
+                      render: (v: API.ProjectListModel['child_type']) => (
                         <Space wrap={true}>
-                          {v?.map?.(({ id, name, color, role_group_id }) => (
-                            <Tag
-                              key={id || role_group_id}
-                              {...{ name, isColor: true, color }}
-                            ></Tag>
-                          ))}
+                          <Tag {...{ name: v }}></Tag>
                         </Space>
                       ),
                     },

@@ -89,6 +89,7 @@ declare namespace API {
     delete_enable?: boolean;
     edit_enable?: boolean;
     association_enable?: boolean;
+    child_type?: string;
   };
 
   type getProjectCodeListParams = {
