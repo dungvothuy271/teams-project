@@ -99,7 +99,7 @@ const List = () => {
     switch (key) {
       case 'edit_enable':
         navigate('/projectDetail', {
-          state: { project_taskid, title: '编辑项目', code: `ZDY-${project_taskid || ''}` },
+          state: { project_taskid, title: '编辑项目' },
         });
         break;
       case 'delete_enable':
@@ -127,7 +127,6 @@ const List = () => {
             project_taskid,
             title: '项目详情',
             isRead: true,
-            code: `ZDY-${project_taskid || ''}`,
           },
         });
         break;
