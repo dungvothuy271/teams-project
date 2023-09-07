@@ -133,15 +133,16 @@ const List = () => {
   const [codeList, setCodeList] = useState<API.getProjectCodeListModel[]>([]);
   const onSearch = async (key: string) => {
     if (!key || key === ' ') return;
-
-    const res = await getProjectCodeList({
-      key,
-      num: 100000,
-      orderType: 'DESC',
-      page: 1,
-      sort: 'createdAt',
-    });
-    setCodeList(res.data.res);
+    try {
+      const res = await getProjectCodeList({
+        key,
+        num: 100000,
+        orderType: 'DESC',
+        page: 1,
+        sort: 'createdAt',
+      });
+      setCodeList(res?.data?.res || []);
+    } catch {}
   };
 
   const { modal } = App.useApp();
