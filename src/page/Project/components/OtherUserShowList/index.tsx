@@ -7,32 +7,48 @@ import { EditOutlined } from '@ant-design/icons';
 import { useLocation } from 'react-router-dom';
 
 const TagTooltip = memo(({ list }: { list?: string[] }) => {
-  const tagList = list?.slice(0, 3)?.map((tag, j) => (
-    <Tag
-      style={{
-        fontSize: '14px',
-        lineHeight: '18px',
-        padding: '2px 4px',
-        borderColor: 'rgba(255,255,255,0)',
-        margin: 0,
-      }}
-      color="processing"
-      key={j}
-      bordered={false}
-    >
-      {tag}
-    </Tag>
-  ));
+  const tagList = list?.slice(0, 3)?.map((tag, j) =>
+    tag?.length > 4 ? (
+      <Tooltip title={tag}>
+        <Tag
+          style={{
+            lineHeight: '18px',
+            padding: '0 4px',
+            borderColor: 'rgba(255,255,255,0)',
+            margin: 0,
+          }}
+          color="processing"
+          key={j}
+          bordered={false}
+        >
+          {tag.slice(0, 4)}...
+        </Tag>
+      </Tooltip>
+    ) : (
+      <Tag
+        style={{
+          lineHeight: '18px',
+          padding: '0 4px',
+          borderColor: 'rgba(255,255,255,0)',
+          margin: 0,
+        }}
+        color="processing"
+        key={j}
+        bordered={false}
+      >
+        {tag}
+      </Tag>
+    ),
+  );
   if (list?.length > 3) {
     return (
-      <Tooltip title={list.join('/')}>
-        <Space size={4}>
-          {tagList}
+      <Space size={4}>
+        {tagList}
+        <Tooltip title={list.slice(3).join('、')}>
           <Tag
             style={{
-              fontSize: '14px',
               lineHeight: '18px',
-              padding: '2px 4px',
+              padding: '0 4px',
               borderColor: 'rgba(255,255,255,0)',
               margin: 0,
             }}
@@ -41,8 +57,8 @@ const TagTooltip = memo(({ list }: { list?: string[] }) => {
           >
             +{list?.length - 3}
           </Tag>
-        </Space>
-      </Tooltip>
+        </Tooltip>
+      </Space>
     );
   }
   return <Space size={4}>{tagList}</Space>;
@@ -80,7 +96,16 @@ const OtherUserShowList = ({
           // pre[key]=
           const major = item['major'] as string[];
           if (Array.isArray(value) && !OTHER_USER_COMMON_KEY.includes(key)) {
-            pre[key] = [...(pre[key] || []), ...(value as number[]).map((id) => ({ id, major }))];
+            pre[key] = ((value || []) as number[]).reduce((pre1, id) => {
+              const status = pre1.find((item1) => item1.id === id);
+              return !status
+                ? [...pre1, { id, major }]
+                : pre1.map((item1) =>
+                    item1.id === id
+                      ? { ...item1, major: Array.from(new Set([...item1.major, ...major])) }
+                      : { ...item1 },
+                  );
+            }, pre[key] || []);
           }
         });
         return { ...pre };
@@ -116,6 +141,7 @@ const OtherUserShowList = ({
         </div>
       </>
     );
+  console.log(dataJson, userJsonRef.current, dataSource);
   return (
     <>
       <ItemTitle
@@ -141,20 +167,21 @@ const OtherUserShowList = ({
       <List
         dataSource={dataSource}
         rowKey={'dataIndex'}
-        split={false}
+        // split={false}
+        style={{ background: '#F9F9FA', padding: '0 16px', borderRadius: '4px' }}
         renderItem={(item) => (
-          <List.Item>
+          <List.Item style={{ padding: '16px 0' }}>
             <Form.Item
-              labelCol={{ span: 4 }}
-              wrapperCol={{ span: 20 }}
-              label={item.title}
+              labelCol={{ span: 5 }}
+              wrapperCol={{ span: 18, offset: 1 }}
+              label={<span style={{ color: '#000' }}>{item.title}</span>}
               style={{ width: '100%', marginBottom: 0 }}
             >
               <Space wrap size={[12, 8]}>
                 {dataJson?.[item.dataIndex]?.map?.((item, i) => (
                   <Space
                     key={`${item.id}-${i}`}
-                    style={{ lineHeight: '32px', cursor: 'pointer' }}
+                    style={{ lineHeight: '32px', cursor: 'pointer', color: '#000' }}
                     size={8}
                   >
                     {userJsonRef.current?.[item.id]}
