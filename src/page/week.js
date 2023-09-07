@@ -83,13 +83,17 @@ const Day = () => {
           .subtract(1, 'day')
           .format('YYYY-MM-DD');
         let lastWeekData = await getInitData(lastWeekDate, true);
+        const create_at = await getNetWorkTime()
         lastWeekData = lastWeekData.map((item) => {
+          delete item.startAt
+          delete item.endAt
           return {
             ...item,
-            // create_at: getCreateAt(DayEnum.today),
+            create_at,
           };
         });
         const _data = await setSelectOptionsByData(data.concat(lastWeekData));
+
         updateData(_data);
       },
     });
