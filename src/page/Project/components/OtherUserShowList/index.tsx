@@ -141,7 +141,6 @@ const OtherUserShowList = ({
         </div>
       </>
     );
-  console.log(dataJson, userJsonRef.current, dataSource);
   return (
     <>
       <ItemTitle

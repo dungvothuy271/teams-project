@@ -95,6 +95,7 @@ const List = () => {
     key: buttonType,
     { project_taskid, main_depart }: API.ProjectListModel & { main_depart?: number[] },
   ) => {
+    console.log({ main_depart });
     switch (key) {
       case 'edit_enable':
         navigate('/projectDetail', { state: { project_taskid, title: '编辑项目' } });
