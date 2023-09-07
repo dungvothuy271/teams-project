@@ -1,15 +1,21 @@
 .project-layout {
   background-color: #fff;
   height: calc(100vh - 56px);
-
-
 }
 
 .sider {
   padding: 24px 8px;
-  background-color: #F9F9FA;
+  background-color: #f9f9fa;
   height: 100%;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  :global {
+    .ant-spin-nested-loading {
+      display: flex;
+      overflow: auto;
+    }
+  }
 
   .depart-list {
     .depart-item {
@@ -31,13 +37,12 @@
 
       &:hover,
       &.active {
-        background-color: #007AEB;
+        background-color: #007aeb;
 
         .depart-name,
         .depart-num {
           color: #fff;
         }
-
       }
     }
   }

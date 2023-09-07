@@ -316,7 +316,7 @@ const ProjectLayout: React.FC<
                       state: {
                         project_taskid: getNextId(),
                         isAdd: true,
-                        title: '新增项目',
+                        title: '新建项目',
                         main_depart: [chosenItem.main_depart_id],
                       },
                     });
