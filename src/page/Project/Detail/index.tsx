@@ -243,6 +243,7 @@ const Detail = () => {
    * @param project_type 复制的时候将project_type 重置
    */
   const getTypeList = async (project_type?: number) => {
+    changeSpinning(true);
     try {
       const res = await getProjectTypeList();
       setTypeList(res.data);
@@ -251,8 +252,12 @@ const Detail = () => {
         const projectTypeData = childTypeJson[project_type] || {};
         form.setFieldValue('project_type', projectTypeData.project_type || value);
         onProjectTypeChange(value, res.data, projectTypeData.child_type_id);
+      } else {
+        changeSpinning(false);
       }
-    } catch (e) {}
+    } catch (e) {
+      changeSpinning(false);
+    }
   };
 
   const { modal } = App.useApp();
