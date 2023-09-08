@@ -216,7 +216,7 @@ const List = () => {
                       value={item.code}
                       title={`${item.code}${item.name}`}
                     >
-                      {item.code}
+                      <span style={{ color: '#7f7f7f' }}>{item.code}</span>
                       {item.name}
                     </Select.Option>
                   ))}
