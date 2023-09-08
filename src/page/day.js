@@ -16,6 +16,7 @@ import {
 import { useRowData, useSubscribe } from '../hooks';
 
 let initOptions = null
+let changeDay = false
 
 const Day = () => {
   const [day, setDay] = useState(DayEnum.today);
@@ -80,6 +81,11 @@ const Day = () => {
         let yesterdayData = await getInitData(DayEnum.yesterday, true);
         const createAt = await getNetWorkTime();
         yesterdayData = yesterdayData.map((item) => {
+          delete item.module
+          delete item.location
+          delete item.outernumber
+          delete item.uuid
+          console.log(item, 'data[index]data[index]')
           return {
             ...item,
             create_at: createAt,
@@ -167,6 +173,10 @@ const Day = () => {
           .filter((item) => item !== -1);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
         const rowsData = selectedIndexs.map((index) => {
+          delete data[index].module
+          delete data[index].location
+          delete data[index].outernumber
+          console.log(data[index], 'data[index]data[index]')
           return { ...data[index], create_at: createAt };
         });
         data.splice(lastIndex + 1, 0, ...rowsData);
@@ -213,6 +223,9 @@ const Day = () => {
   const formatSubmitData = (data, startAt) => {
     // const date = getDateWithHms(day === DayEnum.today ? '' : dayjs().subtract(1, 'day'));
     return data.map((item) => {
+      if (changeDay) {
+        delete item.uuid
+      }
       return {
         ...item,
         taskid: item.taskid,
@@ -267,6 +280,12 @@ const Day = () => {
 
   const submit = async () => {
     const allDate = await getAllNetWorkTime(day)
+
+    if (allDate.netWorkaDate === date) {
+      changeDay = false
+    } else {
+      changeDay = true
+    }
 
     if (
       !validateData(data, () => {
@@ -392,7 +411,7 @@ const Day = () => {
     });
   }, [day]);
 
-  console.log(columns, "columnscolumnscolumns")
+  console.log(columns, "columnscolumnscolumns", changeDay, date)
 
   return (
     <div className="day">

@@ -152,7 +152,8 @@ const useRowData = () => {
       create_at,
       innernumber: 0,
       work_category: '直接',
-      outernumber: 0
+      outernumber: 0,
+      location: '',
       // if_same: 0,
     };
   };
