@@ -173,11 +173,12 @@ const Day = () => {
           .filter((item) => item !== -1);
         const lastIndex = selectedIndexs[selectedIndexs.length - 1];
         const rowsData = selectedIndexs.map((index) => {
-          delete data[index].module
-          delete data[index].location
-          delete data[index].outernumber
-          console.log(data[index], 'data[index]data[index]')
-          return { ...data[index], create_at: createAt };
+          const newCopyObj = { ...data[index], create_at: createAt }
+          delete newCopyObj.module
+          delete newCopyObj.location
+          delete newCopyObj.outernumber
+          console.log(newCopyObj, 'data[index]data[index]')
+          return newCopyObj;
         });
         data.splice(lastIndex + 1, 0, ...rowsData);
 
