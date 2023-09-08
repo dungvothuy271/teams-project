@@ -98,7 +98,9 @@ const List = () => {
     console.log({ main_depart });
     switch (key) {
       case 'edit_enable':
-        navigate('/projectDetail', { state: { project_taskid, title: '编辑项目' } });
+        navigate('/projectDetail', {
+          state: { project_taskid, title: '编辑项目' },
+        });
         break;
       case 'delete_enable':
         modalRef.current.onFinish({ project_taskid }, 'delete');
@@ -107,13 +109,15 @@ const List = () => {
         modalRef.current.show({ project_taskid }, { title: '关联项目', type: 'association' });
         break;
       case 'copy_enable':
+        const nextId = getNextId();
         navigate('/projectCopy', {
           state: {
             project_taskid_copy: project_taskid,
-            project_taskid: getNextId(),
+            project_taskid: nextId,
             main_depart,
             title: '复制项目',
             isCopy: true,
+            code: `ZDY-${nextId || ''}`,
           },
         });
         break;

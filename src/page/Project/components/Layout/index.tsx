@@ -317,12 +317,14 @@ const ProjectLayout: React.FC<
                   icon={<PlusOutlined />}
                   disabled={!chosenItem.is_owner}
                   onClick={() => {
+                    const project_taskid = getNextId();
                     navigate('/projectAdd', {
                       state: {
-                        project_taskid: getNextId(),
+                        project_taskid,
                         isAdd: true,
                         title: '新建项目',
                         main_depart: [chosenItem.main_depart_id],
+                        code: `ZDY-${project_taskid || ''}`,
                       },
                     });
                   }}

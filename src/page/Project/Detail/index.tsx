@@ -176,7 +176,8 @@ const Detail = () => {
           other_user_table,
           ...rest
         }: API.getProjectInfoListModel) => {
-          console.log({ state: location.state });
+          // console.log({ state: location.state });
+          const { isCopy, code } = location.state || {};
           return {
             ...rest,
             child_type_id,
@@ -186,6 +187,7 @@ const Detail = () => {
             mange_members: sortManaFormList(mange_members),
             other_user_table: sortTableColumns(other_user_table),
             project_taskid: location.state?.project_taskid,
+            code: isCopy ? code : rest.code,
           };
         },
         cbk: ({ project_type }) => {
@@ -213,6 +215,7 @@ const Detail = () => {
       values: {
         project_taskid: location.state?.project_taskid,
         main_depart: location.state?.main_depart,
+        code: location.state?.code,
       },
     },
   );
@@ -283,6 +286,7 @@ const Detail = () => {
 
   const project_type_value = Form.useWatch('project_type', form);
   const avatar = Form.useWatch('avatar', form);
+  // const code = Form.useWatch('code', form);
 
   const getOtherUserTableDataFromTypeId = async (child_type_id?: number) => {
     const { project_taskid, project_taskid_copy } = location.state || {};
@@ -375,7 +379,11 @@ const Detail = () => {
                 onValuesChange={onValuesChange}
               >
                 <BlankFormList
-                  list={[{ name: 'project_taskid' }, { name: 'other_user_table' }]}
+                  list={[
+                    { name: 'project_taskid' },
+                    { name: 'other_user_table' },
+                    { name: 'code' },
+                  ]}
                 ></BlankFormList>
                 <ItemTitle title="基本信息"></ItemTitle>
                 <Form.Item name="avatar" label="项目封面">
@@ -438,10 +446,10 @@ const Detail = () => {
                     </Col>
                   </Row>
                 </Form.Item>
-                <Form.Item label="项目编码">
+                <Form.Item label="项目编码" name="code">
                   <Input
                     {...{ disabled: true }}
-                    value={`ZDY-${location.state?.project_taskid || ''}`}
+                    // value={(isRead && code) || `ZDY-${location.state?.project_taskid || ''}`}
                   ></Input>
                 </Form.Item>
                 <Form.Item
