@@ -255,7 +255,7 @@ const Day = () => {
   };
 
   const submitModal = () => {
-    const { group_id } = getUrlSearchParams(['group_id', 'name']);
+    const { group_id, name } = getUrlSearchParams(['group_id', 'name']);
     if (group_id) {
       if (localStorage.getItem('notShowModal') === '1') {
         postSubmit(Number(group_id));
@@ -271,7 +271,7 @@ const Day = () => {
                   syncGroupRef.current = e.target.checked;
                 }}
               >
-                同步至群聊：Teams项目组
+                同步至群聊：{name}
               </Checkbox>
             </p>
             <p>
