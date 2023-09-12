@@ -45,24 +45,35 @@ const useCommonListJsonHooks = () => {
   >({});
 
   const getListAll = async () => {
-    const [{ data: departList }, { data: majorList }, { data: phaseList }] = await Promise.all([
+    const [{ data: departList }] = await Promise.all([
       getProjectDepartList(),
-      getProjectMajorList(),
-      getProjectPhaseList(),
+      // getProjectMajorList(),
+      // getProjectPhaseList(),
     ]);
-    setListJson({ depart: departList, major: majorList, phase: phaseList });
+    setListJson({ depart: departList });
+  };
+
+  const getListByChildId = async (child_type_id: number) => {
+    const [{ data: majorList }, { data: phaseList }] = await Promise.all([
+      getProjectMajorList({ child_type_id }),
+      getProjectPhaseList({ child_type_id }),
+    ]);
+    setListJson((pre) => ({ ...pre, major: majorList, phase: phaseList }));
   };
 
   useEffect(() => {
     getListAll();
   }, []);
-  return { listJson };
+  return { listJson, getListByChildId };
 };
 /**  project_type  7       复制后         7   ， 子类保持不变
  project_type  8       复制后         7     13
  project_type  11      复制后        7     15
   */
 const childTypeJson = {
+  '7': {
+    isSame: true,
+  },
   '8': {
     project_type: 7,
     child_type_id: 13,
@@ -77,7 +88,7 @@ const Detail = () => {
   const location = useLocation();
   const [isRead] = useState<boolean>(!!location.state?.isRead);
 
-  const { listJson } = useCommonListJsonHooks();
+  const { listJson, getListByChildId } = useCommonListJsonHooks();
 
   const [manaFormList, setManaFormList] = useState<{ role_name?: string; role_id?: number }[]>([]);
   const userListRef = useRef<{ avatar: string; user_id: number; user_name: string }[]>([]);
@@ -178,6 +189,7 @@ const Detail = () => {
         }: API.getProjectInfoListModel) => {
           // console.log({ state: location.state });
           const { isCopy, code } = location.state || {};
+          if (!location.state?.isCopy) getListByChildId(child_type_id);
           return {
             ...rest,
             child_type_id,
@@ -190,9 +202,9 @@ const Detail = () => {
             code: isCopy ? code : rest.code,
           };
         },
-        cbk: ({ project_type }) => {
+        cbk: ({ project_type, child_type_id }) => {
           if (location.state?.isCopy) {
-            getTypeList(project_type);
+            getTypeList(project_type, child_type_id);
           }
         },
       },
@@ -233,6 +245,7 @@ const Detail = () => {
     list?: API.getProjectTypeListModel[],
     childTypeId?: number,
   ) => {
+    console.log({ childTypeId });
     const { setFieldValue } = form;
 
     setFieldValue('avatar', `icon/apps/projects/type/project_${value}_default.png`);
@@ -240,13 +253,14 @@ const Detail = () => {
       ?.id;
     setFieldValue('child_type_id', childTypeId || child_type_id);
     if (!childTypeId) getOtherUserTableDataFromTypeId(childTypeId || child_type_id);
+    getListByChildId(childTypeId || child_type_id);
   };
 
   /**
    * @description 获取项目类型列表
    * @param project_type 复制的时候将project_type 重置
    */
-  const getTypeList = async (project_type?: number) => {
+  const getTypeList = async (project_type?: number, child_type_id?: number) => {
     try {
       const res = await getProjectTypeList();
       setTypeList(res.data);
@@ -254,7 +268,11 @@ const Detail = () => {
         const value = res.data?.[0]?.id;
         const projectTypeData = childTypeJson[project_type] || {};
         form.setFieldValue('project_type', projectTypeData.project_type || value);
-        onProjectTypeChange(value, res.data, projectTypeData.child_type_id);
+        onProjectTypeChange(
+          value,
+          res.data,
+          projectTypeData.child_type_id || (projectTypeData.isSame && child_type_id),
+        );
       }
     } catch (e) {}
   };
@@ -317,6 +335,7 @@ const Detail = () => {
         return;
       case 'child_type_id':
         getOtherUserTableDataFromTypeId(value as number);
+        getListByChildId(value as number);
         return;
       case 'mange_members':
         form.setFields([{ name: 'mange_members', errors: [] }]);
