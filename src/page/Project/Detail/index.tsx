@@ -45,18 +45,26 @@ const useCommonListJsonHooks = () => {
   >({});
 
   const getListAll = async () => {
-    const [{ data: departList }, { data: majorList }, { data: phaseList }] = await Promise.all([
+    const [{ data: departList }] = await Promise.all([
       getProjectDepartList(),
-      getProjectMajorList(),
-      getProjectPhaseList(),
+      // getProjectMajorList(),
+      // getProjectPhaseList(),
     ]);
-    setListJson({ depart: departList, major: majorList, phase: phaseList });
+    setListJson({ depart: departList });
+  };
+
+  const getListByChildId = async (child_type_id: number) => {
+    const [{ data: majorList }, { data: phaseList }] = await Promise.all([
+      getProjectMajorList({ child_type_id }),
+      getProjectPhaseList({ child_type_id }),
+    ]);
+    setListJson((pre) => ({ ...pre, major: majorList, phase: phaseList }));
   };
 
   useEffect(() => {
     getListAll();
   }, []);
-  return { listJson };
+  return { listJson, getListByChildId };
 };
 /**  project_type  7       复制后         7   ， 子类保持不变
  project_type  8       复制后         7     13
@@ -77,7 +85,7 @@ const Detail = () => {
   const location = useLocation();
   const [isRead] = useState<boolean>(!!location.state?.isRead);
 
-  const { listJson } = useCommonListJsonHooks();
+  const { listJson, getListByChildId } = useCommonListJsonHooks();
 
   const [manaFormList, setManaFormList] = useState<{ role_name?: string; role_id?: number }[]>([]);
   const userListRef = useRef<{ avatar: string; user_id: number; user_name: string }[]>([]);
@@ -178,6 +186,7 @@ const Detail = () => {
         }: API.getProjectInfoListModel) => {
           // console.log({ state: location.state });
           const { isCopy, code } = location.state || {};
+          if (!location.state?.isCopy) getListByChildId(child_type_id);
           return {
             ...rest,
             child_type_id,
@@ -240,6 +249,7 @@ const Detail = () => {
       ?.id;
     setFieldValue('child_type_id', childTypeId || child_type_id);
     if (!childTypeId) getOtherUserTableDataFromTypeId(childTypeId || child_type_id);
+    getListByChildId(childTypeId || child_type_id);
   };
 
   /**
@@ -317,6 +327,7 @@ const Detail = () => {
         return;
       case 'child_type_id':
         getOtherUserTableDataFromTypeId(value as number);
+        getListByChildId(value as number);
         return;
       case 'mange_members':
         form.setFields([{ name: 'mange_members', errors: [] }]);

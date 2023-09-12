@@ -77,6 +77,7 @@ export async function getProjectDepartList(
 export async function getProjectMajorList(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   // params?: { [key: string]: any },
+  params?: { child_type_id: number },
   options?: { [key: string]: any },
 ) {
   return request<
@@ -85,6 +86,7 @@ export async function getProjectMajorList(
     }
   >('/project/major/list', {
     method: 'GET',
+    params: { ...params },
 
     ...(options || {}),
   });
@@ -94,6 +96,7 @@ export async function getProjectMajorList(
 export async function getProjectPhaseList(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
   // params?: { [key: string]: any },
+  params?: { child_type_id: number },
   options?: { [key: string]: any },
 ) {
   return request<
@@ -102,6 +105,7 @@ export async function getProjectPhaseList(
     }
   >('/project/phase/list', {
     method: 'GET',
+    params: { ...params },
 
     ...(options || {}),
   });
