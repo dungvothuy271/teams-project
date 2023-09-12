@@ -71,6 +71,9 @@ const useCommonListJsonHooks = () => {
  project_type  11      复制后        7     15
   */
 const childTypeJson = {
+  '7': {
+    isSame: true,
+  },
   '8': {
     project_type: 7,
     child_type_id: 13,
@@ -199,9 +202,9 @@ const Detail = () => {
             code: isCopy ? code : rest.code,
           };
         },
-        cbk: ({ project_type }) => {
+        cbk: ({ project_type, child_type_id }) => {
           if (location.state?.isCopy) {
-            getTypeList(project_type);
+            getTypeList(project_type, child_type_id);
           }
         },
       },
@@ -242,6 +245,7 @@ const Detail = () => {
     list?: API.getProjectTypeListModel[],
     childTypeId?: number,
   ) => {
+    console.log({ childTypeId });
     const { setFieldValue } = form;
 
     setFieldValue('avatar', `icon/apps/projects/type/project_${value}_default.png`);
@@ -256,7 +260,7 @@ const Detail = () => {
    * @description 获取项目类型列表
    * @param project_type 复制的时候将project_type 重置
    */
-  const getTypeList = async (project_type?: number) => {
+  const getTypeList = async (project_type?: number, child_type_id?: number) => {
     try {
       const res = await getProjectTypeList();
       setTypeList(res.data);
@@ -264,7 +268,11 @@ const Detail = () => {
         const value = res.data?.[0]?.id;
         const projectTypeData = childTypeJson[project_type] || {};
         form.setFieldValue('project_type', projectTypeData.project_type || value);
-        onProjectTypeChange(value, res.data, projectTypeData.child_type_id);
+        onProjectTypeChange(
+          value,
+          res.data,
+          projectTypeData.child_type_id || (projectTypeData.isSame && child_type_id),
+        );
       }
     } catch (e) {}
   };
