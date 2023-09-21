@@ -56,7 +56,7 @@
     "react": "^18.2.0",
     "react-app-polyfill": "^3.0.0",
     "react-cookies": "^0.1.1",
-    "react-datasheet-grid-teams": "^4.18.2",
+    "react-datasheet-grid-teams": "^4.18.3",
     "react-dev-utils": "^12.0.1",
     "react-dom": "^18.2.0",
     "react-redux": "^8.0.5",
