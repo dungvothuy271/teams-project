@@ -16,7 +16,7 @@ import UserSelect from 'src/components/common/UserSelect';
 import FormModal, { FormModalInstance } from 'src/components/form/FormModal';
 import { getUUID } from 'src/utils/common';
 import { OTHER_USER_COMMON_KEY, type PROJECT_COMMON_LIST_KEY_TYPE } from '../common/const';
-import { unionBy } from 'lodash';
+import { intersection } from 'lodash';
 
 function OtherUserTableWrapper<T extends object>({
   modalRef,
@@ -84,12 +84,17 @@ function OtherUserTableWrapper<T extends object>({
         name="other_user_table"
         rules={[
           {
+            /**
+             * @title 校验
+             * @description 校验规则 1，每条数据必须有阶段，专业，至少一个人员 2，阶段、专业、角色都相同时，人员不能重复
+             * @param _
+             * @param value
+             */
             validator: async (_, value: API.postProjectInfoCreateParams['other_user_table']) => {
-              // if (!value?.length) {
-              //   throw new Error('请填写其他人员');
-              // }
-              if (unionBy(value, 'phase').length !== value?.length)
-                throw new Error('每个阶段只能选一次');
+              // 20230922 取消该校验
+              // if (unionBy(value, 'phase').length !== value?.length)
+              //   throw new Error('每个阶段只能选一次');
+              const jsonMap = new Map();
               value.forEach((item) => {
                 const { phase, major, uuid: _uuid, ...rest } = item;
                 if (!phase) throw new Error('请选择设计阶段');
@@ -98,6 +103,25 @@ function OtherUserTableWrapper<T extends object>({
                   return [...pre, ...item];
                 }, []);
                 if (!list.length) throw new Error('每个阶段请至少选择一个参与人员');
+                const roleKeyList = Object.keys(rest || {});
+
+                major.forEach((m) => {
+                  roleKeyList.forEach((role) => {
+                    const keyMap = JSON.stringify({ m, role, phase });
+                    const nowUserList = rest[role];
+                    const beforeUserList = jsonMap.get(keyMap);
+
+                    if (
+                      nowUserList?.length &&
+                      beforeUserList?.length &&
+                      intersection(nowUserList, beforeUserList)?.length
+                    ) {
+                      throw new Error('阶段、专业、角色都相同时，人员不能重复');
+                    }
+
+                    if (nowUserList?.length) jsonMap.set(keyMap, nowUserList);
+                  });
+                });
               });
             },
           },
