@@ -532,7 +532,7 @@ const Detail = () => {
                               onOptionsChange={changeUserListRefByOptions}
                               props={{
                                 disabled: isRead,
-                                placeholder: isRead ? '' : `请选择${item.role_name}`,
+                                placeholder: isRead ? '' : `请搜索姓名`,
                               }}
                             ></UserSelect>
                           </Form.Item>
