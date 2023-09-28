@@ -199,7 +199,7 @@ function OtherUserTableWrapper<T extends object>({
                           <UserSelect
                             initialOptions={userListRef.current}
                             onOptionsChange={changeUserListRefByOptions}
-                            props={{ placeholder: `请选择${title}` }}
+                            props={{ placeholder: `请搜索姓名` }}
                           ></UserSelect>
                         </Form.Item>
                       );
