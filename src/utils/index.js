@@ -57,15 +57,19 @@ export const getDay = (date) => {
 export function getWeekOfMonth(d) {
   let date = new Date(d);
   let week = date.getDay();
-  let day = date.getDate();
+  // let day = date.getDate();
   if (week === 0) {
     week = 7;
+  }
+  if (week !== 7) {
+    date = date.setDate(date.getDate() + (7 - week));
+    date=new Date(date);
   }
 
   let config = {
     getMonth: date.getMonth() + 1,
     getYear: date.getFullYear(),
-    getWeek: Math.ceil((day + 6 - week) / 7),
+    getWeek: Math.ceil(date.getDate() / 7),
   };
 
   return config.getMonth + '月' + ' ' + '第' + config.getWeek + '周';
