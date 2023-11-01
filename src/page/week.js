@@ -216,7 +216,7 @@ const Day = () => {
     return data.map((item) => {
       return {
         ...item,
-        taskid: item.taskid,
+        taskid: Number(item.taskid),
         innernumber: Number(item.innernumber || 0),
         outernumber: Number(item.outernumber || 0),
         create_at: item.create_at ? getDateWithHms(item.create_at) : date,
