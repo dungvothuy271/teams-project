@@ -392,18 +392,23 @@ module.exports = function (webpackEnv) {
               },
             },
             {
-              test: /\.svg$/,
+              test: /\.svg(\?v=\d+\.\d+\.\d+)?$/,
               use: [
+                {
+                  loader: require.resolve('babel-loader'),
+                },
                 {
                   loader: require.resolve('@svgr/webpack'),
                   options: {
                     prettier: false,
                     svgo: false,
+                    babel: false,
                     svgoConfig: {
                       plugins: [{ removeViewBox: false }],
                     },
                     titleProp: true,
                     ref: true,
+                    icon: true
                   },
                 },
                 {

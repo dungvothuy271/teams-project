@@ -26,6 +26,7 @@ export type FormModalInstance = {
   formRef: FormInstance<any>;
   getFieldsValue: () => any;
   setFieldValue: (key: NamePath, value: any) => void;
+  open?: boolean;
 };
 
 type RecursivePartial<T> = T extends object
@@ -73,6 +74,7 @@ function FormModalWithoutRef<T extends object>(
         if (isToReload) {
           reload(data);
         } else {
+          form.resetFields?.();
           form.setFieldsValue(data);
         }
 
@@ -90,6 +92,7 @@ function FormModalWithoutRef<T extends object>(
         form.setFieldValue(key, value);
       },
       formRef: form,
+      open,
     };
   });
 
