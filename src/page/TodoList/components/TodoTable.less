@@ -1,0 +1,110 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 24px;
+
+  .header {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    :global {
+      .ant-select-selection-item {
+        text-align: center;
+      }
+
+      .ant-btn {
+        display: flex;
+        align-items: center;
+        width: 94px;
+      }
+    }
+
+    h1 {
+      font-size: 20px;
+    }
+
+    ul {
+      display: flex;
+      justify-content: end;
+      padding: 0 10px;
+
+      li {
+        margin-left: 24px;
+
+        label {
+          color: #7F7F7F
+        }
+      }
+    }
+
+    h1 {
+      width: 200px;
+    }
+
+    .params {
+      flex: 1;
+    }
+  }
+
+  .table {
+    flex: 1;
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 82px;
+      padding: 0 16px;
+      border-bottom: 1px solid #E5E5E5;
+      cursor: pointer;
+
+      &:hover {
+        background: #f9f9f9;
+      }
+
+      .title {
+        margin-bottom: 8px;
+        font-size: 16px;
+        color: #000;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      span {
+        display: inline-block;
+        margin-right: 25px;
+
+        &.status {
+          font-size: 12px;
+          padding: 2px 6px;
+          border-radius: 2px;
+        }
+
+        &.type {
+          font-size: 12px;
+          padding: 2px 6px;
+          border-radius: 2px;
+          background: #E5E5E5;
+        }
+
+        &.date,
+        &.owner {
+          font-size: 12px;
+          color: #7F7F7F
+        }
+      }
+    }
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 80px;
+  }
+}

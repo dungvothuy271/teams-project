@@ -5,10 +5,11 @@ import Home from '../../page/home';
 import Day from '../../page/day';
 import Week from '../../page/week';
 import Detail from '../../page/detail';
-import ProjectList from '../../page/Project/List'
-import ProjectDetail from 'src/page/Project/Detail'
+import ProjectList from '../../page/Project/List';
+import ProjectDetail from 'src/page/Project/Detail';
 import HeaderLayout from 'src/components/HeaderLayout';
-import ProjectInformation from 'src/page/Backlog'
+import ProjectInformation from 'src/page/Backlog';
+import TodoList from 'src/page/TodoList';
 
 export const routes = [
   {
@@ -34,23 +35,47 @@ export const routes = [
   },
   {
     path: '/projectList',
-    element: <HeaderLayout><ProjectList /></HeaderLayout>
+    element: (
+      <HeaderLayout>
+        <ProjectList />
+      </HeaderLayout>
+    ),
   },
   {
     path: '/projectDetail',
-    element: <HeaderLayout><ProjectDetail /></HeaderLayout>
+    element: (
+      <HeaderLayout>
+        <ProjectDetail />
+      </HeaderLayout>
+    ),
   },
   {
     path: '/projectAdd',
-    element: <HeaderLayout><ProjectDetail /></HeaderLayout>
+    element: (
+      <HeaderLayout>
+        <ProjectDetail />
+      </HeaderLayout>
+    ),
   },
   {
     path: '/projectEdit',
-    element: <HeaderLayout><ProjectDetail /></HeaderLayout>
+    element: (
+      <HeaderLayout>
+        <ProjectDetail />
+      </HeaderLayout>
+    ),
   },
   {
     path: '/projectCopy',
-    element: <HeaderLayout><ProjectDetail /></HeaderLayout>
+    element: (
+      <HeaderLayout>
+        <ProjectDetail />
+      </HeaderLayout>
+    ),
+  },
+  {
+    path: '/todoList',
+    element: <TodoList />,
   },
   // {
   //   path: '/login',
