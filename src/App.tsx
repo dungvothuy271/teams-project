@@ -5,6 +5,11 @@ import zhCN from 'antd/locale/zh_CN';
 import Router from './router';
 import './App.css';
 
+import dayjs from 'dayjs';
+import 'dayjs/locale/zh-cn';
+
+dayjs.locale('zh-cn');
+
 function App() {
   return (
     <div className="App">

@@ -65,7 +65,7 @@ declare namespace API {
     /**
      * 有可选项时返回此结构，无可选项时，为null，数组长度位0
      */
-    filter_value?: string[];
+    filter_value?: { filter_value_key?: string; filter_value_name?: string }[];
   };
   type postViewAddOrUpdateParams = {
     /**
