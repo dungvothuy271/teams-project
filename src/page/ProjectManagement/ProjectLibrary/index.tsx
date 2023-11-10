@@ -159,7 +159,11 @@ const MainContent = ({
                   type="primary"
                   ghost
                   onClick={() => {
-                    const [before] = window.location.href.split(window.location.pathname);
+                    const [before] = window.location.href.split(
+                      window.location.pathname.includes(process.env.REACT_APP_TEAMSPROJECT)
+                        ? window.location.pathname.split(process.env.REACT_APP_TEAMSPROJECT)[1]
+                        : window.location.pathname,
+                    );
                     window.open(
                       `${before}/projectManagement/project/home?project_code=${item.project_code}&project_name=${item.project_name}`,
                     );
@@ -179,8 +183,10 @@ const MainContent = ({
     <div className="h-full overflow-y-auto">
       <div
         className={classNames(
-          'grid grid-cols-1 gap-4  xl:grid-cols-3',
-          isHideLeft ? 'md:grid-cols-1 lg:grid-cols-2' : 'md:grid-cols-1 lg:grid-cols-1',
+          'grid grid-cols-1 gap-4  ',
+          isHideLeft
+            ? ' md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
+            : 'md:grid-cols-1 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3',
         )}
       >
         {dataSource?.map((item, i) => (
@@ -208,7 +214,11 @@ const MainContent = ({
                 type="primary"
                 ghost
                 onClick={() => {
-                  const [before] = window.location.href.split(window.location.pathname);
+                  const [before] = window.location.href.split(
+                    window.location.pathname.includes(process.env.REACT_APP_TEAMSPROJECT)
+                      ? window.location.pathname.split(process.env.REACT_APP_TEAMSPROJECT)[1]
+                      : window.location.pathname,
+                  );
                   window.open(
                     `${before}/projectManagement/project/home?project_code=${item.project_code}&project_name=${item.project_name}`,
                   );
