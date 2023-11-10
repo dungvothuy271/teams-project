@@ -1,40 +1,66 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
 import { Button, Input, Select, Pagination, message } from 'antd';
-import { get } from 'src/utils/http';
+import { CheckOutlined } from '@ant-design/icons';
 import { useDebounce } from 'src/utils/index';
-import { getCurrentTab, getCurrentMenu } from 'src/features/global/globalSlice';
-import { TYPE_OPTIONS, STATUS_OPTIONS_1, STATUS_OPTIONS_2, STATUS_MAP } from '../constants';
+import {
+  getCurrentTab,
+  getCurrentMenu,
+  changeGlobalLoading,
+} from 'src/features/global/globalSlice';
+import { STATUS_MAP } from '../constants';
+import { getTodoList, getTypeList, getStatusList } from 'src/API/todoList';
 import styles from './TodoTable.less';
 
 import search_icon from 'src/assets/icons/search.png';
 import jump_icon from 'src/assets/icons/jump.png';
+import empty_img from 'src/assets/image/none.png';
 
-import { mockList } from '../mock';
+const { Option } = Select;
 
 const TodoTable: React.FC = () => {
-  useEffect(() => {}, []);
+  const dispatch = useDispatch();
 
   const currentTab = useSelector(getCurrentTab);
   const currentMenu = useSelector(getCurrentMenu);
 
-  const [loading, setLoading] = useState(true);
-  const [type, setType] = useState(0);
-  const [status, setStatus] = useState(0);
+  let timer;
+
+  const [type, setType] = useState('全部');
+  const [typeOptions, setTypeOptions] = useState([]);
+  const [status, setStatus] = useState('全部');
+  const [statusOptions, setStatusOptions] = useState([]);
   const [keyword, setKeyword] = useState('');
   const [pageNum, setPageNum] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [list, setList] = useState(mockList);
+  const [list, setList] = useState([]);
   const [pageInfo, setPageInfo] = useState({ total: 0, page: 1, num: 10 });
 
-  useEffect(() => {
-    setStatus(0);
-  }, [currentTab]);
+  // useEffect(() => {
+  //   setStatus('全部');
+  //   setPageNum(1);
+  // }, [currentTab]);
 
   useEffect(() => {
+    dispatch(changeGlobalLoading(true));
+    initData();
+  }, [currentMenu]);
+
+  useEffect(() => {
+    dispatch(changeGlobalLoading(true));
     queryTodoList();
-  }, [currentTab, currentMenu]);
+  }, [currentMenu, type, status, keyword, pageNum, pageSize]);
+
+  const initData = async () => {
+    const typeRes = await getTypeList(currentMenu.key);
+    const statusRes = await getStatusList(currentMenu.key);
+    setKeyword('');
+    setPageNum(1);
+    setType('全部');
+    setStatus('全部');
+    setTypeOptions(typeRes.data.map((item) => ({ label: item, value: item })));
+    setStatusOptions(statusRes.data.map((item) => ({ label: item, value: item })));
+  };
 
   const queryTodoList = async () => {
     const params = {
@@ -42,13 +68,40 @@ const TodoTable: React.FC = () => {
       menu_id: currentMenu.key,
       type,
       status,
+      name: keyword,
       page: pageNum,
       num: pageSize,
     };
-    const res: any = await get('/todoList/search/list', params);
-    console.log(res);
-    // setList(res.data.res);
-    // setPageInfo(res.data.index);
+    try {
+      const res: any = await getTodoList(params);
+      setList(res.data.res);
+      setPageInfo(res.data.index);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      dispatch(changeGlobalLoading(false));
+    }
+  };
+
+  const onChangeKeyword = (e) => {
+    if (timer) {
+      clearTimeout(timer);
+    }
+    timer = setTimeout(() => {
+      setKeyword(e.target.value);
+    }, 1000);
+  };
+
+  const handleClickItem = useCallback(
+    (item: any) => () => {
+      console.log(item);
+    },
+    [],
+  );
+
+  const onChangePage = (pageNumber: number, pageSize: number) => {
+    setPageNum(pageNumber);
+    setPageSize(pageSize);
   };
 
   const renderHeader = () => {
@@ -59,29 +112,58 @@ const TodoTable: React.FC = () => {
           <li>
             <label>类型</label>
             <Select
+              showSearch
               value={type}
-              style={{ width: 90 }}
+              style={{ width: 120 }}
               bordered={false}
-              options={TYPE_OPTIONS}
+              popupMatchSelectWidth={false}
+              optionLabelProp="label"
+              popupClassName={styles.customSelect}
               onChange={setType}
-            />
+            >
+              {typeOptions.map((item) => {
+                return (
+                  <Option
+                    value={item.value}
+                    label={item.label}
+                    key={item.value}
+                    className={styles.item}
+                  >
+                    <span>{item.label}</span>
+                    {item.value === type && <CheckOutlined style={{ color: '#007AEB' }} />}
+                  </Option>
+                );
+              })}
+            </Select>
           </li>
           <li>
             <label>状态</label>
             <Select
+              showSearch
               value={status}
-              style={{ width: 90 }}
+              style={{ width: 120 }}
               bordered={false}
-              options={currentTab === '1' ? STATUS_OPTIONS_1 : STATUS_OPTIONS_2}
+              popupMatchSelectWidth={false}
+              optionLabelProp="label"
+              popupClassName={styles.customSelect}
               onChange={setStatus}
-            />
+            >
+              {statusOptions.map((item) => {
+                return (
+                  <Option value={item.value} label={item.label} key={item.value}>
+                    <span>{item.label}</span>
+                    {item.value === type && <CheckOutlined style={{ color: '#007AEB' }} />}
+                  </Option>
+                );
+              })}
+            </Select>
           </li>
           <li>
             <Input
               style={{ width: 208 }}
               prefix={<img src={search_icon} width={16} height={16} alt="search" />}
               placeholder="搜索"
-              onChange={(e) => setKeyword(e.target.value)}
+              onChange={onChangeKeyword}
             />
           </li>
           <li>
@@ -98,32 +180,33 @@ const TodoTable: React.FC = () => {
     );
   };
 
-  const handleClickItem = useCallback(
-    (item: any) => () => {
-      console.log(item);
-    },
-    [],
-  );
-
   const renderTable = () => {
+    if (!list.length) {
+      return (
+        <div className={styles.empty}>
+          <img src={empty_img} alt="empty" />
+          <span>暂无待办</span>
+        </div>
+      );
+    }
     return (
       <div className={styles.table}>
         {list.map((item) => (
           <div key={item.id} className={styles.item} onClick={handleClickItem(item)}>
-            <p className={styles.title}>{item.title}</p>
+            <p className={styles.title}>{item.mEMO}</p>
             <p>
               <span
                 className={styles.status}
                 style={{
-                  color: STATUS_MAP[item.status]?.color,
-                  background: STATUS_MAP[item.status]?.bgColor,
+                  color: STATUS_MAP[item.bOESTATUS]?.color || '#595959',
+                  background: STATUS_MAP[item.bOESTATUS]?.bgColor || '#E5E5E5',
                 }}
               >
-                {STATUS_MAP[item.status]?.label}
+                {item.bOESTATUS}
               </span>
-              <span className={styles.type}>{item.type}</span>
+              <span className={styles.type}>{item.bOETYPENAME}</span>
               <span className={styles.date}>{item.date}</span>
-              <span className={styles.owner}>{item.owner}</span>
+              <span className={styles.owner}>发起人: {item.bOEEMPLOYEENAME}</span>
             </p>
           </div>
         ))}
@@ -131,25 +214,29 @@ const TodoTable: React.FC = () => {
     );
   };
 
-  const onChangePage = (pageNumber: number) => {
-    console.log('Page: ', pageNumber);
+  const renderFooter = () => {
+    if (!list.length) {
+      return null;
+    }
+    return (
+      <div className={styles.footer}>
+        <Pagination
+          showTotal={() => `共${pageInfo.total}项`}
+          showSizeChanger
+          showQuickJumper
+          current={pageNum}
+          total={pageInfo.total}
+          onChange={onChangePage}
+        />
+      </div>
+    );
   };
-
-  const showTotal = (total: number) => `共${pageInfo.total}项`;
 
   return (
     <div className={styles.home}>
       {renderHeader()}
       {renderTable()}
-      <div className={styles.footer}>
-        <Pagination
-          showTotal={showTotal}
-          showQuickJumper
-          defaultCurrent={1}
-          total={pageInfo.total}
-          onChange={onChangePage}
-        />
-      </div>
+      {renderFooter()}
     </div>
   );
 };

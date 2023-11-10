@@ -230,6 +230,9 @@
 }
 
 .slider {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   width: 224px;
   padding: 16px 8px;
   background: #f9f9fa;
@@ -264,6 +267,11 @@
         }
       }
     }
+  }
+
+  .menusWrapper {
+    flex: 1;
+    overflow-y: auto;
   }
 
   :global {

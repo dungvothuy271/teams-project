@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   getGlobalLoading,
   getCurrentTab,
@@ -17,6 +17,7 @@ import { removeToken } from 'src/utils/cookie';
 import { sdkConfig, wxworkLogin, uniteLogin, onGetLoginParams } from 'src/login/config';
 import { openAuth, backFetchQuery } from 'oauth-teams-ts/lib';
 import useMediaQuery from 'use-media-antd-query';
+import { getMenuList } from 'src/API/todoList';
 
 import TodoTable from './components/TodoTable';
 
@@ -77,13 +78,14 @@ const TodoList = () => {
     queryMenu(currentTab);
   };
 
+  // 切换tab时，查询待办菜单
   const changeTab = async (value: string) => {
     dispatch(changeCurrentTab(value));
     queryMenu(value);
   };
 
   const queryMenu = async (value: string) => {
-    const res: any = await get('/todoList/menu/list', { is_completed: value });
+    const res: any = await getMenuList(value);
     const menus = res.data.map((item) => ({
       label: item.name,
       key: item.menu_id.toString(),
@@ -95,7 +97,6 @@ const TodoList = () => {
   };
 
   const onClickMenu: MenuProps['onClick'] = (e) => {
-    console.log(e);
     setCurrentMenu(e.key);
     const currentMenu = menus.find((item) => item.key === e.key);
     dispatch(changeCurrentMenu(currentMenu));
@@ -169,7 +170,14 @@ const TodoList = () => {
           }}
         >
           <div className={styles.slider}>
-            <Menu mode="inline" selectedKeys={[currentMenu]} onClick={onClickMenu} items={menus} />
+            <div className={styles.menusWrapper}>
+              <Menu
+                mode="inline"
+                selectedKeys={[currentMenu]}
+                onClick={onClickMenu}
+                items={menus}
+              />
+            </div>
           </div>
         </Drawer>
       );
@@ -183,7 +191,9 @@ const TodoList = () => {
               </li>
             ))}
           </ul>
-          <Menu mode="inline" selectedKeys={[currentMenu]} onClick={onClickMenu} items={menus} />
+          <div className={styles.menusWrapper}>
+            <Menu mode="inline" selectedKeys={[currentMenu]} onClick={onClickMenu} items={menus} />
+          </div>
         </div>
       );
     }
@@ -206,7 +216,7 @@ const TodoList = () => {
       </div>
       {globalLoading && (
         <div className={styles.globalLoading}>
-          <Spin size="large" />
+          <Spin size="large" tip="数据加载中..." />
         </div>
       )}
     </div>
