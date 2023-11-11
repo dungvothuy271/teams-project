@@ -36,9 +36,14 @@ declare namespace API {
      */
     field_type: string;
     /**
-     * 是否可多选 true可多选 alse不可多选
+     * 是否可多选 true可多选 false不可多选
      */
     is_multi: boolean;
+
+    /**
+     * 是否是为空选项 包括【可为空】/【不为空】
+     */
+    is_null: boolean;
     /**
      * 关键字
      */

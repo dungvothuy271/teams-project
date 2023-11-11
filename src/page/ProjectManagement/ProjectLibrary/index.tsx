@@ -12,6 +12,8 @@ import { merge } from 'lodash';
 import FormModal, { FormModalInstance } from 'src/components/form/FormModal';
 import { PlusSquareOutlined, UnorderedListOutlined } from '@ant-design/icons';
 
+import NoneImg from 'src/assets/image/none.png';
+
 const LeftForm = ({
   form,
   onReset,
@@ -132,6 +134,18 @@ const MainContent = ({
   spinning: boolean;
   isHideLeft: boolean;
 }) => {
+  if (!dataSource?.length && !spinning) {
+    return (
+      <div className="flex flex-col items-center justify-center">
+        <img
+          src={NoneImg}
+          alt=""
+          style={{ width: '200px', display: 'block', marginTop: '100px' }}
+        ></img>
+        <p style={{ textAlign: 'center', fontSize: '14px', marginTop: '16px' }}>暂无项目</p>
+      </div>
+    );
+  }
   if (type === 'table')
     return (
       <Table<API.postSearchProjectModel>
