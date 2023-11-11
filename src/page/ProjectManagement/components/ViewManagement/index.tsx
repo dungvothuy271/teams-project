@@ -25,6 +25,7 @@ export const ViewSelectItem = memo(
     name: number;
     initialChosenItem?: API.GetFilterListModel;
   }) => {
+    const form = Form.useFormInstance();
     const { filterList, initialChosenItemList } = useContext(ViewEditContext);
     const [chosenItem, setChosenItem] = useState<API.GetFilterListModel>(
       initialChosenItemList[name] || initialChosenItem || null,
@@ -58,9 +59,25 @@ export const ViewSelectItem = memo(
               placeholder="请选择"
               options={chosenItem?.filter_type_value || []}
               fieldNames={{ label: 'name', value: 'key' }}
+              onChange={(_value, option: API.GetFilterListModel['filter_type_value'][number]) => {
+                const { is_null, is_multi } = option;
+                const data = form.getFieldValue(['view_search', name]);
+                console.log({ data });
+                // TODO: 切换内容
+                // form.setFieldValue(['view_search', name, 'is_null'], is_null);
+                // form.setFieldValue(['view_search', name, 'is_array'], is_multi);
+                // if (is_null) {
+                // }
+              }}
             ></Select>
           </Form.Item>
           <Form.Item noStyle name={[name, 'is_array']}>
+            <div></div>
+          </Form.Item>
+          <Form.Item noStyle name={[name, 'is_null']}>
+            <div></div>
+          </Form.Item>
+          <Form.Item noStyle name={[name, 'is_single']}>
             <div></div>
           </Form.Item>
         </div>
@@ -68,18 +85,9 @@ export const ViewSelectItem = memo(
           <Form.Item noStyle dependencies={['view_search', name, 'is_array']}>
             {({ getFieldValue }) => {
               const is_array = getFieldValue(['view_search', name, 'is_array']);
-              console.log({ is_array, chosenItem });
-              const itemProps = is_array
-                ? {
-                    getValueFromEvent: (v?: string | string[]) =>
-                      !v ? [] : Array.isArray(v) ? v.join(',') : v,
-                    getValueProps: (v?: string | string[]) =>
-                      !v ? v : Array.isArray(v) ? v : v.split(','),
-                  }
-                : {};
 
               const { filter_value, filter_type } = chosenItem || {};
-              const isNumber = ['int', 'float'].includes(filter_type);
+
               if (filter_value?.length) {
                 return (
                   <Form.Item name={[name, 'filter_value']} key={`select-${name}-`} noStyle>
@@ -90,6 +98,7 @@ export const ViewSelectItem = memo(
                         label: 'filter_value_name',
                         value: 'filter_value_key',
                       }}
+                      options={filter_value}
                       mode={is_array ? 'multiple' : undefined}
                     ></Select>
                   </Form.Item>
@@ -105,34 +114,16 @@ export const ViewSelectItem = memo(
                         return { value: value ? dayjs(value) : undefined };
                       },
                       getValueFromEvent: (value) => {
-                        return dayjs(value).format('YYYY-MM-DD HH:mm:ss');
+                        return `${dayjs(value).format('YYYY-MM-DD')} 00:00:00`;
                       },
                     }}
                   >
-                    <DatePicker className="w-full" format={'YYYY-MM-DD HH:mm:ss'}></DatePicker>
+                    <DatePicker className="w-full" format={'YYYY-MM-DD'}></DatePicker>
                   </Form.Item>
                 );
               }
               return (
-                <Form.Item
-                  name={[name, 'filter_value']}
-                  {...(is_array
-                    ? {
-                        getValueProps: (val?: string | string[]) => {
-                          // console.log({ getValueProps: val });
-                          return { value: Array.isArray(val) ? val?.join(',') : val || '' };
-                        },
-                        getValueFromEvent: ({ target: { value: val } }) => {
-                          // return ;
-                          // console.log({ getValueFromEvent: val });
-                          return (val ? val?.split(',') || [] : []).map((item: string) =>
-                            isNumber ? Number(item) : item,
-                          );
-                        },
-                      }
-                    : {})}
-                  noStyle
-                >
+                <Form.Item name={[name, 'filter_value']} noStyle>
                   <Input placeholder="请输入"></Input>
                 </Form.Item>
               );

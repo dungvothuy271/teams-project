@@ -6,6 +6,7 @@ import useFormHooks from 'src/hooks/useForm';
 import { Descriptions, Form, Select, Spin, Table } from 'antd';
 import { ColumnType } from 'antd/es/table';
 import dayjs from 'dayjs';
+import { getTokenUrl } from '../common';
 
 const menuList = [
   { name: '项目立项', key: 'approval' },
@@ -65,7 +66,7 @@ const ButtonList = memo(({ list }: { list?: IButton[] }) => {
             key={item.key}
             className="inline cursor-pointer bg-[#E5F1FD] px-4 py-1 text-sm text-[#007AEB]"
             onClick={() => {
-              if (item.url) window.open(item.url, '_target');
+              if (item.url) window.open(getTokenUrl(item.url), '_target');
             }}
           >
             {item.name}
@@ -195,7 +196,7 @@ const RightContent = ({ url, data }) => {
                 { key: 'boe_num', label: '单据编号' },
                 { key: 'flow_status', label: '流程状态' },
                 { key: 'is_push', label: '是否推送集团', render: (v) => (v ? '是' : '否') },
-                { key: 'zprojectzc', label: '项目集团编码' },
+                { key: 'zprojectzc', label: '集团项目编码' },
                 { key: 'project_status', label: '项目状态' },
                 { key: 'project_type', label: '项目类型' },
                 { key: 'operation_type_name', label: '业务类型' },
@@ -237,7 +238,13 @@ const RightContent = ({ url, data }) => {
                 { key: 'main_emp_name', label: '主办部门项目参与人员' },
                 { key: 'other_emp_name', label: '协办部门项目参与人员' },
               ],
-              btnList: [{ name: '项目人员任命', key: '1', url: '' }],
+              btnList: [
+                {
+                  name: '项目人员任命',
+                  key: '1',
+                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=988&logintoken=',
+                },
+              ],
             },
           ]}
         ></ComplexList>
@@ -381,17 +388,34 @@ const RightContent = ({ url, data }) => {
               subTitle: '合同信息',
               type: 'description',
               items: [
-                { key: 'businessTypeCode', label: '合同业务类型编码' },
-                { key: 'cONENDDATE', label: '合同完工日期', isTime: true },
-                { key: 'conMainCode', label: '合同主数据编码' },
-                { key: 'conMainTypeCode', label: '合同主数据类型编码' },
-                { key: 'conName', label: '合同名称' },
-                { key: 'cONSTARTDATE', label: '合同开始日期' },
-                { key: 'conStatus', label: '合同状态' },
-                { key: 'conStatusCode', label: '合同状态编码' },
+                { key: 'notFound2', label: '是否推送集团' },
+                { key: 'fLOWSTATUS', label: '流程状态' },
+                { key: 'bOENUM', label: '单据编号' },
+                { key: 'cREATEYEAR', label: '年份' },
+                { key: 'cONTRACTTYPE', label: '合同类型' },
                 { key: 'cONTRACTCODE', label: '合同编号' },
-                { key: 'cONTRACTCONTENT', label: '合同内容简介' },
-                { key: 'contractCountry', label: '合同履行地(国家)' },
+                { key: 'cONTRACTNAME', label: '合同名称' },
+                { key: 'cONTRACTAMOUNTY', label: '合同总金额（万元）' },
+                { key: 'nOTAXAMOUNT', label: '不含税合同金额（万元）' },
+                { key: 'pARTYAAMOUNTY', label: '甲方支付费（万元）' },
+                { key: 'cUSTOMERNAME', label: '委托单位' },
+                { key: 'cONFIRMINCOMEY', label: '合同可确认总收入（万元）' },
+                { key: 'oPERATIONTYPENAME', label: '业务类型' },
+                { key: 'eNGINEERTYPE', label: '工程类型' },
+                { key: 'pROVINCE', label: '工程所在省份' },
+                { key: 'mAINDEPT', label: '主办部门' },
+                { key: 'cONSTARTDATE', label: '合同开始日期', isTime: true },
+                { key: 'cONENDDATE', label: '合同完工日期', isTime: true },
+                { key: 'yNBUDGET', label: '是否预算' },
+                { key: 'cONTRACTLANG', label: '合同语言' },
+                { key: 'yNGROUPUNIT', label: '是否集团内部单位' },
+                { key: 'conStatus', label: '合同状态' },
+                { key: 'yNSEAL', label: '是否盖章' },
+                { key: 'sEALDATE', label: '盖章日期', isTime: true },
+                { key: 'yNARCH', label: '是否归档' },
+                { key: 'aRCHDATE', label: '归档日期', isTime: true },
+                { key: 'notFound', label: '集团合同类型编号' },
+                { key: 'notFound1', label: '集团合同编号' },
               ],
               data: (Array.isArray(data) ? data : [])?.[contractIndex]?.cm_contract,
               RightContent: (
@@ -403,7 +427,7 @@ const RightContent = ({ url, data }) => {
                       setContractIndex(index);
                     }}
                     options={
-                      (Array.isArray(data) ? data : [])?.map?.(
+                      (Array.isArray(data) ? data : undefined)?.map?.(
                         (item: { contract_code: string }, index: number) => ({
                           value: index,
                           label: `${item.contract_code || '-'}`,
@@ -419,25 +443,12 @@ const RightContent = ({ url, data }) => {
               subTitle: '合同履约',
               type: 'description',
               items: [
-                { key: 'actualPerfName', label: '合同实际履约主体' },
-                { key: 'isPerfGuar', label: '是否有履约担保', render: (v) => (v ? '是' : '否') },
-                {
-                  key: 'isPerfGuarCode',
-                  label: '是否有履约担保编码',
-                  render: (v) => (v ? '是' : '否'),
-                },
-                { key: 'origPerfGuarAmt', label: '原币履约担保金额' },
-                { key: 'perfGuarAmt', label: '履约担保金额' },
-                { key: 'perfGuarMethod', label: '履约担保形式' },
-                { key: 'perfGuarMethodCode', label: '履约担保形式编码' },
-                { key: 'perfGuarRatio', label: '履约担保比例' },
-                { key: 'perfGuarReturn', label: '履约担保退还条件' },
-                { key: 'performSchedule', label: '履约进度' },
-                { key: 'performScheduleCode', label: '履约进度编码' },
-                { key: 'other_emp_name', label: '协办部门项目参与人员' },
-                { key: 'performStage', label: '履约阶段' },
-                { key: 'performStageCode', label: '履约阶段编码' },
-                { key: 'other_emp_name', label: '协办部门项目参与人员' },
+                { key: 'cONFIRMINCOMEY', label: '可确认收入（万元）' },
+                { key: 'cONTRACTSUREAMOUNT', label: '累计已确认收入（万元）' },
+                { key: 'sURPLUSAMOUNTY', label: '剩余未确认收入（万元）' },
+                { key: 'hADINVOICEAMOUNT', label: '累计开票（万元）' },
+                { key: 'hADARRIVALAMOUNT', label: '累计到款（万元）' },
+                { key: 'iNITCCAMOUNT', label: '应收账款（万元）' },
               ],
               data: (Array.isArray(data) ? data : [])?.[contractIndex]?.cm_contract,
               btnList: [

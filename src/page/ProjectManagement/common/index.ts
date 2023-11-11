@@ -65,3 +65,7 @@ export const useCommonAjaxJson = (cbk?: (type?: string) => void): [IAjaxJson] =>
     },
   ];
 };
+
+export const getTokenUrl = (url: string) => {
+  return `${url}${localStorage.getItem('token') || '{}'}`;
+};
