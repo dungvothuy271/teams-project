@@ -296,6 +296,9 @@ const ProjectLibrary = () => {
   const [urlSearchParams] = useSearchParams();
 
   useEffect(() => {
+    if (!data.view_show_id) {
+      return;
+    }
     getInitialChosenItemList(data.view_search || []);
     const { num, page } = Object.fromEntries([...urlSearchParams.entries()]);
     form.resetFields();
