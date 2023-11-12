@@ -92,6 +92,7 @@ declare namespace API {
        * 是否是数组
        */
       is_array: boolean;
+      is_null: boolean;
     }[];
   };
   type postSearchProjectParams = {

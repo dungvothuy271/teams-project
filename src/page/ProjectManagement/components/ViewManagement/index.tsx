@@ -7,8 +7,9 @@ import {
   Modal,
   Popconfirm,
   Select,
+  Empty,
 } from 'antd';
-import React, { useState, useImperativeHandle, useRef, useEffect, useContext, memo } from 'react';
+import React, { useState, useImperativeHandle, useRef, useContext, memo } from 'react';
 import { PlusIcon, EditIcon, DeleteIcon, CloseIcon } from 'src/components/common/Icons';
 import FormModal, { FormModalInstance } from 'src/components/form/FormModal';
 import { HeaderContext, ViewEditContext } from '../../context';
@@ -31,10 +32,10 @@ export const ViewSelectItem = memo(
       initialChosenItemList[name] || initialChosenItem || null,
     );
 
-    useEffect(() => {
-      console.log('我刚出生啊，世界真可怕');
-    }, []);
-    console.log('ViewSelectItem', name);
+    // useEffect(() => {
+    //   console.log('我刚出生啊，世界真可怕');
+    // }, []);
+    // console.log('ViewSelectItem', name);
     return (
       <>
         <div className="flex-auto">
@@ -46,8 +47,11 @@ export const ViewSelectItem = memo(
               fieldNames={{ label: 'filter_name', value: 'filter_key' }}
               showSearch
               optionFilterProp="filter_name"
-              onChange={(_value, option: API.GetFilterListModel) => {
+              onChange={(filter_key, option: API.GetFilterListModel) => {
                 setChosenItem(option);
+                form.setFieldValue(['view_search', name], {
+                  filter_key,
+                });
               }}
             ></Select>
           </Form.Item>
@@ -61,13 +65,14 @@ export const ViewSelectItem = memo(
               fieldNames={{ label: 'name', value: 'key' }}
               onChange={(_value, option: API.GetFilterListModel['filter_type_value'][number]) => {
                 const { is_null, is_multi } = option;
-                const data = form.getFieldValue(['view_search', name]);
-                console.log({ data });
                 // TODO: 切换内容
-                // form.setFieldValue(['view_search', name, 'is_null'], is_null);
-                // form.setFieldValue(['view_search', name, 'is_array'], is_multi);
-                // if (is_null) {
-                // }
+                const itemData = form.getFieldValue(['view_search', name]);
+                form.setFieldValue(['view_search', name], {
+                  ...itemData,
+                  is_null,
+                  is_array: is_multi,
+                  ...(is_null || itemData.is_array !== is_multi ? { filter_value: undefined } : {}),
+                });
               }}
             ></Select>
           </Form.Item>
@@ -82,28 +87,28 @@ export const ViewSelectItem = memo(
           </Form.Item>
         </div>
         <div className="flex-auto">
-          <Form.Item noStyle dependencies={['view_search', name, 'is_array']}>
+          <Form.Item
+            noStyle
+            shouldUpdate={(prevValues, curValues) =>
+              JSON.stringify(prevValues?.view_search?.[name] || {}) !==
+              JSON.stringify(curValues?.view_search?.[name] || {})
+            }
+          >
             {({ getFieldValue }) => {
               const is_array = getFieldValue(['view_search', name, 'is_array']);
+              const is_null = getFieldValue(['view_search', name, 'is_null']);
+              // console.log({ is_array, is_null }, getFieldValue(['view_search', name]));
 
-              const { filter_value, filter_type } = chosenItem || {};
-
-              if (filter_value?.length) {
+              if (is_null) {
                 return (
-                  <Form.Item name={[name, 'filter_value']} key={`select-${name}-`} noStyle>
-                    <Select
-                      placeholder="请选择"
-                      className="w-full"
-                      fieldNames={{
-                        label: 'filter_value_name',
-                        value: 'filter_value_key',
-                      }}
-                      options={filter_value}
-                      mode={is_array ? 'multiple' : undefined}
-                    ></Select>
+                  <Form.Item name={[name, 'filter_value']} noStyle>
+                    <div key={`none-${name}`}></div>
                   </Form.Item>
                 );
               }
+
+              const { filter_value, filter_type } = chosenItem || {};
+
               if (filter_type === 'time') {
                 return (
                   <Form.Item
@@ -114,11 +119,43 @@ export const ViewSelectItem = memo(
                         return { value: value ? dayjs(value) : undefined };
                       },
                       getValueFromEvent: (value) => {
-                        return `${dayjs(value).format('YYYY-MM-DD')} 00:00:00`;
+                        return `${dayjs(value).format('YYYY-MM-DD')}`;
                       },
                     }}
                   >
-                    <DatePicker className="w-full" format={'YYYY-MM-DD'}></DatePicker>
+                    <DatePicker className="w-full" format={'YYYY-MM-DD'} allowClear></DatePicker>
+                  </Form.Item>
+                );
+              }
+
+              if (filter_value?.length) {
+                return (
+                  <Form.Item
+                    name={[name, 'filter_value']}
+                    key={`select-${name}-`}
+                    noStyle
+                    {...(is_array
+                      ? {
+                          getValueProps: (value?: string) => {
+                            return { value: value?.split(',') || undefined };
+                          },
+                          getValueFromEvent: (value) => {
+                            return value?.join(',') || undefined;
+                          },
+                        }
+                      : {})}
+                  >
+                    <Select
+                      placeholder="请选择"
+                      className="w-full"
+                      allowClear
+                      fieldNames={{
+                        label: 'filter_value_name',
+                        value: 'filter_value_key',
+                      }}
+                      options={filter_value}
+                      mode={is_array ? 'multiple' : undefined}
+                    ></Select>
                   </Form.Item>
                 );
               }
@@ -179,6 +216,12 @@ export const ViewSelectShowEditList = memo(
               <>
                 <div className="flex-1 overflow-auto">
                   <div className=" flex flex-col gap-3">
+                    {!fields.length && (
+                      <Empty
+                        image={Empty.PRESENTED_IMAGE_SIMPLE}
+                        description="暂无筛选条件"
+                      ></Empty>
+                    )}
                     {fields.map((item) => (
                       <div
                         key={item.name}

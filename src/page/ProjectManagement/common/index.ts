@@ -13,7 +13,8 @@ export const useCommonAjaxJson = (cbk?: (type?: string) => void): [IAjaxJson] =>
           return {
             ...rest,
             view_search: view_search?.filter(
-              (item) => item?.filter_key && item?.filter_type && item?.filter_value,
+              (item) =>
+                item?.filter_key && item?.filter_type && (item?.filter_value || item?.is_null),
             ),
           };
         },
@@ -26,16 +27,10 @@ export const useCommonAjaxJson = (cbk?: (type?: string) => void): [IAjaxJson] =>
       update: {
         ajax: postViewAddOrUpdate,
         convertValue: ({ view_search, ...rest }: API.postViewAddOrUpdateParams) => {
-          console.log(view_search);
-          console.log(
-            view_search?.filter(
-              (item) => item?.filter_key && item?.filter_type && item?.filter_value,
-            ),
-          );
           return {
             ...rest,
             view_search: view_search?.filter(
-              (item) => item?.filter_key && item?.filter_type && item?.filter_value,
+              (item) => item?.filter_key && item?.filter_type && (item?.filter_value || item?.is_null),
             ),
           };
         },

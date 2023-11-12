@@ -43,12 +43,20 @@ export const HeaderProvider: React.FC<{ children: React.ReactNode; type?: 'view'
   const getList = useCallback(
     async (props: { isInitial?: boolean; view_show_id?: API.GetViewListModel['view_show_id'] }) => {
       const { isInitial, view_show_id } = props || {};
+      // console.log({ view_show_id, isInitial });
       try {
         const res = await getViewList();
+
         if (isInitial) onChange(res.data?.[0] || {});
         if (view_show_id) {
           onChange(res.data?.find((item) => item.view_show_id === view_show_id) || {});
         }
+
+        // onChange(
+        //   (isInitial || view_show_id === 'undefined'
+        //     ? res.data?.[0]
+        //     : res.data?.find((item) => item.view_show_id === view_show_id)) || {},
+        // );
 
         setList(
           (res.data || []).reduce(
@@ -72,7 +80,9 @@ export const HeaderProvider: React.FC<{ children: React.ReactNode; type?: 'view'
   useEffect(() => {
     if (props?.type === 'view') {
       const view_show_id = urlSearchParams.get('view_show_id');
-      getList(view_show_id ? { view_show_id } : { isInitial: true });
+      getList(
+        view_show_id && view_show_id !== 'undefined' ? { view_show_id } : { isInitial: true },
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
