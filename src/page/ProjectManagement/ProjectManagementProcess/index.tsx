@@ -218,7 +218,7 @@ const RightContent = ({ url, data }) => {
                 {
                   name: '生产任务下达',
                   key: '1',
-                  url: '  http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=771&logintoken=',
+                  url: '  https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=771&logintoken=',
                 },
               ],
             },
@@ -242,7 +242,7 @@ const RightContent = ({ url, data }) => {
                 {
                   name: '项目人员任命',
                   key: '1',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=988&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=988&logintoken=',
                 },
               ],
             },
@@ -274,12 +274,12 @@ const RightContent = ({ url, data }) => {
                 {
                   name: '项目进度计划上报',
                   key: '1',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1119&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1119&logintoken=',
                 },
                 {
                   name: '项目进度变更',
                   key: '2',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=915&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=915&logintoken=',
                 },
               ],
             },
@@ -290,7 +290,7 @@ const RightContent = ({ url, data }) => {
                 {
                   name: '项目执行进度月报',
                   key: '1',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1149&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1149&logintoken=',
                 },
               ],
 
@@ -455,27 +455,27 @@ const RightContent = ({ url, data }) => {
                 {
                   name: '合同信息',
                   key: '1',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=756&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=756&logintoken=',
                 },
                 {
                   name: '合同信息变更',
                   key: '2',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1104&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1104&logintoken=',
                 },
                 {
                   name: '收入成本确认',
                   key: '3',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1027&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1027&logintoken=',
                 },
                 {
                   name: '合同开票',
                   key: '4',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=842&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=842&logintoken=',
                 },
                 {
                   name: '合同到款',
                   key: '5',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=845&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=845&logintoken=',
                 },
               ],
             },
