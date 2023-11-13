@@ -62,6 +62,7 @@ export const useCommonAjaxJson = (cbk?: (type?: string) => void): [IAjaxJson] =>
   ];
 };
 
-export const getTokenUrl = (url: string) => {
-  return `${url}${window.encodeURIComponent(localStorage.getItem('token') || '{}')}`;
+export const getTokenUrl = (url: string, isNotEncode?: boolean) => {
+  const token = localStorage.getItem('token') || '{}';
+  return `${url}${isNotEncode ? token : window.encodeURIComponent(token)}`;
 };
