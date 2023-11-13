@@ -30,7 +30,8 @@ export const useCommonAjaxJson = (cbk?: (type?: string) => void): [IAjaxJson] =>
           return {
             ...rest,
             view_search: view_search?.filter(
-              (item) => item?.filter_key && item?.filter_type && (item?.filter_value || item?.is_null),
+              (item) =>
+                item?.filter_key && item?.filter_type && (item?.filter_value || item?.is_null),
             ),
           };
         },
@@ -62,5 +63,5 @@ export const useCommonAjaxJson = (cbk?: (type?: string) => void): [IAjaxJson] =>
 };
 
 export const getTokenUrl = (url: string) => {
-  return `${url}${localStorage.getItem('token') || '{}'}`;
+  return `${url}${window.encodeURIComponent(localStorage.getItem('token') || '{}')}`;
 };
