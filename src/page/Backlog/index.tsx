@@ -20,6 +20,7 @@ import { useLocation } from 'react-router-dom'
 import BacklogComponent from './backlogComponent'
 import Comment from './comments'
 import GroupDragCardPage from './groupDragCardPage'
+import GroupTablePage from './groupTablePage'
 import { Helmet } from "react-helmet";
 import svg from './searchSvg'
 import Icon from '@ant-design/icons';
@@ -800,6 +801,8 @@ const ProjectInformation: React.FC<Props> = (props) => {
               </div>
             </div>
             {
+              listTypeKey === 2 && <GroupTablePage backlogList={backlogList} />
+              ||
               listTypeKey === 1 && <GroupDragCardPage
                 seteditingItem={seteditingItem}
                 seteditFlag={seteditFlag}

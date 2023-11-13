@@ -25,6 +25,18 @@ if (!window.__POWERED_BY_QIANKUN__) {
   );
   console.log('123456798', result);
 }
+
+setTimeout(() => {
+  const p = document.createElement('div');
+  p.style.position = 'fixed';
+  p.style.top = '0';
+  p.style.left = '0';
+  p.style.zIndex = '9999';
+  p.id = 'portal';
+
+  document.body.appendChild(p);
+}, 400)
+
 function render(props) {
   console.log(props, "propsprops", props?.basePath)
   root.render(
