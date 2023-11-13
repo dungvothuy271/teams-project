@@ -1,0 +1,98 @@
+import React, { lazy } from 'react';
+import ProjectLayout from 'src/components/ProjectLayout';
+import type { IRoutes } from 'src/index.d';
+import ProjectManagementHeader from 'src/page/ProjectManagement/components/Header';
+
+export const routes: IRoutes = [
+  {
+    path: '/',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/home`)),
+  },
+  {
+    path: '/day',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/day`)),
+  },
+  {
+    path: '/week',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/week`)),
+  },
+  {
+    path: '/detail',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/detail`)),
+  },
+  {
+    path: '/backlog',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/Backlog`)),
+  },
+  {
+    key: 'project',
+    auth: false,
+    element: <ProjectLayout></ProjectLayout>,
+    child: [
+      {
+        path: '/projectList',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/List`)),
+      },
+      {
+        path: '/projectDetail',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/Detail`)),
+      },
+      {
+        path: '/projectAdd',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/Detail`)),
+      },
+      {
+        path: '/projectEdit',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/Detail`)),
+      },
+      {
+        path: '/projectCopy',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/Detail`)),
+      },
+    ],
+  },
+  {
+    key: 'ProjectManagement',
+    element: <ProjectManagementHeader></ProjectManagementHeader>,
+    auth: false,
+    child: [
+      {
+        path: '/projectManagement/home',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/ProjectManagement/Home`)),
+      },
+      {
+        path: '/projectManagement/projectLibrary',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/ProjectManagement/ProjectLibrary`)),
+      },
+    ],
+  },
+  {
+    key: 'ProjectManagementProject',
+    element: <ProjectManagementHeader type="project"></ProjectManagementHeader>,
+    auth: false,
+    child: [
+      {
+        path: '/projectManagement/project/home',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/ProjectManagement/ProjectHome`)),
+      },
+      {
+        path: '/projectManagement/project/managementProcess',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/ProjectManagement/ProjectManagementProcess`)),
+      },
+    ],
+  },
+];

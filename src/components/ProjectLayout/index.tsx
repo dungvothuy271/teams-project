@@ -4,6 +4,7 @@ import { Button, Layout, Popover, App as AntApp, Col, Row } from 'antd';
 import { checkAuthToLogin } from 'src/hooks/useLogin';
 import { iconUrl, name } from 'src/config';
 import styles from './index.less';
+import { Outlet } from 'react-router-dom';
 
 const UserInfoMenu: React.FC<{ nick?: string }> = ({ nick }) => {
   const { modal, message } = AntApp.useApp();
@@ -55,7 +56,7 @@ const UserInfoMenu: React.FC<{ nick?: string }> = ({ nick }) => {
   );
 };
 
-const HeaderLayout: React.FC<{ children: JSX.Element }> = ({ children }) => {
+const HeaderLayout: React.FC<{ children?: JSX.Element }> = ({ children }) => {
   const [userInfo] = useState<{ name: string; avatar: string }>(getTokenObj());
 
   return (
@@ -75,7 +76,7 @@ const HeaderLayout: React.FC<{ children: JSX.Element }> = ({ children }) => {
           </Row>
         </Layout.Header>
         <Layout.Content style={{ height: 'calc(100vh - 56px)', background: '#fff' }}>
-          {children}
+          <Outlet></Outlet>
         </Layout.Content>
       </Layout>
     </AntApp>
