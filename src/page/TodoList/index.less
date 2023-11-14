@@ -161,11 +161,12 @@
 // }
 
 :global {
-
   :where(.css-dev-only-do-not-override-15q5ako).ant-menu-light.ant-menu-root.ant-menu-inline,
-  :where(.css-dev-only-do-not-override-15q5ako).ant-menu-light>.ant-menu.ant-menu-root.ant-menu-inline,
+  :where(.css-dev-only-do-not-override-15q5ako).ant-menu-light
+    > .ant-menu.ant-menu-root.ant-menu-inline,
   :where(.css-dev-only-do-not-override-15q5ako).ant-menu-light.ant-menu-root.ant-menu-vertical,
-  :where(.css-dev-only-do-not-override-15q5ako).ant-menu-light>.ant-menu.ant-menu-root.ant-menu-vertical {
+  :where(.css-dev-only-do-not-override-15q5ako).ant-menu-light
+    > .ant-menu.ant-menu-root.ant-menu-vertical {
     border-inline-end: none;
   }
 
@@ -215,7 +216,7 @@
   }
 
   .ant-picker-disabled {
-    .ant-picker-input>input[disabled] {
+    .ant-picker-input > input[disabled] {
       color: #333;
 
       &::placeholder {
@@ -255,15 +256,17 @@
 
       span {
         display: block;
+        font-size: 14px;
         line-height: 28px;
         text-align: center;
         background: transparent;
-        transition: all .5s ease;
+        transition: all 0.5s ease;
+        color: #595959;
 
         &.active {
           font-weight: 500;
-          color: #007AEB;
-          background: #E5F1FD;
+          color: #007aeb;
+          background: #e5f1fd;
         }
       }
     }
@@ -272,6 +275,43 @@
   .menusWrapper {
     flex: 1;
     overflow-y: auto;
+    ul {
+      margin: 0;
+      padding: 0;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      padding: 0 16px;
+      height: 44px;
+      border-radius: 4px;
+      cursor: pointer;
+
+      span {
+        font-size: 14px;
+      }
+      .label {
+        color: #000000;
+      }
+      .num {
+        color: #a6a6a6;
+      }
+      &:hover {
+        background: #eaeaeb;
+      }
+      &.active {
+        background: #007aeb;
+        &:hover {
+          background: #007aeb;
+        }
+        .label,
+        .num {
+          color: #fff;
+        }
+      }
+    }
   }
 
   :global {
@@ -320,7 +360,7 @@
       background: #007aeb;
     }
 
-    .ant-menu-submenu-selected>.ant-menu-submenu-title {
+    .ant-menu-submenu-selected > .ant-menu-submenu-title {
       color: #000;
     }
   }

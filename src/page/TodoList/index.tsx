@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -9,9 +9,8 @@ import {
   updateUserInfo,
 } from 'src/features/global/globalSlice';
 import { get } from 'src/utils/http';
-import type { MenuProps } from 'antd';
 import { MenuUnfoldOutlined } from '@ant-design/icons';
-import { Menu, Spin, Dropdown, Empty, Drawer, Col, Row } from 'antd';
+import { Spin, Dropdown, Empty, Drawer, Col, Row } from 'antd';
 import { filePath } from 'src/utils/data';
 import { removeToken } from 'src/utils/cookie';
 import { sdkConfig, wxworkLogin, uniteLogin, onGetLoginParams } from 'src/login/config';
@@ -51,7 +50,7 @@ const TodoList = () => {
   const globalLoading = useSelector(getGlobalLoading);
   const location = useLocation();
   const dispatch = useDispatch();
-  const [currentMenu, setCurrentMenu] = useState(null);
+  const [currentMenuKey, setCurrentMenuKey] = useState(null);
   const [menus, setMenus] = useState([]);
   const [userinfo, setUserinfo] = useState(null);
 
@@ -89,18 +88,21 @@ const TodoList = () => {
     const menus = res.data.map((item) => ({
       label: item.name,
       key: item.menu_id.toString(),
+      todo_num: item.todo_num,
       link: item.other_platform_link,
     }));
     dispatch(changeCurrentMenu(menus[0]));
     setMenus(menus);
-    setCurrentMenu(menus[0].key);
+    setCurrentMenuKey(menus[0].key);
   };
 
-  const onClickMenu: MenuProps['onClick'] = (e) => {
-    setCurrentMenu(e.key);
-    const currentMenu = menus.find((item) => item.key === e.key);
-    dispatch(changeCurrentMenu(currentMenu));
-  };
+  const onClickMenu = useCallback(
+    (item: any) => () => {
+      setCurrentMenuKey(item.key);
+      dispatch(changeCurrentMenu(item));
+    },
+    [],
+  );
 
   const logout = () => {
     dispatch(updateUserInfo(null));
@@ -163,7 +165,6 @@ const TodoList = () => {
           open={open}
           placement="left"
           closable={false}
-          bodyStyle={{ padding: 0 }}
           width="224px"
           onClose={() => {
             onChangeOpen(false);
@@ -171,12 +172,18 @@ const TodoList = () => {
         >
           <div className={styles.slider}>
             <div className={styles.menusWrapper}>
-              <Menu
-                mode="inline"
-                selectedKeys={[currentMenu]}
-                onClick={onClickMenu}
-                items={menus}
-              />
+              <ul>
+                {menus.map((item) => (
+                  <li
+                    key={item.key}
+                    className={item.key === currentMenuKey ? styles.active : null}
+                    onClick={onClickMenu(item)}
+                  >
+                    <span className={styles.label}>{item.label}</span>
+                    <span className={styles.num}>{item.todo_num}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </Drawer>
@@ -192,7 +199,18 @@ const TodoList = () => {
             ))}
           </ul>
           <div className={styles.menusWrapper}>
-            <Menu mode="inline" selectedKeys={[currentMenu]} onClick={onClickMenu} items={menus} />
+            <ul>
+              {menus.map((item) => (
+                <li
+                  key={item.key}
+                  className={item.key === currentMenuKey ? styles.active : null}
+                  onClick={onClickMenu(item)}
+                >
+                  <span className={styles.label}>{item.label}</span>
+                  <span className={styles.num}>{item.todo_num}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       );

@@ -6,6 +6,7 @@ import { useDebounce } from 'src/utils/index';
 import {
   getCurrentTab,
   getCurrentMenu,
+  getGlobalLoading,
   changeGlobalLoading,
 } from 'src/features/global/globalSlice';
 import { STATUS_MAP } from '../constants';
@@ -23,6 +24,7 @@ const TodoTable: React.FC = () => {
 
   const currentTab = useSelector(getCurrentTab);
   const currentMenu = useSelector(getCurrentMenu);
+  const globalLoading = useSelector(getGlobalLoading);
 
   let timer;
 
@@ -94,10 +96,14 @@ const TodoTable: React.FC = () => {
 
   const handleClickItem = useCallback(
     (item: any) => () => {
-      console.log(item);
+      window.open(currentMenu.link);
     },
     [],
   );
+
+  const handleClickTodoBtn = () => {
+    window.open(currentMenu.link);
+  };
 
   const onChangePage = (pageNumber: number, pageSize: number) => {
     setPageNum(pageNumber);
@@ -166,15 +172,18 @@ const TodoTable: React.FC = () => {
               onChange={onChangeKeyword}
             />
           </li>
-          <li>
-            <Button
-              type="primary"
-              ghost
-              icon={<img src={jump_icon} width={16} height={16} alt="jump" />}
-            >
-              去处理
-            </Button>
-          </li>
+          {currentMenu.key === '1' && (
+            <li>
+              <Button
+                type="primary"
+                ghost
+                icon={<img src={jump_icon} width={16} height={16} alt="jump" />}
+                onClick={handleClickTodoBtn}
+              >
+                去处理
+              </Button>
+            </li>
+          )}
         </ul>
       </div>
     );
@@ -182,6 +191,9 @@ const TodoTable: React.FC = () => {
 
   const renderTable = () => {
     if (!list.length) {
+      if (globalLoading) {
+        return null;
+      }
       return (
         <div className={styles.empty}>
           <img src={empty_img} alt="empty" />
