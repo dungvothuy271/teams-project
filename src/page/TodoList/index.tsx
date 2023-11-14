@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import {
   getGlobalLoading,
   getCurrentTab,
@@ -9,8 +9,7 @@ import {
   updateUserInfo,
 } from 'src/features/global/globalSlice';
 import { get } from 'src/utils/http';
-import { MenuUnfoldOutlined } from '@ant-design/icons';
-import { Spin, Dropdown, Empty, Drawer, Col, Row } from 'antd';
+import { Spin, Dropdown, Empty, Drawer, Modal } from 'antd';
 import { filePath } from 'src/utils/data';
 import { removeToken } from 'src/utils/cookie';
 import { sdkConfig, wxworkLogin, uniteLogin, onGetLoginParams } from 'src/login/config';
@@ -21,7 +20,10 @@ import { getMenuList } from 'src/API/todoList';
 import TodoTable from './components/TodoTable';
 
 import logo from 'src/assets/icons/logo.png';
+import menu_icon01 from 'src/assets/icons/menu_icon01.png';
+import menu_icon02 from 'src/assets/icons/menu_icon02.png';
 import styles from './index.less';
+import classNames from 'classnames';
 
 const hideHeaderArray = ['/attendance/approval'];
 
@@ -71,16 +73,24 @@ const TodoList = () => {
   }, []);
 
   const initialApp = async () => {
-    const userInfo: any = await get('/admin/user/info');
-    setUserinfo(userInfo.data.user);
-    dispatch(updateUserInfo(userInfo.data.user));
-    queryMenu(currentTab);
+    try {
+      const userInfo: any = await get('/admin/user/info');
+      setUserinfo(userInfo.data.user);
+      dispatch(updateUserInfo(userInfo.data.user));
+      queryMenu(currentTab);
+    } catch (err) {
+      console.log(err);
+      logout();
+    }
   };
 
   // 切换tab时，查询待办菜单
   const changeTab = async (value: string) => {
     dispatch(changeCurrentTab(value));
     queryMenu(value);
+    if (open) {
+      onChangeOpen(false);
+    }
   };
 
   const queryMenu = async (value: string) => {
@@ -100,6 +110,7 @@ const TodoList = () => {
     (item: any) => () => {
       setCurrentMenuKey(item.key);
       dispatch(changeCurrentMenu(item));
+      onChangeOpen(false);
     },
     [],
   );
@@ -122,34 +133,20 @@ const TodoList = () => {
 
   const renderHeader = () => {
     return (
-      <div className={styles.header}>
-        <Row align="middle">
-          {isMobile && (
-            <Col>
-              <MenuUnfoldOutlined
-                style={{
-                  fontSize: '20px',
-                  marginLeft: '10px',
-                  marginRight: '20px',
-                  marginTop: '4px',
-                }}
-                onClick={() => {
-                  onChangeOpen?.(true);
-                }}
-              />
-            </Col>
-          )}
-          <Col>
-            <Link to="/" className={styles.logo}>
-              <img src={logo} alt="logo" />
-              <span>统一待办</span>
-            </Link>
-          </Col>
-        </Row>
+      <div className={classNames(styles.header, { [styles.mobile]: isMobile })}>
+        {isMobile && (
+          <span className={styles.drawer} onClick={() => onChangeOpen(true)}>
+            <img src={open ? menu_icon02 : menu_icon01} alt="menu_icon" />
+          </span>
+        )}
+        <div className={styles.logo}>
+          <img src={logo} alt="logo" />
+          <span>统一待办</span>
+        </div>
         {userinfo && (
           <Dropdown menu={{ items: [{ key: '1', label: <span onClick={logout}>退出</span> }] }}>
             <div className={styles.userinfo}>
-              <img src={`${filePath}${userinfo.avatar}`} width="32" height="32" alt="avatar" />
+              <img src={`${filePath}${userinfo.avatar}`} alt="avatar" />
               {/* <span>{userinfo.nick}</span> */}
             </div>
           </Dropdown>
@@ -161,21 +158,33 @@ const TodoList = () => {
   const renderSlider = () => {
     if (isMobile) {
       return (
-        <Drawer
-          open={open}
-          placement="left"
-          closable={false}
-          width="224px"
-          onClose={() => {
-            onChangeOpen(false);
-          }}
+        <div
+          className={classNames(styles.slider, {
+            [styles.mobileMenu]: isMobile,
+            [styles.open]: open,
+          })}
         >
-          <div className={styles.slider}>
+          <div
+            className={styles.statusBar}
+            onClick={() => {
+              onChangeOpen(false);
+            }}
+          ></div>
+          <div className={styles.wrapper}>
+            <ul className={styles.tabs}>
+              {tabs.map((tab) => (
+                <li key={tab.value} onClick={() => changeTab(tab.value)}>
+                  <span className={currentTab === tab.value ? styles.active : null}>
+                    {tab.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
             <div className={styles.menusWrapper}>
               <ul>
-                {menus.map((item) => (
+                {menus.map((item, index) => (
                   <li
-                    key={item.key}
+                    key={`${item.key}_${index}`}
                     className={item.key === currentMenuKey ? styles.active : null}
                     onClick={onClickMenu(item)}
                   >
@@ -186,11 +195,12 @@ const TodoList = () => {
               </ul>
             </div>
           </div>
-        </Drawer>
+          <div className={styles.bg} onClick={() => onChangeOpen(false)}></div>
+        </div>
       );
     } else {
       return (
-        <div className={styles.slider}>
+        <div className={classNames(styles.slider, { [styles.pcMenu]: !isMobile })}>
           <ul className={styles.tabs}>
             {tabs.map((tab) => (
               <li key={tab.value} onClick={() => changeTab(tab.value)}>
@@ -220,13 +230,13 @@ const TodoList = () => {
   const showHeader = isShowHeader();
 
   return (
-    <div className={styles.app}>
+    <div className={classNames(styles.app, { [styles.mobile]: isMobile })}>
       {showHeader && renderHeader()}
-      <div className={styles.main} style={{ paddingTop: isShowHeader() ? 56 : 0 }}>
+      <div className={styles.main}>
         {showHeader && renderSlider()}
         {menus.length ? (
           <div className={styles.container}>
-            <TodoTable />
+            <TodoTable isMobile={isMobile} />
           </div>
         ) : (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} style={{ width: '100%' }} />

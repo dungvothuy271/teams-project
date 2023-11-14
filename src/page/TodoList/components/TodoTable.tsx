@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Button, Input, Select, Pagination, message } from 'antd';
 import { CheckOutlined } from '@ant-design/icons';
-import { useDebounce } from 'src/utils/index';
+import InfiniteScroll from 'react-infinite-scroller';
 import {
   getCurrentTab,
   getCurrentMenu,
@@ -13,13 +13,24 @@ import { STATUS_MAP } from '../constants';
 import { getTodoList, getTypeList, getStatusList } from 'src/API/todoList';
 import styles from './TodoTable.less';
 
+import arrow_down from 'src/assets/icons/arrow_down.png';
+import arrow_left from 'src/assets/icons/arrow_left.png';
+import selected_icon from 'src/assets/icons/selected.png';
 import search_icon from 'src/assets/icons/search.png';
+import search_icon02 from 'src/assets/icons/search02.png';
 import jump_icon from 'src/assets/icons/jump.png';
+import jump_icon02 from 'src/assets/icons/jump02.png';
 import empty_img from 'src/assets/image/none.png';
+import classNames from 'classnames';
 
 const { Option } = Select;
+const { Search } = Input;
 
-const TodoTable: React.FC = () => {
+interface IProps {
+  isMobile: boolean;
+}
+
+const TodoTable = ({ isMobile }: IProps) => {
   const dispatch = useDispatch();
 
   const currentTab = useSelector(getCurrentTab);
@@ -37,6 +48,10 @@ const TodoTable: React.FC = () => {
   const [pageSize, setPageSize] = useState(10);
   const [list, setList] = useState([]);
   const [pageInfo, setPageInfo] = useState({ total: 0, page: 1, num: 10 });
+  const [hasMore, setHasMore] = useState(true);
+
+  const [typeModalVisible, setTypeModalVisible] = useState(false);
+  const [statusModalVisible, setStatusModalVisible] = useState(false);
 
   // useEffect(() => {
   //   setStatus('全部');
@@ -78,11 +93,47 @@ const TodoTable: React.FC = () => {
       const res: any = await getTodoList(params);
       setList(res.data.res);
       setPageInfo(res.data.index);
+      setHasMore(res.data.res.length === pageSize);
     } catch (err) {
       console.log(err);
     } finally {
       dispatch(changeGlobalLoading(false));
     }
+  };
+
+  const loadMore = async (page: number) => {
+    if (!hasMore) {
+      return;
+    }
+    const params = {
+      is_completed: currentTab,
+      menu_id: currentMenu.key,
+      type,
+      status,
+      name: keyword,
+      page: page + 1,
+      num: pageSize,
+    };
+    try {
+      const res: any = await getTodoList(params);
+      setList(list.concat(res.data.res));
+      setPageInfo(res.data.index);
+      setHasMore(res.data.res.length === pageSize);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      dispatch(changeGlobalLoading(false));
+    }
+  };
+
+  const selectTypeOptions = (value: string) => {
+    setType(value);
+    setTypeModalVisible(false);
+  };
+
+  const selectStatusOptions = (value: string) => {
+    setStatus(value);
+    setStatusModalVisible(false);
   };
 
   const onChangeKeyword = (e) => {
@@ -111,6 +162,53 @@ const TodoTable: React.FC = () => {
   };
 
   const renderHeader = () => {
+    if (isMobile) {
+      return (
+        <div className={styles.headerMobile}>
+          <div className={styles.title}>
+            <h1>{currentMenu.label}</h1>
+            <Button
+              type="primary"
+              ghost
+              icon={
+                <img
+                  src={currentMenu.key === '1' ? jump_icon : jump_icon02}
+                  width={16}
+                  height={16}
+                  alt="jump"
+                />
+              }
+              disabled={currentMenu.key !== '1'}
+              onClick={handleClickTodoBtn}
+            >
+              去处理
+            </Button>
+          </div>
+          <ul>
+            <li onClick={() => setTypeModalVisible(true)}>
+              <label>类型</label>
+              <span>{type}</span>
+              <img src={arrow_down} className={typeModalVisible ? styles.open : null} />
+            </li>
+            <li onClick={() => setStatusModalVisible(true)}>
+              <label>状态</label>
+              <span>{status}</span>
+              <img src={arrow_down} className={statusModalVisible ? styles.open : null} />
+            </li>
+            <li>
+              <Button type="link">
+                <img src={search_icon02} />
+                <span>查询</span>
+              </Button>
+            </li>
+          </ul>
+          {/* <div className={styles.searchWrapper}>
+            <img src={arrow_left} />
+            <Search placeholder="" onChange={onChangeKeyword} enterButton="搜索" />
+          </div> */}
+        </div>
+      );
+    }
     return (
       <div className={styles.header}>
         <h1>{currentMenu.label}</h1>
@@ -127,12 +225,12 @@ const TodoTable: React.FC = () => {
               popupClassName={styles.customSelect}
               onChange={setType}
             >
-              {typeOptions.map((item) => {
+              {typeOptions.map((item, index) => {
                 return (
                   <Option
                     value={item.value}
                     label={item.label}
-                    key={item.value}
+                    key={`${item.value}_${index}`}
                     className={styles.item}
                   >
                     <span>{item.label}</span>
@@ -154,9 +252,9 @@ const TodoTable: React.FC = () => {
               popupClassName={styles.customSelect}
               onChange={setStatus}
             >
-              {statusOptions.map((item) => {
+              {statusOptions.map((item, index) => {
                 return (
-                  <Option value={item.value} label={item.label} key={item.value}>
+                  <Option value={item.value} label={item.label} key={`${item.value}_${index}`}>
                     <span>{item.label}</span>
                     {item.value === type && <CheckOutlined style={{ color: '#007AEB' }} />}
                   </Option>
@@ -192,7 +290,7 @@ const TodoTable: React.FC = () => {
   const renderTable = () => {
     if (!list.length) {
       if (globalLoading) {
-        return null;
+        return <div></div>;
       }
       return (
         <div className={styles.empty}>
@@ -202,9 +300,9 @@ const TodoTable: React.FC = () => {
       );
     }
     return (
-      <div className={styles.table}>
-        {list.map((item) => (
-          <div key={item.id} className={styles.item} onClick={handleClickItem(item)}>
+      <div className={classNames(styles.table, { [styles.mobile]: isMobile })}>
+        {list.map((item, index) => (
+          <div key={`${item.id}_${index}`} className={styles.item} onClick={handleClickItem(item)}>
             <p className={styles.title}>{item.mEMO}</p>
             <p>
               <span
@@ -227,7 +325,7 @@ const TodoTable: React.FC = () => {
   };
 
   const renderFooter = () => {
-    if (!list.length) {
+    if (isMobile || !list.length) {
       return null;
     }
     return (
@@ -244,11 +342,101 @@ const TodoTable: React.FC = () => {
     );
   };
 
+  const renderTypeOptionsModal = () => {
+    return (
+      <div
+        className={classNames(styles.optionsModal, styles.typeOptionsModal, {
+          [styles.visible]: typeModalVisible,
+        })}
+      >
+        <div
+          className={styles.statusBar}
+          onClick={() => {
+            setTypeModalVisible(false);
+          }}
+        ></div>
+        <div className={styles.wrapper}>
+          <ul>
+            {typeOptions.map((item, index) => (
+              <li
+                key={`${item.value}_${index}`}
+                className={item.value === type ? styles.active : null}
+                onClick={() => selectTypeOptions(item.value)}
+              >
+                <span className={styles.label}>{item.label}</span>
+                <img src={selected_icon} />
+              </li>
+            ))}
+          </ul>
+          <div
+            className={styles.bg}
+            onClick={() => {
+              setTypeModalVisible(false);
+            }}
+          ></div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderStatusOptionsModal = () => {
+    return (
+      <div
+        className={classNames(styles.optionsModal, styles.statusOptionsModal, {
+          [styles.visible]: statusModalVisible,
+        })}
+      >
+        <div
+          className={styles.statusBar}
+          onClick={() => {
+            setStatusModalVisible(false);
+          }}
+        ></div>
+        <div className={styles.wrapper}>
+          <ul>
+            {typeOptions.map((item, index) => (
+              <li
+                key={`${item.value}_${index}`}
+                className={item.value === type ? styles.active : null}
+                onClick={() => selectStatusOptions(item.value)}
+              >
+                <span className={styles.label}>{item.label}</span>
+                <img src={selected_icon} />
+              </li>
+            ))}
+          </ul>
+          <div
+            className={styles.bg}
+            onClick={() => {
+              setStatusModalVisible(false);
+            }}
+          ></div>
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className={styles.home}>
+    <div className={styles.container}>
       {renderHeader()}
-      {renderTable()}
+      <div className={styles.content}>
+        {isMobile ? (
+          <InfiniteScroll
+            pageStart={0}
+            initialLoad={false}
+            useWindow={false}
+            loadMore={loadMore}
+            hasMore={hasMore}
+          >
+            {renderTable()}
+          </InfiniteScroll>
+        ) : (
+          renderTable()
+        )}
+      </div>
       {renderFooter()}
+      {renderTypeOptionsModal()}
+      {renderStatusOptionsModal()}
     </div>
   );
 };
