@@ -446,7 +446,7 @@ const RightContent = ({ url, data }) => {
                 { key: 'yNBUDGET', label: '是否预算', render: (v) => (!v ? '否' : v) },
                 { key: 'cONTRACTLANG', label: '合同语言' },
                 { key: 'yNGROUPUNIT', label: '是否集团内部单位' },
-                { key: 'conStatus', label: '合同状态' },
+                { key: 'cONTRACTSTATUS', label: '合同状态' },
                 {
                   key: 'yNSEAL',
                   label: '是否盖章',
