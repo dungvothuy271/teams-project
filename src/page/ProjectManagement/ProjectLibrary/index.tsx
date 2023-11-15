@@ -324,7 +324,7 @@ const ProjectLibrary = () => {
   const [type, setType] = useState<'card' | 'table'>('card');
 
   return (
-    <Form className="h-full" form={form} initialValues={{ pageInfo: { page: 1, num: 20 } }}>
+    <Form className="h-full" form={form} initialValues={{ pageInfo: { page: 1, num: 18 } }}>
       <div
         className={classNames(
           'relative box-border flex h-full w-screen ',
@@ -403,6 +403,7 @@ const ProjectLibrary = () => {
                 onChange={(page, num) => {
                   reload();
                 }}
+                pageSizeOptions={[9, 18, 36, 72, 100]}
               ></Pagination>
             </Form.Item>
           </div>
