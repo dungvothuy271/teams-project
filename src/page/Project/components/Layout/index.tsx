@@ -264,7 +264,8 @@ const ProjectLayout: React.FC<
           width={224}
           open={!isFolder}
           title={null}
-          bodyStyle={{ padding: 0 }}
+          // bodyStyle={{ padding: 0 }}
+          styles={{ body: { padding: 0 } }}
           placement="left"
           closable={false}
           onClose={() => {

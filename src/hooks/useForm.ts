@@ -33,7 +33,10 @@ export type UseFormSettings<T> = {
 
 export interface IUseFormHooks {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  <GetVo = any, PostVo = any>(v1: IAjaxJson, v2?: UseFormSettings<PostVo>): {
+  <GetVo = any, PostVo = any>(
+    v1: IAjaxJson,
+    v2?: UseFormSettings<PostVo>,
+  ): {
     form: FormInstance<PostVo>;
     spinning: boolean;
     onFinish: (values: PostVo, type?: keyof IAjaxJson) => Promise<void>;
@@ -110,8 +113,9 @@ const useFormHooks: IUseFormHooks = (ajaxJson, settings) => {
 
     setLoading(true);
     try {
-      const res = await ajax(convertValue?.(values) || values);
-      const data = transform?.(res.data) || res.data;
+      const params = convertValue?.(values) || values;
+      const res = await ajax(params);
+      const data = transform?.(res.data, { params }) || res.data;
       if (!isNotShowMessage)
         message.success(successMsg || `${operateName}成功`, () => {
           afterMsgCbk?.();
