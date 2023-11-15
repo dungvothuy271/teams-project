@@ -293,7 +293,7 @@ const TodoTable = ({ isMobile }: IProps) => {
         return <div></div>;
       }
       return (
-        <div className={styles.empty}>
+        <div className={classNames(styles.empty, { [styles.mobile]: isMobile })}>
           <img src={empty_img} alt="empty" />
           <span>暂无待办</span>
         </div>
@@ -394,7 +394,7 @@ const TodoTable = ({ isMobile }: IProps) => {
         ></div>
         <div className={styles.wrapper}>
           <ul>
-            {typeOptions.map((item, index) => (
+            {statusOptions.map((item, index) => (
               <li
                 key={`${item.value}_${index}`}
                 className={item.value === type ? styles.active : null}
@@ -419,21 +419,20 @@ const TodoTable = ({ isMobile }: IProps) => {
   return (
     <div className={styles.container}>
       {renderHeader()}
-      <div className={styles.content}>
-        {isMobile ? (
-          <InfiniteScroll
-            pageStart={0}
-            initialLoad={false}
-            useWindow={false}
-            loadMore={loadMore}
-            hasMore={hasMore}
-          >
-            {renderTable()}
-          </InfiniteScroll>
-        ) : (
-          renderTable()
-        )}
-      </div>
+      {isMobile ? (
+        <InfiniteScroll
+          className={styles.scrollList}
+          pageStart={0}
+          initialLoad={false}
+          useWindow={false}
+          loadMore={loadMore}
+          hasMore={hasMore}
+        >
+          {renderTable()}
+        </InfiniteScroll>
+      ) : (
+        renderTable()
+      )}
       {renderFooter()}
       {renderTypeOptionsModal()}
       {renderStatusOptionsModal()}
