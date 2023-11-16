@@ -22,3 +22,8 @@ export function getToken() {
 export function getTokenObj() {
   return JSON.parse(localStorage.getItem('token'));
 }
+
+export function removeToken() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('access-token');
+}

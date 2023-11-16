@@ -264,12 +264,12 @@ const ProjectLibrary = () => {
             and_or,
             pageInfo,
           } = form.getFieldsValue();
-          const { page = 1, num = 20 } = { ...pageInfo, ...p?.pageInfo } || {};
+          const { page = 1, num = 18 } = { ...pageInfo, ...p?.pageInfo } || {};
           setUrlSearchParams(
             (pre) => {
               return {
                 ...Object.fromEntries([...pre.entries()]),
-                num: String(num || 20),
+                num: String(num || 18),
                 page: String(page),
               };
             },
@@ -302,7 +302,7 @@ const ProjectLibrary = () => {
     getInitialChosenItemList(data.view_search || []);
     const { num, page } = Object.fromEntries([...urlSearchParams.entries()]);
     form.resetFields();
-    form.setFieldsValue({ ...data, pageInfo: { page: Number(page || 1), num: Number(num || 20) } });
+    form.setFieldsValue({ ...data, pageInfo: { page: Number(page || 1), num: Number(num || 18) } });
     if (!isLoadedRef.current) {
       reload();
       isLoadedRef.current = true;
@@ -324,7 +324,7 @@ const ProjectLibrary = () => {
   const [type, setType] = useState<'card' | 'table'>('card');
 
   return (
-    <Form className="h-full" form={form} initialValues={{ pageInfo: { page: 1, num: 20 } }}>
+    <Form className="h-full" form={form} initialValues={{ pageInfo: { page: 1, num: 18 } }}>
       <div
         className={classNames(
           'relative box-border flex h-full w-screen ',
@@ -403,6 +403,7 @@ const ProjectLibrary = () => {
                 onChange={(page, num) => {
                   reload();
                 }}
+                pageSizeOptions={[9, 18, 36, 72, 100]}
               ></Pagination>
             </Form.Item>
           </div>
