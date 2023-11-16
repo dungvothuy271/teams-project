@@ -18,8 +18,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
       const tableDataCurrent = backlogList.map((item) => {
         return {
             numberCode: {
-                // kind: GridCellKind.Custom,
-                // readonly: false,
+                kind: GridCellKind.Custom,
+                readonly: true,
                 // allowOverlay: true,
                 // displayData: "#" + item.id,
                 // data: "文本1",
@@ -30,9 +30,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                 },
             },
             titleText: {
-              // kind: GridCellKind.Custom,
-              // readonly: false,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              readonly: false,
+              allowOverlay: true,
               // displayData: item.title,
               // data: "文本1",
               data: {
@@ -42,9 +42,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               },
             },
             selectType: {
-              // kind: GridCellKind.Custom,
-              // // readonly: false,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              // readonly: false,
+              allowOverlay: true,
               // displayData: "单选1111111111",
               // copyData: "单选1111111111",
               data: {
@@ -54,9 +54,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               },
             },
             projectOwner: {
-              // kind: GridCellKind.Custom,
-              // // readonly: false,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              // readonly: false,
+              allowOverlay: true,
               // displayData: "单选1111111111",
               // copyData: "单选1111111111",
               data: {
@@ -66,8 +66,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               },
             },
             endTime: {
-              // kind: GridCellKind.Custom,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              allowOverlay: true,
               // copyData: dayjs(item.endedAt).format('YYYY/MM/DD'),
               data: {
                   kind: "date-picker-cell",
@@ -77,9 +77,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               },
             },
             module: {
-              // kind: GridCellKind.Custom,
-              // readonly: false,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              readonly: false,
+              allowOverlay: true,
               // displayData: "多选111111111",
               // copyData: "多选111111111",
               data: {
@@ -89,9 +89,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               },
             },
             status: {
-              // kind: GridCellKind.Custom,
-              // // readonly: false,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              // readonly: false,
+              allowOverlay: true,
               // displayData: "单选1111111111",
               // copyData: "单选1111111111",
               data: {
@@ -101,9 +101,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               },
             },
             priority: {
-              // kind: GridCellKind.Custom,
-              // // readonly: false,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              // readonly: false,
+              allowOverlay: true,
               // displayData: "单选1111111111",
               // copyData: "单选1111111111",
               data: {
@@ -113,9 +113,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               },
             },
             creater: {
-              // kind: GridCellKind.Custom,
-              // // readonly: false,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              // readonly: false,
+              allowOverlay: true,
               // displayData: "单选1111111111",
               // copyData: "单选1111111111",
               data: {
@@ -125,9 +125,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               },
             },
             operator: {
-                // kind: GridCellKind.Custom,
-                // readonly: false,
-                // allowOverlay: true,
+                kind: GridCellKind.Custom,
+                readonly: false,
+                allowOverlay: true,
                 // displayData: "多选111111111",
                 // copyData: "多选111111111",
                 data: {
@@ -147,8 +147,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
             //     },
             // },
             updateTime: {
-              // kind: GridCellKind.Custom,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              allowOverlay: true,
               // copyData: dayjs(new Date(item.updatedAt)).format('YYYY/MM/DD'),
               data: {
                   kind: "date-picker-cell",
@@ -158,8 +158,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               },
             },
             creationTime: {
-              // kind: GridCellKind.Custom,
-              // allowOverlay: true,
+              kind: GridCellKind.Custom,
+              allowOverlay: true,
               // copyData: dayjs(new Date(item.createdAt)).format('YYYY/MM/DD'),
               data: {
                   kind: "date-picker-cell",
@@ -171,7 +171,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
         }
       })
 
-      // setTableData(tableDataCurrent)
+      setTableData(tableDataCurrent)
     }
   }, [backlogList])
   const getData = ([col, row]: Item): GridCell => {
@@ -266,73 +266,75 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
   }
   console.log(tableData, "tableDatatableDatatableData", tableData.length)
   return <div style={{ width: '100%', height: 'calc(100% - 50px)', position: 'relative', padding: '15px 10px' }}>
-     <App
-          title={[
-              {
-                title: "编号",
-                id: "numberCode",
-                width: 100
-              },
-              {
-                title: "标题",
-                id: "titleText",
-                width: 100
-              },
-              {
-                title: "类型",
-                id: "selectType",
-                width: 100
-              },
-              {
-                title: "所属项目",
-                id: "projectOwner",
-                width: 100
-              },
-              {
-                title: "截止时间",
-                id: "endTime",
-                width: 100
-              },
-              {
-                title: "模块",
-                id: "module",
-                width: 100
-              },
-              {
-                title: "状态",
-                id: "status",
-                width: 100
-              },
-              {
-                title: "优先级",
-                id: "priority",
-                width: 100
-              },
-              {
-                title: "创建人",
-                id: "creater",
-                width: 100
-              },
-              {
-                title: "执行人",
-                id: "operator",
-                width: 100
-              },
-              {
-                title: "更新时间",
-                id: "updateTime",
-                width: 100
-              },
-              {
-                title: "创建时间",
-                id: "creationTime",
-                width: 100
-              },
-          ]}
-          data={tableData}
-          rows={tableData.length}
-          getCellContent={tableData.length ? getData : null}
-      />
+     {
+      tableData.length && <App
+        title={[
+            {
+              title: "编号",
+              id: "numberCode",
+              width: 100
+            },
+            {
+              title: "标题",
+              id: "titleText",
+              width: 100
+            },
+            {
+              title: "类型",
+              id: "selectType",
+              width: 100
+            },
+            {
+              title: "所属项目",
+              id: "projectOwner",
+              width: 100
+            },
+            {
+              title: "截止时间",
+              id: "endTime",
+              width: 100
+            },
+            {
+              title: "模块",
+              id: "module",
+              width: 100
+            },
+            {
+              title: "状态",
+              id: "status",
+              width: 100
+            },
+            {
+              title: "优先级",
+              id: "priority",
+              width: 100
+            },
+            {
+              title: "创建人",
+              id: "creater",
+              width: 100
+            },
+            {
+              title: "执行人",
+              id: "operator",
+              width: 100
+            },
+            {
+              title: "更新时间",
+              id: "updateTime",
+              width: 100
+            },
+            {
+              title: "创建时间",
+              id: "creationTime",
+              width: 100
+            },
+        ]}
+        data={tableData}
+        rows={tableData.length}
+        // getCellContent={tableData.length ? getData : null}
+    />
+     }
   </div>
 }
 
