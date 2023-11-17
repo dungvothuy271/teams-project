@@ -19,7 +19,7 @@ const Home = () => {
       isCompany
         ? {
             src: 'https://public.osisbim.com/0000796d005217695edb8c0df10628fe/01_01.png',
-            url: 'https://www.osisbim.com/teams-data/screen/company/businessAnalysis&logintoken=',
+            url: 'https://www.osisbim.com/teams-data/screen/company/businessAnalysis?logintoken=',
             isNotEncode: true,
           }
         : {
