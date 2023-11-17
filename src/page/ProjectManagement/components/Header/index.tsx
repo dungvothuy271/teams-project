@@ -127,6 +127,7 @@ const ViewChosenBox = memo(({ type = 'view' }: { type?: 'project' | 'view' }) =>
   const ViewShowListModalRef = useRef(null);
   const [urlSearchParams] = useSearchParams();
   const project_name = urlSearchParams.get('project_name');
+  const project_code = urlSearchParams.get('project_code');
   console.log('ViewChosenBox');
   if (type === 'project') {
     return (
@@ -135,9 +136,9 @@ const ViewChosenBox = memo(({ type = 'view' }: { type?: 'project' | 'view' }) =>
           '  flex-auto  cursor-pointer items-center justify-between truncate text-sm text-black   hover:text-[#3395EF]',
         )}
         key="project"
-        title={project_name}
+        title={`${project_name}-${project_code}`}
       >
-        {project_name}
+        {project_name}-{project_code}
       </div>
     );
   }

@@ -6,7 +6,7 @@ interface IRequest {
   <T = any>(url: string): Promise<T>; // 不提供 opts 时，默认使用 'GET' method，并且默认返回 data
 }
 /* 统一封装get请求 */
-export const get = (url: string, params?: any, config?: any) => {
+export const get = (url: string, params?: any, config?: any): Promise<any> => {
   return new Promise((resolve, reject) => {
     requestBase({
       method: 'get',
@@ -24,7 +24,7 @@ export const get = (url: string, params?: any, config?: any) => {
 };
 
 /* 统一封装post请求  */
-export const post = (url: string, data?: any, config?: any) => {
+export const post = (url: string, data?: any, config?: any): Promise<any> => {
   return new Promise((resolve, reject) => {
     requestBase({
       method: 'post',

@@ -7,12 +7,15 @@ import { Descriptions, Form, Select, Spin, Table } from 'antd';
 import { ColumnType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { getTokenUrl } from '../common';
+import contractData from './test.json';
 
 const menuList = [
   { name: '项目立项', key: 'approval' },
   { name: '进度管理', key: 'schedule' },
   { name: '合同管理', key: 'contract' },
 ];
+
+const BLANK_DATE = '0001-01-01T00:00:00Z';
 
 const LeftMenu: React.FC<{ value?: string; onChange?: (v: string) => void }> = memo(
   ({ value, onChange }) => {
@@ -82,16 +85,44 @@ type IComplexItem = {
   data?: Record<string, any>;
   btnList?: IButton[];
   type?: 'table' | 'description';
-  columns?: (ColumnType<Record<string, any>> & { isTime?: boolean })[];
+  columns?: (ColumnType<Record<string, any>> & { isTime?: boolean; isTenThousand?: boolean })[];
   dataSource?: Record<string, any>[];
   items?: {
     key: string;
     label: string;
     render?: (v?: any, data?: Record<string, any>) => React.ReactNode;
     isTime?: boolean;
+    isTenThousand?: boolean;
   }[];
   RightContent?: React.ReactNode;
   rowKey?: string[];
+};
+
+const transData = ({
+  data,
+  key,
+  value,
+  isTime,
+  isTenThousand,
+  render,
+}: Partial<{
+  data: Record<string, any>;
+  value: any;
+  key: string;
+  isTime: boolean;
+  isTenThousand: boolean;
+  render: (v?: any, data?: Record<string, any>) => React.ReactNode;
+}>) => {
+  return (
+    render?.(value, data) ||
+    (isTime &&
+      data?.[key] &&
+      (data?.[key] !== BLANK_DATE ? dayjs(data[key]).format('YYYY-MM-DD') : '-')) ||
+    (isTenThousand &&
+      ((data?.[key] && parseFloat(String(data[key] / 10000)).toFixed(2)) || '0.00')) ||
+    data?.[key] ||
+    '-'
+  );
 };
 
 const ComplexItem = ({
@@ -123,17 +154,13 @@ const ComplexItem = ({
           contentStyle={{ width: '600px' }}
           labelStyle={{ width: '200px' }}
           items={
-            items?.map(({ key, label, render, isTime }) => {
+            items?.map(({ key, label, render, isTime, isTenThousand }) => {
+              // console.log({ data, key });
               return {
                 key,
                 label,
                 children: (
-                  <>
-                    {render?.(data?.[key], data) ||
-                      (isTime && data?.[key]
-                        ? dayjs(data?.[key]).format('YYYY-MM-DD HH:mm:ss')
-                        : data?.[key] || '-')}
-                  </>
+                  <>{transData({ data, key, render, isTime, isTenThousand, value: data?.[key] })}</>
                 ),
               };
             }) || []
@@ -145,20 +172,21 @@ const ComplexItem = ({
           bordered
           rowKey={(item) => rowKey?.map((key) => String(item?.[key] || '')).join(',')}
           columns={
-            columns?.map(({ render, isTime, ...rest }) => ({
+            columns?.map(({ render, isTime, isTenThousand, ...rest }) => ({
               ...rest,
-              ...(isTime
-                ? {
-                    render: (v) => {
-                      if (!v) return '-';
-                      return dayjs(v).format('YYYY-MM-DD HH:mm:ss');
-                    },
-                  }
-                : {
-                    render: (...args) => {
-                      return render?.(...args) || args[0] || '-';
-                    },
-                  }),
+              render: (...args) => {
+                const [value, record] = args;
+                if (render) {
+                  return render?.(...args);
+                }
+                return transData({
+                  data: record,
+                  value,
+                  key: rest.dataIndex as string,
+                  isTime,
+                  isTenThousand,
+                });
+              },
             })) || []
           }
           dataSource={dataSource || []}
@@ -183,6 +211,7 @@ const RightContent = ({ url, data }) => {
     setScheduleIndex(0);
     setContractIndex(0);
   }, [url]);
+  console.log(data);
   if (url === 'approval') {
     return (
       <div className="flex flex-col gap-y-12" key={url}>
@@ -204,7 +233,7 @@ const RightContent = ({ url, data }) => {
                 { key: 'design_phase', label: '设计阶段' },
                 { key: 'project_location', label: '所在区域' },
                 { key: 'project_sname', label: '项目简称' },
-                { key: 'plan_amount', label: '预估合同金额（万元）' },
+                { key: 'plan_amount', label: '预估合同金额（万元）', isTenThousand: true },
                 { key: 'project_level', label: '项目级别' },
                 { key: 'main_dept', label: '主办部门' },
                 { key: 'other_depts', label: '协办部门' },
@@ -218,7 +247,7 @@ const RightContent = ({ url, data }) => {
                 {
                   name: '生产任务下达',
                   key: '1',
-                  url: '  http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=771&logintoken=',
+                  url: '  https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=771&logintoken=',
                 },
               ],
             },
@@ -242,7 +271,7 @@ const RightContent = ({ url, data }) => {
                 {
                   name: '项目人员任命',
                   key: '1',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=988&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=988&logintoken=',
                 },
               ],
             },
@@ -262,11 +291,16 @@ const RightContent = ({ url, data }) => {
               dataSource: data?.['project_schedule_plan'],
               rowKey: ['ProSchedulePlanID'],
               columns: [
-                { dataIndex: 'ProSchedulePlanID', title: '序号' },
+                { dataIndex: 'ProSchedulePlanID', title: '序号', render: (_v, _r, i) => i + 1 },
                 { dataIndex: 'ProjectStage', title: '项目阶段' },
                 { dataIndex: 'ProjectNode', title: '项目节点' },
                 { dataIndex: 'EstiFinishTime', title: '预计完成时间', isTime: true },
-                { dataIndex: 'IsFinish', title: '是否已完成' },
+                {
+                  dataIndex: 'IsFinish',
+                  title: '是否已完成',
+                  render: (_v, data) =>
+                    data?.['ProjectEndDate'] && data.ProjectEndDate !== BLANK_DATE ? '是' : '否',
+                },
                 { dataIndex: 'ProjectEndDate', title: '实际完成时间', isTime: true },
                 { dataIndex: 'ProjectStatus', title: '状态' },
               ],
@@ -274,12 +308,12 @@ const RightContent = ({ url, data }) => {
                 {
                   name: '项目进度计划上报',
                   key: '1',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1119&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1119&logintoken=',
                 },
                 {
                   name: '项目进度变更',
                   key: '2',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=915&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=915&logintoken=',
                 },
               ],
             },
@@ -290,14 +324,14 @@ const RightContent = ({ url, data }) => {
                 {
                   name: '项目执行进度月报',
                   key: '1',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1149&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1149&logintoken=',
                 },
               ],
 
               rowKey: ['ProScheduleID'],
               dataSource: data?.['project_schedule_detail']?.[scheduleIndex]?.projectScheduleDetail,
               columns: [
-                { dataIndex: 'ProScheduleID', title: '序号' },
+                { dataIndex: 'ProScheduleID', title: '序号', render: (_v, _r, i) => i + 1 },
                 { dataIndex: 'FlowStatus', title: '流程状态' },
                 { dataIndex: 'BoeNum', title: '单据编号' },
                 { dataIndex: 'ProjectCharge', title: '项目负责人' },
@@ -341,83 +375,96 @@ const RightContent = ({ url, data }) => {
               type: 'table',
               rowKey: ['cONTRACTAMOUNTY', 'cONTRACTSUREAMOUNT'],
               columns: [
-                { dataIndex: 'cONTRACTAMOUNTY', title: '合同总额（万元）' },
-                { dataIndex: 'cONFIRMINCOMEY', title: '可确认收入（万元）' },
-                { dataIndex: 'cONTRACTSUREAMOUNT', title: '累计已确认收入（万元）' },
-                { dataIndex: 'sURPLUSAMOUNTY', title: '剩余未确认收入（万元）' },
-                { dataIndex: 'hADINVOICEAMOUNT', title: '累计开票（万元）' },
-                { dataIndex: 'hADARRIVALAMOUNT', title: '累计到款（万元）' },
-                { dataIndex: 'iNITCCAMOUNT', title: '应收账款（万元）' },
+                {
+                  dataIndex: 'total_contract_amount',
+                  title: '合同总额（万元）',
+                  isTenThousand: true,
+                },
+                {
+                  dataIndex: 'confirmable_income',
+                  title: '可确认收入（万元）',
+                  isTenThousand: true,
+                },
+                // { dataIndex: 'cONTRACTSUREAMOUNT', title: '累计已确认收入（万元）',isTenThousand:true },
+                // { dataIndex: 'sURPLUSAMOUNTY', title: '剩余未确认收入（万元）',isTenThousand:true },
+                {
+                  dataIndex: 'accumulated_invoicing',
+                  title: '累计开票（万元）',
+                  isTenThousand: true,
+                },
+                {
+                  dataIndex: 'accumulated_payment_received',
+                  title: '累计到款（万元）',
+                  isTenThousand: true,
+                },
+                // { dataIndex: 'iNITCCAMOUNT', title: '应收账款（万元）',isTenThousand:true },
               ],
-              dataSource: (Array.isArray(data) ? data : [])
-                .map((item) => item.cm_contract)
-                .reduce((pre, item) => {
-                  return [
-                    Object.fromEntries(
-                      [
-                        { dataIndex: 'cONTRACTAMOUNTY', title: '合同总额（万元）' },
-                        { dataIndex: 'cONFIRMINCOMEY', title: '可确认收入（万元）' },
-                        { dataIndex: 'cONTRACTSUREAMOUNT', title: '累计已确认收入（万元）' },
-                        { dataIndex: 'sURPLUSAMOUNTY', title: '剩余未确认收入（万元）' },
-                        { dataIndex: 'hADINVOICEAMOUNT', title: '累计开票（万元）' },
-                        { dataIndex: 'hADARRIVALAMOUNT', title: '累计到款（万元）' },
-                        { dataIndex: 'iNITCCAMOUNT', title: '应收账款（万元）' },
-                      ].map(({ dataIndex }) => [
-                        dataIndex,
-                        (pre?.[0]?.[dataIndex] || 0) + (item?.[dataIndex] || 0),
-                      ]),
-                    ),
-                  ];
-                }, []),
+              dataSource: [data],
             },
             {
               title: '项目合同列表',
               type: 'table',
-              rowKey: ['contractCityCode', 'cONTRACTTYPE'],
+              rowKey: ['cONTRACTCODE', 'cONTRACTTYPE'],
               columns: [
                 { dataIndex: 'index', title: '序号', render: (_v, _r, i) => i + 1 },
                 { dataIndex: 'cONTRACTTYPE', title: '合同类型' },
-                { dataIndex: 'contractCityCode', title: '合同编号' },
+                { dataIndex: 'cONTRACTCODE', title: '合同编号' },
                 { dataIndex: 'cONTRACTNAME', title: '合同名称' },
                 { dataIndex: 'cONTRACTSTATUS', title: '合同状态' },
               ],
-              dataSource: (Array.isArray(data) ? data : []).map((item) => item.cm_contract),
+              dataSource: data?.project_contract_data_group?.map((item) => item.cm_contract) || [],
             },
             {
               title: '合同详情及履约情况',
               subTitle: '合同信息',
               type: 'description',
               items: [
-                { key: 'notFound2', label: '是否推送集团' },
+                {
+                  key: 'conMainCode1',
+                  label: '是否推送集团',
+                  render: (_v, data) => {
+                    return !!data?.conMainCode?.length ? '是' : '否';
+                  },
+                },
                 { key: 'fLOWSTATUS', label: '流程状态' },
                 { key: 'bOENUM', label: '单据编号' },
                 { key: 'cREATEYEAR', label: '年份' },
                 { key: 'cONTRACTTYPE', label: '合同类型' },
                 { key: 'cONTRACTCODE', label: '合同编号' },
                 { key: 'cONTRACTNAME', label: '合同名称' },
-                { key: 'cONTRACTAMOUNTY', label: '合同总金额（万元）' },
-                { key: 'nOTAXAMOUNT', label: '不含税合同金额（万元）' },
-                { key: 'pARTYAAMOUNTY', label: '甲方支付费（万元）' },
+                { key: 'cONTRACTAMOUNTY', label: '合同总金额（万元）', isTenThousand: true },
+                { key: 'nOTAXAMOUNT', label: '不含税合同金额（万元）', isTenThousand: true },
+                { key: 'pARTYAAMOUNTY', label: '甲方支付费（万元）', isTenThousand: true },
                 { key: 'cUSTOMERNAME', label: '委托单位' },
-                { key: 'cONFIRMINCOMEY', label: '合同可确认总收入（万元）' },
-                { key: 'oPERATIONTYPENAME', label: '业务类型' },
+                { key: 'cONFIRMINCOMEY', label: '合同可确认总收入（万元）', isTenThousand: true },
+                { key: 'bUSINESSTYPE', label: '业务类型' },
                 { key: 'eNGINEERTYPE', label: '工程类型' },
                 { key: 'pROVINCE', label: '工程所在省份' },
                 { key: 'mAINDEPT', label: '主办部门' },
                 { key: 'cONSTARTDATE', label: '合同开始日期', isTime: true },
                 { key: 'cONENDDATE', label: '合同完工日期', isTime: true },
-                { key: 'yNBUDGET', label: '是否预算' },
+                { key: 'yNBUDGET', label: '是否预算', render: (v) => (!v ? '否' : v) },
                 { key: 'cONTRACTLANG', label: '合同语言' },
                 { key: 'yNGROUPUNIT', label: '是否集团内部单位' },
-                { key: 'conStatus', label: '合同状态' },
-                { key: 'yNSEAL', label: '是否盖章' },
+                { key: 'cONTRACTSTATUS', label: '合同状态' },
+                {
+                  key: 'yNSEAL',
+                  label: '是否盖章',
+                  render: (_v, data) =>
+                    data?.['sEALDATE'] && data.sEALDATE !== BLANK_DATE ? '是' : '否',
+                },
                 { key: 'sEALDATE', label: '盖章日期', isTime: true },
-                { key: 'yNARCH', label: '是否归档' },
+                {
+                  key: 'yNARCH',
+                  label: '是否归档',
+                  render: (_v, data) =>
+                    data?.['aRCHDATE'] && data.aRCHDATE !== BLANK_DATE ? '是' : '否',
+                },
                 { key: 'aRCHDATE', label: '归档日期', isTime: true },
-                { key: 'notFound', label: '集团合同类型编号' },
-                { key: 'notFound1', label: '集团合同编号' },
+                { key: 'conMainTypeCode', label: '集团合同类型编号' },
+                { key: 'conMainCode', label: '集团合同编码' },
               ],
-              data: (Array.isArray(data) ? data : [])?.[contractIndex]?.cm_contract,
+              data: data?.project_contract_data_group?.[contractIndex]?.cm_contract || {},
               RightContent: (
                 <div className="flex items-center gap-x-2">
                   <div>合同编号</div>
@@ -425,9 +472,10 @@ const RightContent = ({ url, data }) => {
                     style={{ width: '200px' }}
                     onChange={(index) => {
                       setContractIndex(index);
+                      console.log({ data, contractIndex });
                     }}
                     options={
-                      (Array.isArray(data) ? data : undefined)?.map?.(
+                      data?.project_contract_data_group?.map?.(
                         (item: { contract_code: string }, index: number) => ({
                           value: index,
                           label: `${item.contract_code || '-'}`,
@@ -443,39 +491,39 @@ const RightContent = ({ url, data }) => {
               subTitle: '合同履约',
               type: 'description',
               items: [
-                { key: 'cONFIRMINCOMEY', label: '可确认收入（万元）' },
-                { key: 'cONTRACTSUREAMOUNT', label: '累计已确认收入（万元）' },
-                { key: 'sURPLUSAMOUNTY', label: '剩余未确认收入（万元）' },
-                { key: 'hADINVOICEAMOUNT', label: '累计开票（万元）' },
-                { key: 'hADARRIVALAMOUNT', label: '累计到款（万元）' },
-                { key: 'iNITCCAMOUNT', label: '应收账款（万元）' },
+                { key: 'cONFIRMINCOMEY', label: '可确认收入（万元）', isTenThousand: true },
+                { key: 'cONTRACTSUREAMOUNT', label: '累计已确认收入（万元）', isTenThousand: true },
+                { key: 'sURPLUSAMOUNTY', label: '剩余未确认收入（万元）', isTenThousand: true },
+                { key: 'hADINVOICEAMOUNT', label: '累计开票（万元）', isTenThousand: true },
+                { key: 'hADARRIVALAMOUNT', label: '累计到款（万元）', isTenThousand: true },
+                { key: 'iNITCCAMOUNT', label: '应收账款（万元）', isTenThousand: true },
               ],
-              data: (Array.isArray(data) ? data : [])?.[contractIndex]?.cm_contract,
+              data: data?.project_contract_data_group?.[contractIndex]?.cm_contract || {},
               btnList: [
                 {
                   name: '合同信息',
                   key: '1',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=756&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=756&logintoken=',
                 },
                 {
                   name: '合同信息变更',
                   key: '2',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1104&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1104&logintoken=',
                 },
                 {
                   name: '收入成本确认',
                   key: '3',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1027&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1027&logintoken=',
                 },
                 {
                   name: '合同开票',
                   key: '4',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=842&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=842&logintoken=',
                 },
                 {
                   name: '合同到款',
                   key: '5',
-                  url: 'http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=845&logintoken=',
+                  url: 'https://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=845&logintoken=',
                 },
               ],
             },
@@ -515,7 +563,9 @@ const ProjectManagementProcess = () => {
             : params;
         },
         transform: (values, { params }) => {
-          setData(values || (params.url === 'contract' ? [] : {}));
+          setData(values || {});
+          console.log({ contractData });
+          // if (params.url === 'contract') setData(contractData.data);
           return {};
         },
         isNotToSetValues: true,

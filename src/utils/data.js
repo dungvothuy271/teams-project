@@ -1,7 +1,5 @@
-import {
-  postWorkTimeList,
-} from '../API/api';
-const filePath = "https://public.osisbim.com/";
+import { postWorkTimeList } from '../API/api';
+export const filePath = 'https://public.osisbim.com/';
 
 // let saveColumnsData = null
 
@@ -44,24 +42,26 @@ export const getColumns = (isWeek, weekDefaultOption) =>
       disabled: false,
       options: async (val) => {
         if (val) {
-          const params = val ? { key: val } : { key: "" }
+          const params = val ? { key: val } : { key: '' };
           const res = await postWorkTimeList(params);
           const data = res.data;
-          const options = []
+          const options = [];
           data.map((item) => {
             if (item.name) {
               options.push({
                 label: item.name,
                 value: item.project_taskid,
                 avatar: item.project_type_avatar ? filePath + item.project_type_avatar : null,
-                tag: item.current_user_role_name ? [{ text: item.current_user_role_name, color: item.color }] : null,
-              })
+                tag: item.current_user_role_name
+                  ? [{ text: item.current_user_role_name, color: item.color }]
+                  : null,
+              });
             }
           });
-          console.log("defaultOptiondefaultOptiondefaultOption", options, weekDefaultOption, val)
-          return options
+          console.log('defaultOptiondefaultOptiondefaultOption', options, weekDefaultOption, val);
+          return options;
         } else {
-          return weekDefaultOption
+          return weekDefaultOption;
         }
       },
     },
@@ -118,7 +118,7 @@ export const getColumns = (isWeek, weekDefaultOption) =>
         {
           value: '间接',
           label: '间接工作：沟通、协调、管理等',
-        }
+        },
       ],
     },
     {
@@ -181,7 +181,7 @@ export const getColumns = (isWeek, weekDefaultOption) =>
   ].filter(Boolean);
 
 export const getWeekColumns = (weekDefaultOption) => {
-  console.log('走了初始化')
+  console.log('走了初始化');
   return getColumns(true, weekDefaultOption);
 };
 export const getDayColumns = (weekDefaultOption) => {

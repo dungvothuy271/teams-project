@@ -63,7 +63,7 @@ export function getWeekOfMonth(d) {
   }
   if (week !== 7) {
     date = date.setDate(date.getDate() + (7 - week));
-    date=new Date(date);
+    date = new Date(date);
   }
 
   let config = {
@@ -179,12 +179,24 @@ export const validateData = (data, beforeValidate) => {
   return true;
 };
 
-export function getInformationMenu(){
-  const token = JSON.parse(localStorage.getItem('token') || '{}')
-  return JSON.parse(localStorage.getItem(`${token.uid  }_informationMenu`) || '{}')
+export function getInformationMenu() {
+  const token = JSON.parse(localStorage.getItem('token') || '{}');
+  return JSON.parse(localStorage.getItem(`${token.uid}_informationMenu`) || '{}');
 }
 
-export function setInformationMenu(obj){
-  const token = JSON.parse(localStorage.getItem('token') || '{}')
-  return localStorage.setItem(`${token.uid  }_informationMenu`, JSON.stringify(obj))
+export function setInformationMenu(obj) {
+  const token = JSON.parse(localStorage.getItem('token') || '{}');
+  return localStorage.setItem(`${token.uid}_informationMenu`, JSON.stringify(obj));
 }
+
+export const useDebounce = (func, delay) => {
+  let timeout;
+  return (...param) => {
+    if (timeout) {
+      clearTimeout(timeout);
+    }
+    timeout = setTimeout(() => {
+      func(...param);
+    }, delay);
+  };
+};
