@@ -5,10 +5,10 @@ const Home = () => {
   return (
     <div className="h-full">
       <Frame
-        title="项目级"
+        title="部门级"
         key="ProjectHome"
         src="https://public.osisbim.com/0000796d005217695edb8c0df10628fe/02_01.png"
-        url="https://www.osisbim.com/teams-data/screen/company/businessAnalysis?logintoken="
+        url="http://oa.hpdi.com.cn/teamsmenusnt.html?platform=pc&menuId=1448&logintoken="
       ></Frame>
     </div>
   );
