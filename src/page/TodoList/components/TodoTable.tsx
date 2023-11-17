@@ -53,6 +53,8 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
 
   const [typeModalVisible, setTypeModalVisible] = useState(false);
   const [statusModalVisible, setStatusModalVisible] = useState(false);
+  const [searchModalVisible, setSearchModalVisible] = useState(false);
+  const [searchResult, setSearchResult] = useState([]);
 
   // useEffect(() => {
   //   setStatus('全部');
@@ -198,7 +200,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
               <img src={arrow_down} className={statusModalVisible ? styles.open : null} />
             </li>
             <li>
-              <Button type="link">
+              <Button type="link" onClick={() => setSearchModalVisible(true)}>
                 <img src={search_icon02} />
                 <span>查询</span>
               </Button>
@@ -418,6 +420,41 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     );
   };
 
+  const renderSearchModal = () => {
+    return (
+      <div className={classNames(styles.searchModal, {[styles.visible]: searchModalVisible})}>
+        <div
+          className={styles.statusBar}
+        ></div>
+        <div className={styles.inputWrapper}>
+          <div className={styles.close} onClick={() => setSearchModalVisible(false)}>
+            <img src={arrow_left} />
+          </div>
+          <Search
+            placeholder="在系统中搜索"
+            allowClear
+            enterButton="搜索"
+            size="large"
+            onChange={onChangeKeyword}
+            onSearch={queryTodoList}
+          />
+        </div>
+        <div className={styles.list}>
+          <InfiniteScroll
+            className={styles.scrollList}
+            pageStart={0}
+            initialLoad={false}
+            useWindow={false}
+            loadMore={loadMore}
+            hasMore={hasMore}
+          >
+            {renderTable()}
+          </InfiniteScroll>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className={styles.container}>
       {renderHeader()}
@@ -440,6 +477,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       {renderFooter()}
       {renderTypeOptionsModal()}
       {renderStatusOptionsModal()}
+      {renderSearchModal()}
     </div>
   );
 };
