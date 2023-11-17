@@ -28,9 +28,10 @@ const { Search } = Input;
 
 interface IProps {
   isMobile: boolean;
+  updatePageInfo: (menu_id: string, total: number) => void;
 }
 
-const TodoTable = ({ isMobile }: IProps) => {
+const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const dispatch = useDispatch();
 
   const currentTab = useSelector(getCurrentTab);
@@ -69,7 +70,7 @@ const TodoTable = ({ isMobile }: IProps) => {
   }, [currentMenu, type, status, keyword, pageNum, pageSize]);
 
   const initData = async () => {
-    const typeRes = await getTypeList(currentMenu.key);
+    const typeRes = await getTypeList(currentMenu.key, currentTab);
     const statusRes = await getStatusList(currentMenu.key);
     setKeyword('');
     setPageNum(1);
@@ -94,6 +95,7 @@ const TodoTable = ({ isMobile }: IProps) => {
       setList(res.data.res);
       setPageInfo(res.data.index);
       setHasMore(res.data.res.length === pageSize);
+      updatePageInfo(params.menu_id, res.data.index.total);
     } catch (err) {
       console.log(err);
     } finally {

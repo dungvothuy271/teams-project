@@ -16,8 +16,8 @@ export const getMenuList = (is_completed?: string) => {
 };
 
 // 获取系统类型
-export const getTypeList = (menu_id?: string) => {
-  return get('/todoList/type/list', { menu_id });
+export const getTypeList = (menu_id?: string, is_completed?: string) => {
+  return get('/todoList/type/list', { menu_id, is_completed });
 };
 
 // 获取待办状态

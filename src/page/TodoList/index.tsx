@@ -115,6 +115,16 @@ const TodoList = () => {
     [],
   );
 
+  const updatePageInfo = (menu_id: string, total: number) => {
+    const newMenus = JSON.parse(JSON.stringify(menus));
+    newMenus.forEach(item => {
+      if (item.key === menu_id) {
+        item.todo_num = total;
+      }
+    })
+    setMenus(newMenus);
+  };
+
   const logout = () => {
     dispatch(updateUserInfo(null));
     removeToken();
@@ -236,7 +246,7 @@ const TodoList = () => {
         {showHeader && renderSlider()}
         {menus.length ? (
           <div className={styles.container}>
-            <TodoTable isMobile={isMobile} />
+            <TodoTable isMobile={isMobile} updatePageInfo={updatePageInfo} />
           </div>
         ) : (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} style={{ width: '100%' }} />
