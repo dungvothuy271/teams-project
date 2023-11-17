@@ -421,7 +421,8 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   return (
     <div className={styles.container}>
       {renderHeader()}
-      {isMobile ? (
+      <div className={styles.content}>
+        {isMobile ? (
         <InfiniteScroll
           className={styles.scrollList}
           pageStart={0}
@@ -435,6 +436,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       ) : (
         renderTable()
       )}
+      </div>
       {renderFooter()}
       {renderTypeOptionsModal()}
       {renderStatusOptionsModal()}
