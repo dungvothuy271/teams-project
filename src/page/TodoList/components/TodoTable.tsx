@@ -28,9 +28,10 @@ const { Search } = Input;
 
 interface IProps {
   isMobile: boolean;
+  updatePageInfo: (menu_id: string, total: number) => void;
 }
 
-const TodoTable = ({ isMobile }: IProps) => {
+const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const dispatch = useDispatch();
 
   const currentTab = useSelector(getCurrentTab);
@@ -52,6 +53,8 @@ const TodoTable = ({ isMobile }: IProps) => {
 
   const [typeModalVisible, setTypeModalVisible] = useState(false);
   const [statusModalVisible, setStatusModalVisible] = useState(false);
+  const [searchModalVisible, setSearchModalVisible] = useState(false);
+  const [searchResult, setSearchResult] = useState([]);
 
   // useEffect(() => {
   //   setStatus('全部');
@@ -69,7 +72,7 @@ const TodoTable = ({ isMobile }: IProps) => {
   }, [currentMenu, type, status, keyword, pageNum, pageSize]);
 
   const initData = async () => {
-    const typeRes = await getTypeList(currentMenu.key);
+    const typeRes = await getTypeList(currentMenu.key, currentTab);
     const statusRes = await getStatusList(currentMenu.key);
     setKeyword('');
     setPageNum(1);
@@ -94,6 +97,7 @@ const TodoTable = ({ isMobile }: IProps) => {
       setList(res.data.res);
       setPageInfo(res.data.index);
       setHasMore(res.data.res.length === pageSize);
+      updatePageInfo(params.menu_id, res.data.index.total);
     } catch (err) {
       console.log(err);
     } finally {
@@ -196,7 +200,7 @@ const TodoTable = ({ isMobile }: IProps) => {
               <img src={arrow_down} className={statusModalVisible ? styles.open : null} />
             </li>
             <li>
-              <Button type="link">
+              <Button type="link" onClick={() => setSearchModalVisible(true)}>
                 <img src={search_icon02} />
                 <span>查询</span>
               </Button>
@@ -416,10 +420,46 @@ const TodoTable = ({ isMobile }: IProps) => {
     );
   };
 
+  const renderSearchModal = () => {
+    return (
+      <div className={classNames(styles.searchModal, {[styles.visible]: searchModalVisible})}>
+        <div
+          className={styles.statusBar}
+        ></div>
+        <div className={styles.inputWrapper}>
+          <div className={styles.close} onClick={() => setSearchModalVisible(false)}>
+            <img src={arrow_left} />
+          </div>
+          <Search
+            placeholder="在系统中搜索"
+            allowClear
+            enterButton="搜索"
+            size="large"
+            onChange={onChangeKeyword}
+            onSearch={queryTodoList}
+          />
+        </div>
+        <div className={styles.list}>
+          <InfiniteScroll
+            className={styles.scrollList}
+            pageStart={0}
+            initialLoad={false}
+            useWindow={false}
+            loadMore={loadMore}
+            hasMore={hasMore}
+          >
+            {renderTable()}
+          </InfiniteScroll>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className={styles.container}>
       {renderHeader()}
-      {isMobile ? (
+      <div className={styles.content}>
+        {isMobile ? (
         <InfiniteScroll
           className={styles.scrollList}
           pageStart={0}
@@ -433,9 +473,11 @@ const TodoTable = ({ isMobile }: IProps) => {
       ) : (
         renderTable()
       )}
+      </div>
       {renderFooter()}
       {renderTypeOptionsModal()}
       {renderStatusOptionsModal()}
+      {renderSearchModal()}
     </div>
   );
 };

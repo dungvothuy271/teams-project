@@ -134,6 +134,7 @@
     align-items: center;
     justify-content: center;
     flex: 1;
+    padding-top: 240px;
     &.mobile {
       padding-top: 120px;
     }
@@ -149,12 +150,17 @@
     }
   }
 
-  .scrollList {
-    flex: 1;
+  .content {
     position: relative;
     z-index: 1;
     overflow-y: auto;
   }
+  // .scrollList {
+  //   flex: 1;
+  //   position: relative;
+  //   z-index: 1;
+  //   overflow-y: auto;
+  // }
   .table {
     flex: 1;
     padding: 0 24px;
@@ -285,7 +291,7 @@
           align-items: center;
           justify-content: space-between;
           height: 48px;
-          padding: 0 12px;
+          padding: 0 16px;
           img {
             width: 24px;
             height: 24px;
@@ -300,6 +306,75 @@
     .bg {
       flex: 1;
       background: rgba(0, 0, 0, 0.3);
+    }
+  }
+
+
+  .searchModal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    opacity: 0;
+    transition: all 0.3s;
+
+    &.visible {
+      opacity: 1;
+      z-index: 99;
+    }
+
+    .statusBar {
+      height: calc(constant(safe-area-inset-top) + 44px);
+      height: calc(env(safe-area-inset-top) + 44px);
+    }
+    .inputWrapper {
+      height: 52px;
+      padding-right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      .close {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        img {
+          width: 24px;
+          height: 24px;
+        }
+      }
+      :global {
+        :where(.css-dev-only-do-not-override-c5acp8).ant-input-affix-wrapper {
+          border-color: #007AEB;
+        }
+        :where(.css-dev-only-do-not-override-c5acp8).ant-btn-primary {
+          background: #007AEB;
+        }
+        .ant-input-search :where(.css-dev-only-do-not-override-c5acp8).ant-input-group .ant-input-affix-wrapper:not(:last-child) {
+          border-start-start-radius: 4px;
+          border-end-start-radius: 4px;
+        }
+        :where(.css-dev-only-do-not-override-c5acp8).ant-input-search >.ant-input-group >.ant-input-group-addon:last-child .ant-input-search-button {
+          border-start-end-radius: 4px;
+          border-end-end-radius: 4px;
+        }
+      }
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow-y: auto;
+      background: #fff;
     }
   }
 }
