@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Button, Input, Select, Pagination, message } from 'antd';
-import { CheckOutlined } from '@ant-design/icons';
+import { CheckOutlined, SearchOutlined } from '@ant-design/icons';
 import InfiniteScroll from 'react-infinite-scroller';
 import {
   getCurrentTab,
@@ -11,15 +11,18 @@ import {
 } from 'src/features/global/globalSlice';
 import { STATUS_MAP } from '../constants';
 import { getTodoList, getTypeList, getStatusList } from 'src/API/todoList';
+import { useDebounce } from 'src/utils';
 import styles from './TodoTable.less';
 
 import arrow_down from 'src/assets/icons/arrow_down.png';
-import arrow_left from 'src/assets/icons/arrow_left.png';
+// import arrow_left from 'src/assets/icons/arrow_left.png';
 import selected_icon from 'src/assets/icons/selected.png';
 import search_icon from 'src/assets/icons/search.png';
 import search_icon02 from 'src/assets/icons/search02.png';
+import search_icon03 from 'src/assets/icons/search03.png';
 import jump_icon from 'src/assets/icons/jump.png';
 import jump_icon02 from 'src/assets/icons/jump02.png';
+import close_icon from 'src/assets/icons/close.png';
 import empty_img from 'src/assets/image/none.png';
 import classNames from 'classnames';
 
@@ -37,6 +40,8 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const currentTab = useSelector(getCurrentTab);
   const currentMenu = useSelector(getCurrentMenu);
   const globalLoading = useSelector(getGlobalLoading);
+
+  const inputRef = useRef(null);
 
   let timer;
 
@@ -67,9 +72,20 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   }, [currentMenu]);
 
   useEffect(() => {
+    if (isMobile && keyword) {
+      return;
+    }
     dispatch(changeGlobalLoading(true));
     queryTodoList();
   }, [currentMenu, type, status, keyword, pageNum, pageSize]);
+
+  // useEffect(() => {
+  //   if (isMobile) {
+  //     return;
+  //   }
+  //   dispatch(changeGlobalLoading(true));
+  //   queryTodoList();
+  // }, [keyword]);
 
   const initData = async () => {
     const typeRes = await getTypeList(currentMenu.key, currentTab);
@@ -102,6 +118,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       console.log(err);
     } finally {
       dispatch(changeGlobalLoading(false));
+      setSearchModalVisible(false);
     }
   };
 
@@ -141,16 +158,31 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   };
 
   const onChangeKeyword = (e) => {
+    setKeyword(e.target.value);
+    // if (timer) {
+    //   clearTimeout(timer);
+    // }
+    // timer = setTimeout(() => {
+    //   setKeyword(e.target.value);
+    // }, 1000);
+  };
+
+  const onChangeKeywordMobile = (e) => {
+    const value = e.target.value;
+    setKeyword(value);
     if (timer) {
       clearTimeout(timer);
     }
     timer = setTimeout(() => {
-      setKeyword(e.target.value);
+      !value && queryTodoList();
     }, 1000);
-  };
+  }
 
   const handleClickItem = useCallback(
     (item: any) => () => {
+      if (currentMenu.label === '协同待办') {
+        return;
+      }
       window.open(currentMenu.link);
     },
     [],
@@ -260,7 +292,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
                 return (
                   <Option value={item.value} label={item.label} key={`${item.value}_${index}`}>
                     <span>{item.label}</span>
-                    {item.value === type && <CheckOutlined style={{ color: '#007AEB' }} />}
+                    {item.value === status && <CheckOutlined style={{ color: '#007AEB' }} />}
                   </Option>
                 );
               })}
@@ -268,7 +300,10 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
           </li>
           <li>
             <Input
+              // value={keyword}
+              ref={inputRef}
               style={{ width: 208 }}
+              allowClear
               prefix={<img src={search_icon} width={16} height={16} alt="search" />}
               placeholder="搜索"
               onChange={onChangeKeyword}
@@ -329,19 +364,23 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   };
 
   const renderFooter = () => {
-    if (isMobile || !list.length) {
+    if (isMobile) {
       return null;
     }
     return (
       <div className={styles.footer}>
-        <Pagination
-          showTotal={() => `共${pageInfo.total}项`}
-          showSizeChanger
-          showQuickJumper
-          current={pageNum}
-          total={pageInfo.total}
-          onChange={onChangePage}
-        />
+        {
+          Boolean(list.length) && (
+            <Pagination
+              showTotal={() => `共${pageInfo.total}项`}
+              showSizeChanger
+              showQuickJumper
+              current={pageNum}
+              total={pageInfo.total}
+              onChange={onChangePage}
+            />
+          )
+        }
       </div>
     );
   };
@@ -401,7 +440,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             {statusOptions.map((item, index) => (
               <li
                 key={`${item.value}_${index}`}
-                className={item.value === type ? styles.active : null}
+                className={item.value === status ? styles.active : null}
                 onClick={() => selectStatusOptions(item.value)}
               >
                 <span className={styles.label}>{item.label}</span>
@@ -425,32 +464,38 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       <div className={classNames(styles.searchModal, {[styles.visible]: searchModalVisible})}>
         <div
           className={styles.statusBar}
+          onClick={() => {
+            setSearchModalVisible(false);
+          }}
         ></div>
         <div className={styles.inputWrapper}>
-          <div className={styles.close} onClick={() => setSearchModalVisible(false)}>
-            <img src={arrow_left} />
-          </div>
-          <Search
-            placeholder="在系统中搜索"
+          <Input
+            // value={keyword}
+            ref={inputRef}
+            placeholder="在以上条件中查询"
             allowClear
-            enterButton="搜索"
             size="large"
-            onChange={onChangeKeyword}
-            onSearch={queryTodoList}
+            prefix={<img src={search_icon} width={16} height={16} />}
+            // suffix={<img src={close_icon} width={16} height={16} />}
+            onChange={onChangeKeywordMobile}
           />
-        </div>
-        <div className={styles.list}>
-          <InfiniteScroll
-            className={styles.scrollList}
-            pageStart={0}
-            initialLoad={false}
-            useWindow={false}
-            loadMore={loadMore}
-            hasMore={hasMore}
+          <Button
+            type="primary"
+            size="large"
+            block
+            disabled={!keyword}
+            icon={<img src={search_icon03} width={16} height={16} />}
+            onClick={queryTodoList}
           >
-            {renderTable()}
-          </InfiniteScroll>
+            搜索
+          </Button>
         </div>
+        <div
+          className={styles.bg}
+          onClick={() => {
+            setSearchModalVisible(false);
+          }}
+        ></div>
       </div>
     )
   }

@@ -151,6 +151,7 @@
   }
 
   .content {
+    flex: 1;
     position: relative;
     z-index: 1;
     overflow-y: auto;
@@ -331,13 +332,13 @@
     }
 
     .statusBar {
-      height: calc(constant(safe-area-inset-top) + 44px);
-      height: calc(env(safe-area-inset-top) + 44px);
+      height: calc(constant(safe-area-inset-top) + 156px);
+      height: calc(env(safe-area-inset-top) + 156px);
     }
     .inputWrapper {
-      height: 52px;
-      padding-right: 16px;
+      padding: 0 16px 16px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: space-between;
       background: #fff;
@@ -353,28 +354,27 @@
         }
       }
       :global {
-        :where(.css-dev-only-do-not-override-c5acp8).ant-input-affix-wrapper {
-          border-color: #007AEB;
+        .ant-input-affix-wrapper-lg {
+          border-radius: 4px;
         }
-        :where(.css-dev-only-do-not-override-c5acp8).ant-btn-primary {
-          background: #007AEB;
+        .ant-btn {
+          margin-top: 16px;
+          height: 44px;
+          border-radius: 4px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
-        .ant-input-search :where(.css-dev-only-do-not-override-c5acp8).ant-input-group .ant-input-affix-wrapper:not(:last-child) {
-          border-start-start-radius: 4px;
-          border-end-start-radius: 4px;
-        }
-        :where(.css-dev-only-do-not-override-c5acp8).ant-input-search >.ant-input-group >.ant-input-group-addon:last-child .ant-input-search-button {
-          border-start-end-radius: 4px;
-          border-end-end-radius: 4px;
+        .ant-btn-primary:disabled {
+          color: #fff;
+          background-color: #99C9F7;
+          border-color: #99C9F7;
         }
       }
     }
-    .list {
-      display: flex;
-      flex-direction: column;
+    .bg {
       flex: 1;
-      overflow-y: auto;
-      background: #fff;
+      background: rgba(0, 0, 0, 0.3);
     }
   }
 }
