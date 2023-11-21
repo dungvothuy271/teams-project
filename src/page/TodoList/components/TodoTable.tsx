@@ -23,6 +23,7 @@ import search_icon03 from 'src/assets/icons/search03.png';
 import jump_icon from 'src/assets/icons/jump.png';
 import jump_icon02 from 'src/assets/icons/jump02.png';
 import close_icon from 'src/assets/icons/close.png';
+import warning_icon from 'src/assets/icons/warning_icon.png';
 import empty_img from 'src/assets/image/none.png';
 import classNames from 'classnames';
 
@@ -40,6 +41,8 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const currentTab = useSelector(getCurrentTab);
   const currentMenu = useSelector(getCurrentMenu);
   const globalLoading = useSelector(getGlobalLoading);
+
+  const [messageApi, contextHolder] = message.useMessage();
 
   const inputRef = useRef(null);
 
@@ -60,6 +63,8 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const [statusModalVisible, setStatusModalVisible] = useState(false);
   const [searchModalVisible, setSearchModalVisible] = useState(false);
   const [searchResult, setSearchResult] = useState([]);
+
+  const [messageVisible, setMessageVisible] = useState(false);
 
   // useEffect(() => {
   //   setStatus('全部');
@@ -180,10 +185,18 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
 
   const handleClickItem = useCallback(
     (item: any) => () => {
+      // 协同待办
       if (currentMenu.label === '协同待办') {
+        messageApi.open({
+          type: 'warning',
+          content: '该平台暂不支持跳转，请使用「协同设计平台」查看详情',
+          style: {
+            marginTop: '60px',
+          },
+        });
         return;
       }
-      // window.open(currentMenu.link);
+      setMessageVisible(true);
     },
     [],
   );
@@ -311,7 +324,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             />
           </li>
           {currentMenu.key === '1' && (
-            <li>
+            <li className={styles.todoBtn}>
               <Button
                 type="primary"
                 ghost
@@ -320,6 +333,15 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
               >
                 去处理
               </Button>
+              <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
+                <p className={styles.p1}>
+                  <img src={warning_icon} width={16} height={16} />
+                  <span>请点击此处「去处理」按钮，查看详情</span>
+                </p>
+                <p className={styles.p2}>
+                  <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
+                </p>
+              </div>
             </li>
           )}
         </ul>
@@ -524,6 +546,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       {renderTypeOptionsModal()}
       {renderStatusOptionsModal()}
       {renderSearchModal()}
+      {contextHolder}
     </div>
   );
 };
