@@ -35,7 +35,7 @@ export const useMobile = () => {
   const [open, setOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    setIsMobile(['xs', 'sm'].includes(colSize));
+    setIsMobile(['xs', 'sm', 'md'].includes(colSize));
   }, [colSize]);
   const changeOpen = (status: boolean) => {
     setOpen(status);
@@ -118,13 +118,13 @@ const TodoList = () => {
   );
 
   const updatePageInfo = (menu_id: string, total: number) => {
-    const newMenus = JSON.parse(JSON.stringify(menus));
-    newMenus.forEach(item => {
-      if (item.key === menu_id) {
-        item.todo_num = total;
-      }
-    })
-    setMenus(newMenus);
+    // const newMenus = JSON.parse(JSON.stringify(menus));
+    // newMenus.forEach(item => {
+    //   if (item.key === menu_id) {
+    //     item.todo_num = total;
+    //   }
+    // })
+    // setMenus(newMenus);
   };
 
   const toggleMenuOpen = () => {
