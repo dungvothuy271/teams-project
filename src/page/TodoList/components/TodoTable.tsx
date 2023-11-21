@@ -77,7 +77,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }
     dispatch(changeGlobalLoading(true));
     queryTodoList();
-  }, [currentMenu, type, status, keyword, pageNum, pageSize]);
+  }, [currentMenu, type, status, pageNum, pageSize]);
 
   // useEffect(() => {
   //   if (isMobile) {
@@ -183,7 +183,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       if (currentMenu.label === '协同待办') {
         return;
       }
-      window.open(currentMenu.link);
+      // window.open(currentMenu.link);
     },
     [],
   );
@@ -300,13 +300,14 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
           </li>
           <li>
             <Input
-              // value={keyword}
+              value={keyword}
               ref={inputRef}
               style={{ width: 208 }}
               allowClear
               prefix={<img src={search_icon} width={16} height={16} alt="search" />}
               placeholder="搜索"
               onChange={onChangeKeyword}
+              onPressEnter={queryTodoList}
             />
           </li>
           {currentMenu.key === '1' && (
@@ -470,7 +471,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
         ></div>
         <div className={styles.inputWrapper}>
           <Input
-            // value={keyword}
+            value={keyword}
             ref={inputRef}
             placeholder="在以上条件中查询"
             allowClear
