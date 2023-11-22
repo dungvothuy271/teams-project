@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Button, Input, Select, Pagination, message } from 'antd';
+import { Row, Col, Button, Input, Select, Pagination, message } from 'antd';
 import { CheckOutlined } from '@ant-design/icons';
 import InfiniteScroll from 'react-infinite-scroller';
 import {
@@ -14,17 +14,19 @@ import { getTodoList, getTypeList, getStatusList } from 'src/API/todoList';
 import styles from './TodoTable.less';
 
 import arrow_down from 'src/assets/icons/arrow_down.png';
-import arrow_left from 'src/assets/icons/arrow_left.png';
+// import arrow_left from 'src/assets/icons/arrow_left.png';
 import selected_icon from 'src/assets/icons/selected.png';
 import search_icon from 'src/assets/icons/search.png';
 import search_icon02 from 'src/assets/icons/search02.png';
+import search_icon03 from 'src/assets/icons/search03.png';
 import jump_icon from 'src/assets/icons/jump.png';
 import jump_icon02 from 'src/assets/icons/jump02.png';
+import close_icon from 'src/assets/icons/close.png';
+import warning_icon from 'src/assets/icons/warning_icon.png';
 import empty_img from 'src/assets/image/none.png';
 import classNames from 'classnames';
 
 const { Option } = Select;
-const { Search } = Input;
 
 interface IProps {
   isMobile: boolean;
@@ -37,6 +39,10 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const currentTab = useSelector(getCurrentTab);
   const currentMenu = useSelector(getCurrentMenu);
   const globalLoading = useSelector(getGlobalLoading);
+
+  const [messageApi, contextHolder] = message.useMessage();
+
+  const inputRef = useRef(null);
 
   let timer;
 
@@ -54,24 +60,19 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const [typeModalVisible, setTypeModalVisible] = useState(false);
   const [statusModalVisible, setStatusModalVisible] = useState(false);
   const [searchModalVisible, setSearchModalVisible] = useState(false);
-  const [searchResult, setSearchResult] = useState([]);
 
-  // useEffect(() => {
-  //   setStatus('全部');
-  //   setPageNum(1);
-  // }, [currentTab]);
+  const [messageVisible, setMessageVisible] = useState(false);
 
   useEffect(() => {
-    dispatch(changeGlobalLoading(true));
     initData();
-  }, [currentMenu]);
+  }, [currentMenu.id]);
 
   useEffect(() => {
-    dispatch(changeGlobalLoading(true));
     queryTodoList();
-  }, [currentMenu, type, status, keyword, pageNum, pageSize]);
+  }, [currentMenu.id, type, status, pageNum, pageSize]);
 
   const initData = async () => {
+    dispatch(changeGlobalLoading(true));
     const typeRes = await getTypeList(currentMenu.key, currentTab);
     const statusRes = await getStatusList(currentMenu.key);
     setKeyword('');
@@ -83,6 +84,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   };
 
   const queryTodoList = async () => {
+    dispatch(changeGlobalLoading(true));
     const params = {
       is_completed: currentTab,
       menu_id: currentMenu.key,
@@ -102,6 +104,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       console.log(err);
     } finally {
       dispatch(changeGlobalLoading(false));
+      setSearchModalVisible(false);
     }
   };
 
@@ -141,17 +144,40 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   };
 
   const onChangeKeyword = (e) => {
+    setKeyword(e.target.value);
+    // if (timer) {
+    //   clearTimeout(timer);
+    // }
+    // timer = setTimeout(() => {
+    //   setKeyword(e.target.value);
+    // }, 1000);
+  };
+
+  const onChangeKeywordMobile = (e) => {
+    const value = e.target.value;
+    setKeyword(value);
     if (timer) {
       clearTimeout(timer);
     }
     timer = setTimeout(() => {
-      setKeyword(e.target.value);
+      !value && queryTodoList();
     }, 1000);
-  };
+  }
 
   const handleClickItem = useCallback(
     (item: any) => () => {
-      window.open(currentMenu.link);
+      // 协同待办
+      if (currentMenu.label === '协同待办') {
+        messageApi.open({
+          type: 'warning',
+          content: '该平台暂不支持跳转，请使用「协同设计平台」查看详情',
+          style: {
+            marginTop: '60px',
+          },
+        });
+        return;
+      }
+      setMessageVisible(true);
     },
     [],
   );
@@ -215,78 +241,95 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }
     return (
       <div className={styles.header}>
-        <h1>{currentMenu.label}</h1>
-        <ul className={styles.params}>
-          <li>
-            <label>类型</label>
-            <Select
-              showSearch
-              value={type}
-              style={{ width: 120 }}
-              bordered={false}
-              popupMatchSelectWidth={false}
-              optionLabelProp="label"
-              popupClassName={styles.customSelect}
-              onChange={setType}
-            >
-              {typeOptions.map((item, index) => {
-                return (
-                  <Option
-                    value={item.value}
-                    label={item.label}
-                    key={`${item.value}_${index}`}
-                    className={styles.item}
+        <Row>
+          <Col xs={24} sm={24} md={24} lg={4} xl={4}><h1>{currentMenu.label}</h1></Col>
+          <Col xs={24} sm={24} md={24} lg={20} xl={20}>
+            <ul className={styles.params}>
+              <li>
+                <label>类型</label>
+                <Select
+                  showSearch
+                  value={type}
+                  style={{ width: 120 }}
+                  bordered={false}
+                  popupMatchSelectWidth={false}
+                  optionLabelProp="label"
+                  popupClassName={styles.customSelect}
+                  onChange={setType}
+                >
+                  {typeOptions.map((item, index) => {
+                    return (
+                      <Option
+                        value={item.value}
+                        label={item.label}
+                        key={`${item.value}_${index}`}
+                        className={styles.item}
+                      >
+                        <span>{item.label}</span>
+                        {item.value === type && <CheckOutlined style={{ color: '#007AEB' }} />}
+                      </Option>
+                    );
+                  })}
+                </Select>
+              </li>
+              <li>
+                <label>状态</label>
+                <Select
+                  showSearch
+                  value={status}
+                  style={{ width: 120 }}
+                  bordered={false}
+                  popupMatchSelectWidth={false}
+                  optionLabelProp="label"
+                  popupClassName={styles.customSelect}
+                  onChange={setStatus}
+                >
+                  {statusOptions.map((item, index) => {
+                    return (
+                      <Option value={item.value} label={item.label} key={`${item.value}_${index}`}>
+                        <span>{item.label}</span>
+                        {item.value === status && <CheckOutlined style={{ color: '#007AEB' }} />}
+                      </Option>
+                    );
+                  })}
+                </Select>
+              </li>
+              <li>
+                <Input
+                  value={keyword}
+                  ref={inputRef}
+                  style={{ width: 208 }}
+                  allowClear
+                  prefix={<img src={search_icon} width={16} height={16} alt="search" />}
+                  placeholder="搜索"
+                  onChange={onChangeKeyword}
+                  onPressEnter={queryTodoList}
+                />
+              </li>
+              {currentMenu.key === '1' && (
+                <li className={styles.todoBtn}>
+                  <Button
+                    type="primary"
+                    ghost
+                    icon={<img src={jump_icon} width={16} height={16} alt="jump" />}
+                    onClick={handleClickTodoBtn}
                   >
-                    <span>{item.label}</span>
-                    {item.value === type && <CheckOutlined style={{ color: '#007AEB' }} />}
-                  </Option>
-                );
-              })}
-            </Select>
-          </li>
-          <li>
-            <label>状态</label>
-            <Select
-              showSearch
-              value={status}
-              style={{ width: 120 }}
-              bordered={false}
-              popupMatchSelectWidth={false}
-              optionLabelProp="label"
-              popupClassName={styles.customSelect}
-              onChange={setStatus}
-            >
-              {statusOptions.map((item, index) => {
-                return (
-                  <Option value={item.value} label={item.label} key={`${item.value}_${index}`}>
-                    <span>{item.label}</span>
-                    {item.value === type && <CheckOutlined style={{ color: '#007AEB' }} />}
-                  </Option>
-                );
-              })}
-            </Select>
-          </li>
-          <li>
-            <Input
-              style={{ width: 208 }}
-              prefix={<img src={search_icon} width={16} height={16} alt="search" />}
-              placeholder="搜索"
-              onChange={onChangeKeyword}
-            />
-          </li>
-          {currentMenu.key === '1' && (
-            <li>
-              <Button
-                type="primary"
-                ghost
-                icon={<img src={jump_icon} width={16} height={16} alt="jump" />}
-                onClick={handleClickTodoBtn}
-              >
-                去处理
-              </Button>
-            </li>
-          )}
-        </ul>
+                    去处理
+                  </Button>
+                  <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
+                    <p className={styles.p1}>
+                      <img src={warning_icon} width={16} height={16} />
+                      <span>请点击此处「去处理」按钮，查看详情</span>
+                    </p>
+                    <p className={styles.p2}>
+                      <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
+                    </p>
+                  </div>
+                </li>
+              )}
+            </ul>
+          </Col>
+        </Row>
       </div>
     );
   };
@@ -299,7 +342,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       return (
         <div className={classNames(styles.empty, { [styles.mobile]: isMobile })}>
           <img src={empty_img} alt="empty" />
-          <span>暂无待办</span>
+          <span>{currentTab === '1' ? '暂无待办' : '暂无已办'}</span>
         </div>
       );
     }
@@ -329,19 +372,23 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   };
 
   const renderFooter = () => {
-    if (isMobile || !list.length) {
+    if (isMobile) {
       return null;
     }
     return (
       <div className={styles.footer}>
-        <Pagination
-          showTotal={() => `共${pageInfo.total}项`}
-          showSizeChanger
-          showQuickJumper
-          current={pageNum}
-          total={pageInfo.total}
-          onChange={onChangePage}
-        />
+        {
+          Boolean(list.length) && (
+            <Pagination
+              showTotal={() => `共${pageInfo.total}项`}
+              showSizeChanger
+              showQuickJumper
+              current={pageNum}
+              total={pageInfo.total}
+              onChange={onChangePage}
+            />
+          )
+        }
       </div>
     );
   };
@@ -401,7 +448,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             {statusOptions.map((item, index) => (
               <li
                 key={`${item.value}_${index}`}
-                className={item.value === type ? styles.active : null}
+                className={item.value === status ? styles.active : null}
                 onClick={() => selectStatusOptions(item.value)}
               >
                 <span className={styles.label}>{item.label}</span>
@@ -425,32 +472,38 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       <div className={classNames(styles.searchModal, {[styles.visible]: searchModalVisible})}>
         <div
           className={styles.statusBar}
+          onClick={() => {
+            setSearchModalVisible(false);
+          }}
         ></div>
         <div className={styles.inputWrapper}>
-          <div className={styles.close} onClick={() => setSearchModalVisible(false)}>
-            <img src={arrow_left} />
-          </div>
-          <Search
-            placeholder="在系统中搜索"
+          <Input
+            value={keyword}
+            ref={inputRef}
+            placeholder="在以上条件中查询"
             allowClear
-            enterButton="搜索"
             size="large"
-            onChange={onChangeKeyword}
-            onSearch={queryTodoList}
+            prefix={<img src={search_icon} width={16} height={16} />}
+            // suffix={<img src={close_icon} width={16} height={16} />}
+            onChange={onChangeKeywordMobile}
           />
-        </div>
-        <div className={styles.list}>
-          <InfiniteScroll
-            className={styles.scrollList}
-            pageStart={0}
-            initialLoad={false}
-            useWindow={false}
-            loadMore={loadMore}
-            hasMore={hasMore}
+          <Button
+            type="primary"
+            size="large"
+            block
+            disabled={!keyword}
+            icon={<img src={search_icon03} width={16} height={16} />}
+            onClick={queryTodoList}
           >
-            {renderTable()}
-          </InfiniteScroll>
+            搜索
+          </Button>
         </div>
+        <div
+          className={styles.bg}
+          onClick={() => {
+            setSearchModalVisible(false);
+          }}
+        ></div>
       </div>
     )
   }
@@ -478,6 +531,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       {renderTypeOptionsModal()}
       {renderStatusOptionsModal()}
       {renderSearchModal()}
+      {contextHolder}
     </div>
   );
 };

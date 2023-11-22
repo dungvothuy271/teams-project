@@ -3,14 +3,14 @@ import { createSlice } from '@reduxjs/toolkit';
 interface IState {
   loading: boolean;
   currentTab: string;
-  currentMenu: { label: string; key: string };
+  currentMenu: { label: string; key: string; id: string };
   userInfo: any;
 }
 
 const initialState: IState = {
   loading: false,
   currentTab: '1',
-  currentMenu: { label: '', key: '' },
+  currentMenu: { label: '', key: '', id: '' },
   userInfo: null,
 };
 

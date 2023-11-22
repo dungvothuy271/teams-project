@@ -133,6 +133,32 @@
 }
 
 .slider {
+  position: relative;
+  .foldButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 40px;
+    border-radius: 0 4px 4px 0;
+    border: 1px solid #E5E5E5;
+    border-left: none;
+    box-shadow: 0px 4px 8px 0px rgba(214, 218, 224, 0.3);
+    position: absolute;
+    left: 100%;
+    top: 120px;
+    z-index: 99;
+    margin-left: -1px;
+    cursor: pointer;
+    img {
+      width: 16px;
+      height: 16px;
+      transition: all .3s;
+    }
+    &.hide img {
+      transform: rotate(180deg);
+    }
+  }
   &.pcMenu {
     display: flex;
     flex-direction: column;
@@ -141,6 +167,12 @@
     padding: 16px 8px;
     background: #f9f9fa;
     border-radius: 0px 8px 0px 0px;
+    transition: all .3s;
+  }
+  &.menuHide {
+    width: 0;
+    padding: 0;
+    //overflow: hidden;
   }
 
   &.mobileMenu {
@@ -194,6 +226,7 @@
     height: 36px;
     background: #fff;
     border-radius: 4px;
+    overflow: hidden;
 
     li {
       flex: 1;

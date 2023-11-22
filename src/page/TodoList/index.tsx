@@ -22,6 +22,7 @@ import TodoTable from './components/TodoTable';
 import logo from 'src/assets/icons/logo.png';
 import menu_icon01 from 'src/assets/icons/menu_icon01.png';
 import menu_icon02 from 'src/assets/icons/menu_icon02.png';
+import arrow_left from 'src/assets/icons/arrow_left.png';
 import styles from './index.less';
 import classNames from 'classnames';
 
@@ -34,7 +35,7 @@ export const useMobile = () => {
   const [open, setOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    setIsMobile(['xs', 'sm'].includes(colSize));
+    setIsMobile(['xs', 'sm', 'md'].includes(colSize));
   }, [colSize]);
   const changeOpen = (status: boolean) => {
     setOpen(status);
@@ -55,6 +56,7 @@ const TodoList = () => {
   const [currentMenuKey, setCurrentMenuKey] = useState(null);
   const [menus, setMenus] = useState([]);
   const [userinfo, setUserinfo] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(true);
 
   const { isMobile, open, onChangeOpen } = useMobile();
 
@@ -97,6 +99,7 @@ const TodoList = () => {
     const res: any = await getMenuList(value);
     const menus = res.data.map((item) => ({
       label: item.name,
+      id: `tab${value}_${item.menu_id}`,
       key: item.menu_id.toString(),
       todo_num: item.todo_num,
       link: item.other_platform_link,
@@ -116,14 +119,18 @@ const TodoList = () => {
   );
 
   const updatePageInfo = (menu_id: string, total: number) => {
-    const newMenus = JSON.parse(JSON.stringify(menus));
-    newMenus.forEach(item => {
-      if (item.key === menu_id) {
-        item.todo_num = total;
-      }
-    })
-    setMenus(newMenus);
+    // const newMenus = JSON.parse(JSON.stringify(menus));
+    // newMenus.forEach(item => {
+    //   if (item.key === menu_id) {
+    //     item.todo_num = total;
+    //   }
+    // })
+    // setMenus(newMenus);
   };
+
+  const toggleMenuOpen = () => {
+    setMenuOpen(!menuOpen);
+  }
 
   const logout = () => {
     dispatch(updateUserInfo(null));
@@ -210,7 +217,7 @@ const TodoList = () => {
       );
     } else {
       return (
-        <div className={classNames(styles.slider, { [styles.pcMenu]: !isMobile })}>
+        <div className={classNames(styles.slider, { [styles.pcMenu]: !isMobile, [styles.menuHide]: !menuOpen })}>
           <ul className={styles.tabs}>
             {tabs.map((tab) => (
               <li key={tab.value} onClick={() => changeTab(tab.value)}>
@@ -231,6 +238,9 @@ const TodoList = () => {
                 </li>
               ))}
             </ul>
+          </div>
+          <div className={classNames(styles.foldButton, {[styles.hide]: !menuOpen})} onClick={toggleMenuOpen}>
+            <img src={arrow_left} />
           </div>
         </div>
       );
