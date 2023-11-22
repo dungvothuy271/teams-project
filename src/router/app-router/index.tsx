@@ -100,4 +100,9 @@ export const routes: IRoutes = [
       },
     ],
   },
+  {
+    path: '/folder',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/ApplicationLoad`)),
+  },
 ];
