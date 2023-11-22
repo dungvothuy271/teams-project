@@ -65,11 +65,11 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
 
   useEffect(() => {
     initData();
-  }, [currentMenu]);
+  }, [currentMenu.id]);
 
   useEffect(() => {
     queryTodoList();
-  }, [currentMenu, type, status, pageNum, pageSize]);
+  }, [currentMenu.id, type, status, pageNum, pageSize]);
 
   const initData = async () => {
     dispatch(changeGlobalLoading(true));

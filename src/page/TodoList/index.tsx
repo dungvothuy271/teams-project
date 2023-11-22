@@ -99,6 +99,7 @@ const TodoList = () => {
     const res: any = await getMenuList(value);
     const menus = res.data.map((item) => ({
       label: item.name,
+      id: `tab${value}_${item.menu_id}`,
       key: item.menu_id.toString(),
       todo_num: item.todo_num,
       link: item.other_platform_link,
@@ -238,7 +239,7 @@ const TodoList = () => {
               ))}
             </ul>
           </div>
-          <div className={styles.foldButton} onClick={toggleMenuOpen}>
+          <div className={classNames(styles.foldButton, {[styles.hide]: !menuOpen})} onClick={toggleMenuOpen}>
             <img src={arrow_left} />
           </div>
         </div>
