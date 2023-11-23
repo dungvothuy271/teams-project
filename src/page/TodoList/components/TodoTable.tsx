@@ -180,7 +180,10 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
           type: 'warning',
           content: '该平台暂不支持跳转，请使用「协同设计平台」查看详情',
           style: {
-            marginTop: '60px',
+            width: isMobile ? '240px' : 'auto',
+            marginTop: isMobile ? '160px' : '60px',
+            marginLeft: 'auto',
+            marginRight: 'auto'
           },
         });
         return;
@@ -221,6 +224,15 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             >
               去处理
             </Button>
+            <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
+              <p className={styles.p1}>
+                <img src={warning_icon} width={16} height={16} />
+                <span>请点击此处「去处理」按钮，查看详情</span>
+              </p>
+              <p className={styles.p2}>
+                <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
+              </p>
+            </div>
           </div>
           <ul>
             <li onClick={() => setTypeModalVisible(true)}>
@@ -504,7 +516,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
               </Form.Item>
             </Form>
           
-          <Button
+          {/* <Button
             type="primary"
             size="large"
             block
@@ -513,7 +525,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             onClick={handleSearchMobile}
           >
             搜索
-          </Button>
+          </Button> */}
         </div>
         <div
           className={styles.bg}
