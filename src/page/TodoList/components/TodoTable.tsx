@@ -19,6 +19,7 @@ import selected_icon from 'src/assets/icons/selected.png';
 import search_icon from 'src/assets/icons/search.png';
 import search_icon02 from 'src/assets/icons/search02.png';
 import search_icon03 from 'src/assets/icons/search03.png';
+import search_icon04 from 'src/assets/icons/search04.png';
 import jump_icon from 'src/assets/icons/jump.png';
 import jump_icon02 from 'src/assets/icons/jump02.png';
 import close_icon from 'src/assets/icons/close.png';
@@ -153,7 +154,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }
     timer = setTimeout(() => {
       setKeyword(e.target.value);
-    }, 1500);
+    }, 1000);
   };
 
   const onChangeKeywordMobile = (e) => {
@@ -164,7 +165,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }
     timer = setTimeout(() => {
       !value && queryTodoList();
-    }, 1500);
+    }, 1000);
   }
 
   const handleSearchMobile = () => {
@@ -209,6 +210,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
           <div className={styles.title}>
             <h1>{currentMenu.label}</h1>
             <Button
+              className={styles.todoBtn}
               type="primary"
               ghost
               icon={
@@ -245,10 +247,13 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
               <span>{status}</span>
               <img src={arrow_down} className={statusModalVisible ? styles.open : null} />
             </li>
-            <li>
-              <Button type="link" onClick={() => setSearchModalVisible(true)}>
-                <img src={search_icon02} />
-                <span>查询</span>
+            <li className={classNames(styles.searchBtn, {[styles.active]: Boolean(searchModalVisible || keyword)})}>
+              <Button
+                type="link"
+                onClick={() => setSearchModalVisible(true)}
+              >
+                <img src={Boolean(searchModalVisible || keyword) ? search_icon04 : search_icon02} />
+                <span>{keyword || '查询'}</span>
               </Button>
             </li>
           </ul>
@@ -324,6 +329,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
                         allowClear
                         prefix={<img src={search_icon} width={16} height={16} alt="search" />}
                         placeholder="搜索"
+                        autoComplete="off"
                         onChange={onChangeKeyword}
                         // onPressEnter={queryTodoList}
                       />
@@ -507,6 +513,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
                 // value={keyword}
                 ref={inputRef}
                 placeholder="在以上条件中查询"
+                autoComplete="off"
                 allowClear
                 size="large"
                 prefix={<img src={search_icon} width={16} height={16} />}
