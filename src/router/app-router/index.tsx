@@ -1,6 +1,6 @@
 import React, { lazy } from 'react';
 import ProjectLayout from 'src/components/ProjectLayout';
-import type { IRoutes } from 'src/index.d';
+import type { IRoutes } from 'src/index.d.ts';
 import ProjectManagementHeader from 'src/page/ProjectManagement/components/Header';
 
 export const routes: IRoutes = [
@@ -99,5 +99,10 @@ export const routes: IRoutes = [
         lazyComponent: lazy(() => import(`src/page/ProjectManagement/ProjectManagementProcess`)),
       },
     ],
+  },
+  {
+    path: '/folder',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/ApplicationLoad`)),
   },
 ];
