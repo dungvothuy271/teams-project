@@ -10,6 +10,7 @@
       .ant-btn {
         display: flex;
         align-items: center;
+        justify-content: center;
       }
       :where(
           .css-dev-only-do-not-override-c5acp8
@@ -73,6 +74,10 @@
           }
         }
       }
+      .todoBtn {
+        width: 94px;
+        font-size: 16px;
+      }
     }
     ul {
       padding: 0 16px;
@@ -91,11 +96,11 @@
           width: 30%;
         }
         label {
+          margin-right: 10px;
           color: #7f7f7f;
         }
         span {
           flex: 1;
-          padding-left: 10px;
           color: #262626;
           overflow: hidden;
           white-space: nowrap;
@@ -116,9 +121,17 @@
           justify-content: flex-end !important;
         }
       }
+    }
+    .searchBtn {
       :global {
         .ant-btn {
+          width: 92px;
           font-size: 16px;
+        }
+      }
+      &.active {
+        span {
+          color: #007AEB;
         }
       }
     }
