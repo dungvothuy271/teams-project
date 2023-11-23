@@ -9,6 +9,7 @@
 .container .headerMobile :global .ant-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 .container .headerMobile :global :where(
           .css-dev-only-do-not-override-c5acp8
@@ -67,6 +68,10 @@
   justify-content: center;
   width: 88px;
 }
+.container .headerMobile .title .todoBtn {
+  width: 94px;
+  font-size: 16px;
+}
 .container .headerMobile ul {
   padding: 0 16px;
   margin: 0 0 8px;
@@ -85,11 +90,11 @@
   width: 30%;
 }
 .container .headerMobile ul li label {
+  margin-right: 10px;
   color: #7f7f7f;
 }
 .container .headerMobile ul li span {
   flex: 1;
-  padding-left: 10px;
   color: #262626;
   overflow: hidden;
   white-space: nowrap;
@@ -109,8 +114,12 @@
 .container .headerMobile ul li:last-child {
   justify-content: flex-end !important;
 }
-.container .headerMobile ul :global .ant-btn {
+.container .headerMobile .searchBtn :global .ant-btn {
+  width: 92px;
   font-size: 16px;
+}
+.container .headerMobile .searchBtn.active span {
+  color: #007AEB;
 }
 .container .header {
   padding: 0 24px;
