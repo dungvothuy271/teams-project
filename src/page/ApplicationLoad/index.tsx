@@ -16,8 +16,11 @@ export default function ApplicationLoad() {
     })
   }, [])
   return (
-    <div style={{ width: '100vw', height: '100vh' }}>
-      <Spin />
-    </div>
+    <>
+      <Spin>
+        <div style={{ width: '100vw', height: '100vh' }}>
+        </div>
+      </Spin>
+    </>
   );
 }
