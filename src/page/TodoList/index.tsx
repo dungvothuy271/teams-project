@@ -7,9 +7,10 @@ import {
   changeCurrentTab,
   changeCurrentMenu,
   updateUserInfo,
+  changeGlobalLoading
 } from 'src/features/global/globalSlice';
 import { get } from 'src/utils/http';
-import { Spin, Dropdown, Empty, Drawer, Modal } from 'antd';
+import { Spin, Dropdown, Empty } from 'antd';
 import { filePath } from 'src/utils/data';
 import { removeToken } from 'src/utils/cookie';
 import { sdkConfig, wxworkLogin, uniteLogin, onGetLoginParams } from 'src/login/config';
@@ -88,6 +89,7 @@ const TodoList = () => {
 
   // 切换tab时，查询待办菜单
   const changeTab = async (value: string) => {
+    dispatch(changeGlobalLoading(true));
     dispatch(changeCurrentTab(value));
     queryMenu(value);
     if (open) {
@@ -96,21 +98,28 @@ const TodoList = () => {
   };
 
   const queryMenu = async (value: string) => {
-    const res: any = await getMenuList(value);
-    const menus = res.data.map((item) => ({
-      label: item.name,
-      id: `tab${value}_${item.menu_id}`,
-      key: item.menu_id.toString(),
-      todo_num: item.todo_num,
-      link: item.other_platform_link,
-    }));
-    dispatch(changeCurrentMenu(menus[0]));
-    setMenus(menus);
-    setCurrentMenuKey(menus[0].key);
+    try {
+      const res: any = await getMenuList(value);
+      const menus = res.data.map((item) => ({
+        label: item.name,
+        id: `tab${value}_${item.menu_id}`,
+        key: item.menu_id.toString(),
+        todo_num: item.todo_num,
+        link: item.other_platform_link,
+      }));
+      dispatch(changeCurrentMenu(menus[0]));
+      setMenus(menus);
+      setCurrentMenuKey(menus[0].key);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      dispatch(changeGlobalLoading(false));
+    }
   };
 
   const onClickMenu = useCallback(
     (item: any) => () => {
+      dispatch(changeGlobalLoading(true));
       setCurrentMenuKey(item.key);
       dispatch(changeCurrentMenu(item));
       onChangeOpen(false);
