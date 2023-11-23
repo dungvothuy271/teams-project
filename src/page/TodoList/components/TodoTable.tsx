@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Row, Col, Button, Input, Select, Pagination, message } from 'antd';
+import { Row, Col, Button, Input, Select, Pagination, Form, message } from 'antd';
 import { CheckOutlined } from '@ant-design/icons';
 import InfiniteScroll from 'react-infinite-scroller';
 import {
@@ -42,6 +42,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
 
   const [messageApi, contextHolder] = message.useMessage();
 
+  const [form] = Form.useForm();
   const inputRef = useRef(null);
 
   let timer;
@@ -64,17 +65,21 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const [messageVisible, setMessageVisible] = useState(false);
 
   useEffect(() => {
+    form.resetFields();
+  }, [currentTab]);
+
+  useEffect(() => {
     initData();
   }, [currentMenu.id]);
 
   useEffect(() => {
     queryTodoList();
-  }, [currentMenu.id, type, status, pageNum, pageSize]);
+  }, [currentMenu.id, type, status, keyword, pageNum, pageSize]);
 
   const initData = async () => {
-    dispatch(changeGlobalLoading(true));
     const typeRes = await getTypeList(currentMenu.key, currentTab);
     const statusRes = await getStatusList(currentMenu.key);
+    form.resetFields();
     setKeyword('');
     setPageNum(1);
     setType('全部');
@@ -104,7 +109,6 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       console.log(err);
     } finally {
       dispatch(changeGlobalLoading(false));
-      setSearchModalVisible(false);
     }
   };
 
@@ -144,13 +148,12 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   };
 
   const onChangeKeyword = (e) => {
-    setKeyword(e.target.value);
-    // if (timer) {
-    //   clearTimeout(timer);
-    // }
-    // timer = setTimeout(() => {
-    //   setKeyword(e.target.value);
-    // }, 1000);
+    if (timer) {
+      clearTimeout(timer);
+    }
+    timer = setTimeout(() => {
+      setKeyword(e.target.value);
+    }, 1500);
   };
 
   const onChangeKeywordMobile = (e) => {
@@ -161,18 +164,26 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }
     timer = setTimeout(() => {
       !value && queryTodoList();
-    }, 1000);
+    }, 1500);
+  }
+
+  const handleSearchMobile = () => {
+    setSearchModalVisible(false);
+    // queryTodoList();
   }
 
   const handleClickItem = useCallback(
     (item: any) => () => {
       // 协同待办
-      if (currentMenu.label === '协同待办') {
+      if (currentMenu.key === '2') {
         messageApi.open({
           type: 'warning',
           content: '该平台暂不支持跳转，请使用「协同设计平台」查看详情',
           style: {
-            marginTop: '60px',
+            width: isMobile ? '240px' : 'auto',
+            marginTop: isMobile ? '160px' : '60px',
+            marginLeft: 'auto',
+            marginRight: 'auto'
           },
         });
         return;
@@ -213,6 +224,15 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             >
               去处理
             </Button>
+            <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
+              <p className={styles.p1}>
+                <img src={warning_icon} width={16} height={16} />
+                <span>请点击此处「去处理」按钮，查看详情</span>
+              </p>
+              <p className={styles.p2}>
+                <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
+              </p>
+            </div>
           </div>
           <ul>
             <li onClick={() => setTypeModalVisible(true)}>
@@ -242,92 +262,96 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     return (
       <div className={styles.header}>
         <Row>
-          <Col xs={24} sm={24} md={24} lg={4} xl={4}><h1>{currentMenu.label}</h1></Col>
-          <Col xs={24} sm={24} md={24} lg={20} xl={20}>
-            <ul className={styles.params}>
-              <li>
-                <label>类型</label>
-                <Select
-                  showSearch
-                  value={type}
-                  style={{ width: 120 }}
-                  bordered={false}
-                  popupMatchSelectWidth={false}
-                  optionLabelProp="label"
-                  popupClassName={styles.customSelect}
-                  onChange={setType}
-                >
-                  {typeOptions.map((item, index) => {
-                    return (
-                      <Option
-                        value={item.value}
-                        label={item.label}
-                        key={`${item.value}_${index}`}
-                        className={styles.item}
-                      >
-                        <span>{item.label}</span>
-                        {item.value === type && <CheckOutlined style={{ color: '#007AEB' }} />}
-                      </Option>
-                    );
-                  })}
-                </Select>
-              </li>
-              <li>
-                <label>状态</label>
-                <Select
-                  showSearch
-                  value={status}
-                  style={{ width: 120 }}
-                  bordered={false}
-                  popupMatchSelectWidth={false}
-                  optionLabelProp="label"
-                  popupClassName={styles.customSelect}
-                  onChange={setStatus}
-                >
-                  {statusOptions.map((item, index) => {
-                    return (
-                      <Option value={item.value} label={item.label} key={`${item.value}_${index}`}>
-                        <span>{item.label}</span>
-                        {item.value === status && <CheckOutlined style={{ color: '#007AEB' }} />}
-                      </Option>
-                    );
-                  })}
-                </Select>
-              </li>
-              <li>
-                <Input
-                  value={keyword}
-                  ref={inputRef}
-                  style={{ width: 208 }}
-                  allowClear
-                  prefix={<img src={search_icon} width={16} height={16} alt="search" />}
-                  placeholder="搜索"
-                  onChange={onChangeKeyword}
-                  onPressEnter={queryTodoList}
-                />
-              </li>
-              {currentMenu.key === '1' && (
-                <li className={styles.todoBtn}>
-                  <Button
-                    type="primary"
-                    ghost
-                    icon={<img src={jump_icon} width={16} height={16} alt="jump" />}
-                    onClick={handleClickTodoBtn}
-                  >
-                    去处理
-                  </Button>
-                  <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
-                    <p className={styles.p1}>
-                      <img src={warning_icon} width={16} height={16} />
-                      <span>请点击此处「去处理」按钮，查看详情</span>
-                    </p>
-                    <p className={styles.p2}>
-                      <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
-                    </p>
-                  </div>
+          <Col xs={24} sm={24} md={24} lg={8} xl={8}><h1>{currentMenu.label}</h1></Col>
+          <Col xs={24} sm={24} md={24} lg={16} xl={16}>
+            <Form form={form} colon={false}>
+              <ul className={styles.params}>
+                <li>
+                  <Form.Item name="type" label="类型" initialValue="全部">
+                    <Select
+                      showSearch
+                      style={{ width: 120 }}
+                      bordered={false}
+                      popupMatchSelectWidth={false}
+                      optionLabelProp="label"
+                      popupClassName={styles.customSelect}
+                      onChange={setType}
+                    >
+                      {typeOptions.map((item, index) => {
+                        return (
+                          <Option
+                            value={item.value}
+                            label={item.label}
+                            key={`${item.value}_${index}`}
+                            className={styles.item}
+                          >
+                            <span>{item.label}</span>
+                            {item.value === type && <CheckOutlined style={{ color: '#007AEB' }} />}
+                          </Option>
+                        );
+                      })}
+                    </Select>
+                  </Form.Item>
                 </li>
-              )}
-            </ul>
+                <li>
+                  <Form.Item name="status" label="状态" initialValue="全部">
+                    <Select
+                      showSearch
+                      value={status}
+                      style={{ width: 120 }}
+                      bordered={false}
+                      popupMatchSelectWidth={false}
+                      optionLabelProp="label"
+                      popupClassName={styles.customSelect}
+                      onChange={setStatus}
+                    >
+                      {statusOptions.map((item, index) => {
+                        return (
+                          <Option value={item.value} label={item.label} key={`${item.value}_${index}`}>
+                            <span>{item.label}</span>
+                            {item.value === status && <CheckOutlined style={{ color: '#007AEB' }} />}
+                          </Option>
+                        );
+                      })}
+                    </Select>
+                  </Form.Item>
+                </li>
+                <li>
+                    <Form.Item name="keyword" initialValue="">
+                      <Input
+                        ref={inputRef}
+                        style={{ width: 208 }}
+                        allowClear
+                        prefix={<img src={search_icon} width={16} height={16} alt="search" />}
+                        placeholder="搜索"
+                        onChange={onChangeKeyword}
+                        // onPressEnter={queryTodoList}
+                      />
+                    </Form.Item>
+                </li>
+                {currentMenu.key === '1' && (
+                  <li className={styles.todoBtn}>
+                    <Button
+                      type="primary"
+                      ghost
+                      icon={<img src={jump_icon} width={16} height={16} alt="jump" />}
+                      onClick={handleClickTodoBtn}
+                    >
+                      去处理
+                    </Button>
+                    <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
+                      <p className={styles.p1}>
+                        <img src={warning_icon} width={16} height={16} />
+                        <span>请点击此处「去处理」按钮，查看详情</span>
+                      </p>
+                      <p className={styles.p2}>
+                        <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
+                      </p>
+                    </div>
+                  </li>
+                )}
+              </ul>
+            </Form>
           </Col>
         </Row>
       </div>
@@ -477,26 +501,31 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
           }}
         ></div>
         <div className={styles.inputWrapper}>
-          <Input
-            value={keyword}
-            ref={inputRef}
-            placeholder="在以上条件中查询"
-            allowClear
-            size="large"
-            prefix={<img src={search_icon} width={16} height={16} />}
-            // suffix={<img src={close_icon} width={16} height={16} />}
-            onChange={onChangeKeywordMobile}
-          />
-          <Button
+          <Form form={form} colon={false}>
+            <Form.Item name="keyword" initialValue="">
+              <Input
+                // value={keyword}
+                ref={inputRef}
+                placeholder="在以上条件中查询"
+                allowClear
+                size="large"
+                prefix={<img src={search_icon} width={16} height={16} />}
+                // suffix={<img src={close_icon} width={16} height={16} />}
+                onChange={onChangeKeyword}
+              />
+              </Form.Item>
+            </Form>
+          
+          {/* <Button
             type="primary"
             size="large"
             block
             disabled={!keyword}
             icon={<img src={search_icon03} width={16} height={16} />}
-            onClick={queryTodoList}
+            onClick={handleSearchMobile}
           >
             搜索
-          </Button>
+          </Button> */}
         </div>
         <div
           className={styles.bg}

@@ -11,13 +11,19 @@ export default function ApplicationLoad() {
       group_role: 3
     }).then((res) => {
       if (res.code === 0 ) {
-        window.location.replace (res.data)
+        console.log(res.data, "res.datares.data")
+        const fetchUrl = new URLSearchParams(res.data)
+        const resultUrl = fetchUrl.size ? `${res.data}&logintoken=${localStorage.getItem("token")}` : `${res.data}?logintoken=${localStorage.getItem("token")}`;
+        window.location.replace(resultUrl)
       }
     })
   }, [])
   return (
-    <div style={{ width: '100vw', height: '100vh' }}>
-      <Spin />
-    </div>
+    <>
+      <Spin>
+        <div style={{ width: '100vw', height: '100vh' }}>
+        </div>
+      </Spin>
+    </>
   );
 }
