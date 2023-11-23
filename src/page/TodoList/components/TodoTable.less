@@ -90,10 +90,12 @@
     // justify-content: space-between;
 
     :global {
+      .ant-form-item {
+        margin: 0;
+      }
       .ant-select-selection-item {
         text-align: center;
       }
-
       .ant-btn {
         display: flex;
         align-items: center;
@@ -104,7 +106,12 @@
 
     h1 {
       font-size: 20px;
+      width: 280px;
+      height: 72px;
       line-height: 72px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
 
     ul {
@@ -391,6 +398,12 @@
         }
       }
       :global {
+        .ant-form {
+          width: 100%;
+        }
+        .ant-form-item {
+          margin: 0;
+        }
         .ant-input-affix-wrapper-lg {
           border-radius: 4px;
         }
