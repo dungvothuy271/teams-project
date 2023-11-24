@@ -37,6 +37,8 @@ interface IProps {
 const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const dispatch = useDispatch();
 
+  const token = localStorage.getItem('token');
+
   const currentTab = useSelector(getCurrentTab);
   const currentMenu = useSelector(getCurrentMenu);
   const globalLoading = useSelector(getGlobalLoading);
@@ -195,7 +197,11 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   );
 
   const handleClickTodoBtn = () => {
-    window.open(currentMenu.link);
+    let url = currentMenu.link;
+    if (url.includes('logintoken')) {
+      url += encodeURIComponent(token);
+    }
+    window.open(url);
   };
 
   const onChangePage = (pageNumber: number, pageSize: number) => {
