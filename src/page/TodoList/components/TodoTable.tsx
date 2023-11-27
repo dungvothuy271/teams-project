@@ -77,7 +77,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
 
   useEffect(() => {
     queryTodoList();
-  }, [currentMenu.id, type, status, keyword, pageNum, pageSize]);
+  }, [currentMenu.id, type, status, keyword]);
 
   const initData = async () => {
     const typeRes = await getTypeList(currentMenu.key, currentTab);
@@ -99,7 +99,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       type,
       status,
       name: keyword,
-      page: pageNum,
+      page: 1,
       num: pageSize,
     };
     try {
@@ -108,6 +108,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       setPageInfo(res.data.index);
       setHasMore(res.data.res.length === pageSize);
       updatePageInfo(params.menu_id, res.data.index.total);
+      setPageNum(1);
     } catch (err) {
       console.log(err);
     } finally {
@@ -133,6 +134,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       setList(list.concat(res.data.res));
       setPageInfo(res.data.index);
       setHasMore(res.data.res.length === pageSize);
+      setPageNum(res.data.index.page);
     } catch (err) {
       console.log(err);
     } finally {
@@ -177,6 +179,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
 
   const handleClickItem = useCallback(
     (item: any) => () => {
+      console.log(typeof currentMenu.key)
       // 协同待办
       if (currentMenu.key === '2') {
         messageApi.open({
@@ -204,9 +207,30 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     window.open(url);
   };
 
-  const onChangePage = (pageNumber: number, pageSize: number) => {
-    setPageNum(pageNumber);
-    setPageSize(pageSize);
+  const onChangePage = async (pageNumber: number, pageSize: number) => {
+    dispatch(changeGlobalLoading(true));
+    const params = {
+      is_completed: currentTab,
+      menu_id: currentMenu.key,
+      type,
+      status,
+      name: keyword,
+      page: pageNumber,
+      num: pageSize,
+    };
+    try {
+      const res: any = await getTodoList(params);
+      setList(res.data.res);
+      setPageInfo(res.data.index);
+      setHasMore(res.data.res.length === pageSize);
+      updatePageInfo(params.menu_id, res.data.index.total);
+      setPageNum(pageNumber);
+      setPageSize(pageSize);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      dispatch(changeGlobalLoading(false));
+    }
   };
 
   const renderHeader = () => {
