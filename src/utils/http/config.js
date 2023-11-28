@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { getToken } from '../cookie';
 import { message } from 'antd';
+import { checkAuthToLogin } from 'src/hooks/useLogin';
 //这是使用代理的路径，如果你想了解的话可以看我之前的文章或者~~问我
 let baseUrl = '/api';
 // 创建axios实例，在这里可以设置请求的默认配置
@@ -48,8 +49,9 @@ instance.interceptors.response.use(
     // 请求报错的回调可以和后端协调返回什么状态码，在此根据对应状态码进行对应处理
     if (error.response) {
       // 如401我就让用户返回登录页
-      if (error.response.status === 401) {
-        // this.props.history.push('/login');
+      error.message = error.response?.data?.msg;
+      if (error.response?.data?.code === 4) {
+        checkAuthToLogin();
       }
       message.error(error.response.data.msg);
       // 比如返回报错你的页面可能会崩溃，你需要在它崩溃之前做一些操作的话，可以在这里
