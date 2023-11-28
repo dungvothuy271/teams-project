@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { post } from '../../utils/http';
 import { useSearchParams } from 'react-router-dom';
-import { Spin } from 'antd';
+import { Spin, message } from 'antd';
 
 export default function ApplicationLoad() {
   const [searchParams] = useSearchParams();
@@ -11,10 +11,12 @@ export default function ApplicationLoad() {
       group_role: 3
     }).then((res) => {
       if (res.code === 0 ) {
-        console.log(res.data, "res.datares.data")
-        const fetchUrl = new URLSearchParams(res.data)
-        const resultUrl = fetchUrl.size ? `${res.data}&logintoken=${localStorage.getItem("token")}` : `${res.data}?logintoken=${localStorage.getItem("token")}`;
-        window.location.replace(resultUrl)
+        // console.log(res.data, "res.datares.data")
+        // const fetchUrl = new URLSearchParams(res.data)
+        // const resultUrl = fetchUrl.size ? `${res.data}&logintoken=${localStorage.getItem("token")}` : `${res.data}?logintoken=${localStorage.getItem("token")}`;
+        window.location.replace(res.data)
+      } else {
+        message.error(res.msg)
       }
     })
   }, [])
