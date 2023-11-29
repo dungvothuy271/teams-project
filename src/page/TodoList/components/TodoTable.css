@@ -224,6 +224,9 @@
   flex: 1;
   padding: 0 24px;
 }
+.container .table .space {
+  height: 52px;
+}
 .container .table .item {
   display: flex;
   flex-direction: column;
@@ -351,7 +354,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100%;
+  height: auto;
   position: fixed;
   left: 0;
   top: 0;
@@ -364,7 +367,7 @@
 }
 .container .searchModal.visible {
   opacity: 1;
-  z-index: 99;
+  z-index: 90;
 }
 .container .searchModal .statusBar {
   height: calc(constant(safe-area-inset-top) + 156px);
