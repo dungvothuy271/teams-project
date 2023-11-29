@@ -413,7 +413,6 @@
 }
 .container .searchModal .bg {
   flex: 1;
-  background: rgba(0, 0, 0, 0.3);
 }
 .customSelect .item {
   padding: 8px 12px;
