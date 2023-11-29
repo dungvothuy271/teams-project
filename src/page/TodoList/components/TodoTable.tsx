@@ -79,6 +79,19 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     queryTodoList();
   }, [currentMenu.id, type, status, keyword]);
 
+  useEffect(() => {
+		window.addEventListener('resize', handleWindowResize);
+		return () => {
+			window.removeEventListener('resize', handleWindowResize);
+		};
+  }, []);
+  
+  const handleWindowResize = () => {
+    setTypeModalVisible(false);
+    setStatusModalVisible(false);
+    setSearchModalVisible(false);
+  }
+
   const initData = async () => {
     const typeRes = await getTypeList(currentMenu.key, currentTab);
     const statusRes = await getStatusList(currentMenu.key);
@@ -161,25 +174,8 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }, 1000);
   };
 
-  const onChangeKeywordMobile = (e) => {
-    const value = e.target.value;
-    setKeyword(value);
-    if (timer) {
-      clearTimeout(timer);
-    }
-    timer = setTimeout(() => {
-      !value && queryTodoList();
-    }, 1000);
-  }
-
-  const handleSearchMobile = () => {
-    setSearchModalVisible(false);
-    // queryTodoList();
-  }
-
   const handleClickItem = useCallback(
     (item: any) => () => {
-      console.log(typeof currentMenu.key)
       // 协同待办
       if (currentMenu.key === '2') {
         messageApi.open({
@@ -196,7 +192,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       }
       setMessageVisible(true);
     },
-    [],
+    [currentMenu.id],
   );
 
   const handleClickTodoBtn = () => {
@@ -408,6 +404,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }
     return (
       <div className={classNames(styles.table, { [styles.mobile]: isMobile })}>
+       {searchModalVisible && <div className={styles.space}></div>}
         {list.map((item, index) => (
           <div key={`${item.id}_${index}`} className={styles.item} onClick={handleClickItem(item)}>
             <p className={styles.title}>{item.mEMO}</p>
