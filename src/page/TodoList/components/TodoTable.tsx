@@ -47,6 +47,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
 
   const [form] = Form.useForm();
   const inputRef = useRef(null);
+  const contentRef = useRef(null);
 
   let timer;
 
@@ -102,10 +103,12 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     setStatus('全部');
     setTypeOptions(typeRes.data.map((item) => ({ label: item, value: item })));
     setStatusOptions(statusRes.data.map((item) => ({ label: item, value: item })));
+    setMessageVisible(false);
   };
 
   const queryTodoList = async () => {
     dispatch(changeGlobalLoading(true));
+    contentRef.current.scrollTo(0, 0); // 回滚到列表顶部
     const params = {
       is_completed: currentTab,
       menu_id: currentMenu.key,
@@ -125,7 +128,9 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     } catch (err) {
       console.log(err);
     } finally {
-      dispatch(changeGlobalLoading(false));
+      setTimeout(() => {
+        dispatch(changeGlobalLoading(false));
+      }, 1000);
     }
   };
 
@@ -177,7 +182,9 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   const handleClickItem = useCallback(
     (item: any) => () => {
       // 协同待办
-      if (currentMenu.key === '2') {
+      if (currentMenu.link) {
+        setMessageVisible(true);
+      } else {
         messageApi.open({
           type: 'warning',
           content: '该平台暂不支持跳转，请使用「协同设计平台」查看详情',
@@ -188,9 +195,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             marginRight: 'auto'
           },
         });
-        return;
       }
-      setMessageVisible(true);
     },
     [currentMenu.id],
   );
@@ -205,6 +210,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
 
   const onChangePage = async (pageNumber: number, pageSize: number) => {
     dispatch(changeGlobalLoading(true));
+    contentRef.current.scrollTo(0, 0);
     const params = {
       is_completed: currentTab,
       menu_id: currentMenu.key,
@@ -235,32 +241,25 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
         <div className={styles.headerMobile}>
           <div className={styles.title}>
             <h1>{currentMenu.label}</h1>
-            <Button
-              className={styles.todoBtn}
-              type="primary"
-              ghost
-              icon={
-                <img
-                  src={currentMenu.key === '1' ? jump_icon : jump_icon02}
-                  width={16}
-                  height={16}
-                  alt="jump"
-                />
-              }
-              disabled={currentMenu.key !== '1'}
-              onClick={handleClickTodoBtn}
-            >
-              去处理
-            </Button>
-            <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
-              <p className={styles.p1}>
-                <img src={warning_icon} width={16} height={16} />
-                <span>请点击此处「去处理」按钮，查看详情</span>
-              </p>
-              <p className={styles.p2}>
-                <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
-              </p>
-            </div>
+            {currentMenu.link && (
+              <Button
+                className={styles.todoBtn}
+                type="primary"
+                ghost
+                icon={
+                  <img
+                    src={currentMenu.key === '1' ? jump_icon : jump_icon02}
+                    width={16}
+                    height={16}
+                    alt="jump"
+                  />
+                }
+                disabled={!currentMenu.link}
+                onClick={handleClickTodoBtn}
+              >
+                去处理
+              </Button>
+            )}
           </div>
           <ul>
             <li onClick={() => setTypeModalVisible(true)}>
@@ -361,7 +360,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
                       />
                     </Form.Item>
                 </li>
-                {currentMenu.key === '1' && (
+                {currentMenu.link && (
                   <li className={styles.todoBtn}>
                     <Button
                       type="primary"
@@ -371,15 +370,6 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
                     >
                       去处理
                     </Button>
-                    <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
-                      <p className={styles.p1}>
-                        <img src={warning_icon} width={16} height={16} />
-                        <span>请点击此处「去处理」按钮，查看详情</span>
-                      </p>
-                      <p className={styles.p2}>
-                        <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
-                      </p>
-                    </div>
                   </li>
                 )}
               </ul>
@@ -574,7 +564,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   return (
     <div className={styles.container}>
       {renderHeader()}
-      <div className={styles.content}>
+      <div className={styles.content} ref={contentRef}>
         {isMobile ? (
         <InfiniteScroll
           className={styles.scrollList}
@@ -595,6 +585,15 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       {renderStatusOptionsModal()}
       {renderSearchModal()}
       {contextHolder}
+      <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
+        <p className={styles.p1}>
+          <img src={warning_icon} width={16} height={16} />
+          <span>请点击此处「去处理」按钮，查看详情</span>
+        </p>
+        <p className={styles.p2}>
+          <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
+        </p>
+      </div>
     </div>
   );
 };
