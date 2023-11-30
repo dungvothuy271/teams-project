@@ -3,6 +3,38 @@
   flex-direction: column;
   height: 100%;
 }
+.container .messageWrapper {
+  width: 360px;
+  height: 104px;
+  border-radius: 4px;
+  position: absolute;
+  top: 0;
+  right: 30px;
+  z-index: -1;
+  padding: 16px;
+  opacity: 0;
+  background: #FFFFFF;
+  box-shadow: 0px 8px 8px 0px rgba(0, 0, 0, 0.1), 0px 0px 24px 0px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s;
+}
+.container .messageWrapper .p1 {
+  display: flex;
+  align-items: center;
+  margin: 0 0 24px;
+}
+.container .messageWrapper .p1 span {
+  margin-left: 8px;
+}
+.container .messageWrapper .p2 {
+  margin: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.container .messageWrapper.show {
+  opacity: 1;
+  top: 70px;
+  z-index: 999;
+}
 .container .headerMobile {
   position: relative;
 }
@@ -29,44 +61,6 @@
   font-weight: 500;
   font-size: 20px;
   color: #000000;
-}
-.container .headerMobile .title .messageWrapper {
-  width: 360px;
-  height: 104;
-  border-radius: 4px;
-  position: absolute;
-  top: 0;
-  right: 16px;
-  z-index: -1;
-  padding: 16px;
-  opacity: 0;
-  background: #FFFFFF;
-  box-shadow: 0px 8px 8px 0px rgba(0, 0, 0, 0.1), 0px 0px 24px 0px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s;
-}
-.container .headerMobile .title .messageWrapper .p1 {
-  display: flex;
-  align-items: center;
-  margin: 0 0 24px;
-}
-.container .headerMobile .title .messageWrapper .p1 span {
-  margin-left: 8px;
-}
-.container .headerMobile .title .messageWrapper .p2 {
-  margin: 0;
-  display: flex;
-  justify-content: flex-end;
-}
-.container .headerMobile .title .messageWrapper.show {
-  opacity: 1;
-  top: 60px;
-  z-index: 99;
-}
-.container .headerMobile .title .messageWrapper :global .ant-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 88px;
 }
 .container .headerMobile .title .todoBtn {
   width: 94px;
@@ -159,38 +153,6 @@
 }
 .container .header ul .todoBtn {
   position: relative;
-}
-.container .header ul .todoBtn .messageWrapper {
-  width: 360px;
-  height: 104;
-  border-radius: 4px;
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: -1;
-  padding: 16px;
-  opacity: 0;
-  background: #FFFFFF;
-  box-shadow: 0px 8px 8px 0px rgba(0, 0, 0, 0.1), 0px 0px 24px 0px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s;
-}
-.container .header ul .todoBtn .messageWrapper .p1 {
-  display: flex;
-  align-items: center;
-  margin: 0 0 24px;
-}
-.container .header ul .todoBtn .messageWrapper .p1 span {
-  margin-left: 8px;
-}
-.container .header ul .todoBtn .messageWrapper .p2 {
-  margin: 0;
-  display: flex;
-  justify-content: flex-end;
-}
-.container .header ul .todoBtn .messageWrapper.show {
-  opacity: 1;
-  top: 40px;
-  z-index: 99;
 }
 .container .header .params {
   flex: 1;
@@ -367,7 +329,7 @@
 }
 .container .searchModal.visible {
   opacity: 1;
-  z-index: 90;
+  z-index: 99;
 }
 .container .searchModal .statusBar {
   height: calc(constant(safe-area-inset-top) + 156px);
