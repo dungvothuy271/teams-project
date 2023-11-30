@@ -187,7 +187,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       } else {
         messageApi.open({
           type: 'warning',
-          content: '该平台暂不支持跳转，请使用「协同设计平台」查看详情',
+          content: `该平台暂不支持跳转，请使用「${currentMenu.label}」查看详情`,
           style: {
             width: isMobile ? '240px' : 'auto',
             marginTop: isMobile ? '160px' : '60px',
