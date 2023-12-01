@@ -88,6 +88,9 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   }, []);
   
   const handleWindowResize = () => {
+    if (isMobile) {
+      return;
+    }
     setTypeModalVisible(false);
     setStatusModalVisible(false);
     setSearchModalVisible(false);
