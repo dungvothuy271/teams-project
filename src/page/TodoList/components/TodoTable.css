@@ -118,10 +118,11 @@
 .container .headerMobile .inputWrapper {
   padding: 0 16px;
   height: 0;
-  transition: all 0.3s;
+  transition: height 0.3s;
   overflow: hidden;
 }
 .container .headerMobile .inputWrapper.visible {
+  padding: 0 16px 16px;
   height: auto;
 }
 .container .headerMobile .inputWrapper :global .ant-form-item {
