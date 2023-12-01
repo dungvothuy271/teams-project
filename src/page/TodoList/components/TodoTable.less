@@ -128,6 +128,21 @@
         }
       }
     }
+
+    .inputWrapper {
+      padding: 0 16px;
+      height: 0;
+      transition: all .3s;
+      overflow: hidden;
+      &.visible {
+        height: auto;
+      }
+      :global {
+        .ant-form-item {
+          margin: 0;
+        }
+      }
+    }
   }
 
   .header {

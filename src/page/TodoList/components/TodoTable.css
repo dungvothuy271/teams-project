@@ -115,6 +115,18 @@
 .container .headerMobile .searchBtn.active span {
   color: #007AEB;
 }
+.container .headerMobile .inputWrapper {
+  padding: 0 16px;
+  height: 0;
+  transition: all 0.3s;
+  overflow: hidden;
+}
+.container .headerMobile .inputWrapper.visible {
+  height: auto;
+}
+.container .headerMobile .inputWrapper :global .ant-form-item {
+  margin: 0;
+}
 .container .header {
   padding: 0 24px;
   height: 72px;
