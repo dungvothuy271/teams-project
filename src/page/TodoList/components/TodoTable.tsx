@@ -590,7 +590,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       {renderTypeOptionsModal()}
       {renderStatusOptionsModal()}
       {contextHolder}
-      <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
+      <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible, [styles.mobile]: isMobile})}>
         <p className={styles.p1}>
           <img src={warning_icon} width={16} height={16} />
           <span>请点击此处「去处理」按钮，查看详情</span>

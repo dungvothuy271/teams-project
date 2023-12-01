@@ -89,6 +89,9 @@ const TodoList = () => {
 
   // 切换tab时，查询待办菜单
   const changeTab = async (value: string) => {
+    if (globalLoading) {
+      return;
+    }
     dispatch(changeGlobalLoading(true));
     dispatch(changeCurrentTab(value));
     queryMenu(value);
@@ -119,6 +122,9 @@ const TodoList = () => {
 
   const onClickMenu = useCallback(
     (item: any) => () => {
+      if (globalLoading) {
+        return;
+      }
       dispatch(changeGlobalLoading(true));
       setCurrentMenuKey(item.key);
       dispatch(changeCurrentMenu(item));
