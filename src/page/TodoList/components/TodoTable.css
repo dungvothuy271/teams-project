@@ -35,6 +35,12 @@
   top: 70px;
   z-index: 999;
 }
+.container .messageWrapper.mobile {
+  width: 90%;
+  right: 50%;
+  margin-right: -45%;
+  height: auto;
+}
 .container .headerMobile {
   position: relative;
 }
