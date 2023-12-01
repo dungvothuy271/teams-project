@@ -103,6 +103,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     setStatus('全部');
     setTypeOptions(typeRes.data.map((item) => ({ label: item, value: item })));
     setStatusOptions(statusRes.data.map((item) => ({ label: item, value: item })));
+    setSearchModalVisible(false);
     setMessageVisible(false);
   };
 
@@ -275,7 +276,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             <li className={classNames(styles.searchBtn, {[styles.active]: Boolean(searchModalVisible || keyword)})}>
               <Button
                 type="link"
-                onClick={() => setSearchModalVisible(true)}
+                onClick={() => setSearchModalVisible(!searchModalVisible)}
               >
                 <img src={Boolean(searchModalVisible || keyword) ? search_icon04 : search_icon02} />
                 <span>{keyword || '查询'}</span>
@@ -286,6 +287,23 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             <img src={arrow_left} />
             <Search placeholder="" onChange={onChangeKeyword} enterButton="搜索" />
           </div> */}
+          <div className={classNames(styles.inputWrapper, { [styles.visible]: searchModalVisible })}>
+            <Form form={form} colon={false}>
+              <Form.Item name="keyword" initialValue="">
+                <Input
+                  // value={keyword}
+                  ref={inputRef}
+                  placeholder="在以上条件中查询"
+                  autoComplete="off"
+                  allowClear
+                  size="large"
+                  prefix={<img src={search_icon} width={16} height={16} />}
+                  // suffix={<img src={close_icon} width={16} height={16} />}
+                  onChange={onChangeKeyword}
+                />
+              </Form.Item>
+            </Form>
+          </div>
         </div>
       );
     }
@@ -394,7 +412,6 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }
     return (
       <div className={classNames(styles.table, { [styles.mobile]: isMobile })}>
-       {searchModalVisible && <div className={styles.space}></div>}
         {list.map((item, index) => (
           <div key={`${item.id}_${index}`} className={styles.item} onClick={handleClickItem(item)}>
             <p className={styles.title}>{item.mEMO}</p>
@@ -537,19 +554,8 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
                 // suffix={<img src={close_icon} width={16} height={16} />}
                 onChange={onChangeKeyword}
               />
-              </Form.Item>
-            </Form>
-          
-          {/* <Button
-            type="primary"
-            size="large"
-            block
-            disabled={!keyword}
-            icon={<img src={search_icon03} width={16} height={16} />}
-            onClick={handleSearchMobile}
-          >
-            搜索
-          </Button> */}
+            </Form.Item>
+          </Form>
         </div>
         <div
           className={styles.bg}
@@ -583,7 +589,6 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       {renderFooter()}
       {renderTypeOptionsModal()}
       {renderStatusOptionsModal()}
-      {renderSearchModal()}
       {contextHolder}
       <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible})}>
         <p className={styles.p1}>
