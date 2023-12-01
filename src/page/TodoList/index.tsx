@@ -120,8 +120,10 @@ const TodoList = () => {
     }
   };
 
-  const onClickMenu = useCallback(
-    (item: any) => () => {
+  const onClickMenu = (item: any) => {
+      if (item.key === currentMenuKey) {
+        return;
+      }
       if (globalLoading) {
         return;
       }
@@ -129,9 +131,7 @@ const TodoList = () => {
       setCurrentMenuKey(item.key);
       dispatch(changeCurrentMenu(item));
       onChangeOpen(false);
-    },
-    [],
-  );
+    };
 
   const updatePageInfo = (menu_id: string, total: number) => {
     // const newMenus = JSON.parse(JSON.stringify(menus));
@@ -218,7 +218,7 @@ const TodoList = () => {
                   <li
                     key={`${item.key}_${index}`}
                     className={item.key === currentMenuKey ? styles.active : null}
-                    onClick={onClickMenu(item)}
+                    onClick={() => onClickMenu(item)}
                   >
                     <span className={styles.label}>{item.label}</span>
                     <span className={styles.num}>{item.todo_num}</span>
@@ -246,7 +246,7 @@ const TodoList = () => {
                 <li
                   key={item.key}
                   className={item.key === currentMenuKey ? styles.active : null}
-                  onClick={onClickMenu(item)}
+                  onClick={() => onClickMenu(item)}
                 >
                   <span className={styles.label}>{item.label}</span>
                   <span className={styles.num}>{item.todo_num}</span>
