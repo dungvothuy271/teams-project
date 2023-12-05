@@ -1,7 +1,7 @@
 import { Typography } from 'antd';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Button, Space, Image} from 'antd'
-import Editor from '../editor';
+import Editor from '../editor5';
 import styles from './formEditor.less';
 
 const Expandable = (props) => {
@@ -212,24 +212,24 @@ const BacklogEditor: React.FC<any> = (props) => {
           footer={null}
         >
           <Editor
-            ref={editorRef}
-            isUploadFile={true}
+            // ref={editorRef}
+            // isUploadFile={true}
             defaultHtml={value}
-            height={`calc(${mode === 'drawer' ? '100vh' : '520px'} - 72px - 36px)`}
-            seteditorContent={(html, text) => {
-              console.log('BacklogEditor', 'seteditorContent', html, text)
+            // height={`calc(${mode === 'drawer' ? '100vh' : '520px'} - 72px - 36px)`}
+            seteditorContent={(html) => {
+              console.log('BacklogEditor', 'seteditorContent', html)
               seteditorContent(html)
             }}
-            uploadFileServer="/api/chat/group/image/upload"
-            maxFileSize={100000}
-            uploadImgServer="/api/chat/group/image/upload"
-            maxImgSize={20000}
-            menus={[
-              'link', // 插入链接
-              'list', // 列表
-              'justify', // 对齐方式
-              'image', // 插入图片
-            ]}
+            // uploadFileServer="/api/chat/group/image/upload"
+            // maxFileSize={100000}
+            // uploadImgServer="/api/chat/group/image/upload"
+            // maxImgSize={20000}
+            // menus={[
+            //   'link', // 插入链接
+            //   'list', // 列表
+            //   'justify', // 对齐方式
+            //   'image', // 插入图片
+            // ]}
           />
 
           <div className={styles.footer}>
@@ -242,7 +242,7 @@ const BacklogEditor: React.FC<any> = (props) => {
             </Button>
             <Button className={styles.cancelBtn} onClick={handleCancel}>取消</Button>
           </div>
-          <div className={styles.mask} onClick={()=>{setShowEditor(false)}}/>
+          {/* <div className={styles.mask} onClick={()=>{setShowEditor(false)}}/> */}
         </Modal >
       }
     </div >
