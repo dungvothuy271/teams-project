@@ -801,7 +801,11 @@ const ProjectInformation: React.FC<Props> = (props) => {
               </div>
             </div>
             {
-              listTypeKey === 2 && <GroupTablePage backlogList={backlogList} />
+              listTypeKey === 2 && <GroupTablePage
+                backlogList={backlogList}
+                getCard={getCard}
+                gradeOption={gradeOption}
+              />
               ||
               listTypeKey === 1 && <GroupDragCardPage
                 seteditingItem={seteditingItem}

@@ -1,57 +1,105 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react'
 import App from 'teams-react-datasheet-canvas/dist/src/App';
 import { GridCellKind, Item, GridCell } from 'teams-glide-data-grid-core';
+import { groupRegionListProject, getTag } from '../../services/project/block'
 import style from './groupDragCardPage.less'
 import dayjs from 'dayjs';
 
 type GroupTablePageProps = {
   backlogList: any[]
+  getCard: (item?: { [key: string]: any }) => void
+gradeOption: { [key: string]: any }[]
 }
 
 const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
   console.log(props, 'propspropspropsprops')
-  const { backlogList } = props
+  const { backlogList, getCard, gradeOption } = props
   const [tableData, setTableData] = useState([])
+
+  const arrayToString = (arr, field) => {
+    const resultString = []
+
+    arr.map((item) => {
+      resultString.push(item[field])
+    })
+
+    return resultString.join(',')
+  }
+
+  const arrayToOption = (arr: { [key: string]: any }[], currentData: number) => {
+    let resultText = ''
+    const resultArr = arr.map((item) => {
+      if (item.value === currentData) {
+        resultText = item.label
+      }
+      return {label: item.label, value: item.value }
+    })
+
+    return { resultArr, resultText }
+  }
 
   useEffect(() => {
     if (backlogList.length) {
       const tableDataCurrent = backlogList.map((item) => {
+        const arrOptionResult = arrayToOption(gradeOption, item.priority)
         return {
             numberCode: {
                 kind: GridCellKind.Custom,
+                allowOverlay: false,
+                copyData: "#" + item.id,
                 readonly: true,
-                // allowOverlay: true,
-                // displayData: "#" + item.id,
-                // data: "文本1",
                 data: {
-                    kind: "text-area-cell",
-                    data: "#" + item.id,
-                    displayData: "#" + item.id,
+                    kind: "button-cell",
+                    backgroundColor: ["transparent", "transparent"],
+                    color: ["#000000", "#000000"],
+                    borderColor: "transparent",
+                    borderRadius: 9,
+                    title: "#" + item.id,
+                    iconColor: ["#000000", "#007AEB"],
+                    iconTitle: "详情",
+                    onClick: () => getCard(item),
                 },
             },
             titleText: {
-              kind: GridCellKind.Custom,
-              readonly: false,
+              kind: GridCellKind.Text,
               allowOverlay: true,
-              // displayData: item.title,
-              // data: "文本1",
-              data: {
-                  kind: "text-area-cell",
-                  data: item.title,
-                  displayData: item.title,
-              },
+              readonly: false,
+              allowWrapping: true,
+              data: item.title,
+              displayData: item.title
+            },
+            describe: {
+              kind: GridCellKind.Custom,
+                allowOverlay: false,
+                copyData: "#" + item.id,
+                readonly: true,
+                data: {
+                    kind: "button-cell",
+                    backgroundColor: ["transparent", "transparent"],
+                    color: ["#000000", "#007aeb"],
+                    borderColor: "transparent",
+                    borderRadius: 9,
+                    title: '查看描述',
+                    onClick: () => getCard(item),
+                },
             },
             selectType: {
-              kind: GridCellKind.Custom,
-              // readonly: false,
+              // kind: GridCellKind.Custom,
+              // // readonly: false,
+              // allowOverlay: true,
+              // // displayData: "单选1111111111",
+              // // copyData: "单选1111111111",
+              // data: {
+              //   kind: "antd-single-select",
+              //   allowedValues: ["单选1111111111", "单选2", "单选3", "单选4", "单选5"],
+              //   value: "单选1111111111",
+              // },
+              kind: GridCellKind.Text,
               allowOverlay: true,
-              // displayData: "单选1111111111",
-              // copyData: "单选1111111111",
-              data: {
-                kind: "antd-single-select",
-                allowedValues: ["单选1111111111", "单选2", "单选3", "单选4", "单选5"],
-                value: "单选1111111111",
-              },
+              readonly: false,
+              allowWrapping: true,
+              data: item.type,
+              displayData: item.type
             },
             projectOwner: {
               kind: GridCellKind.Custom,
@@ -61,8 +109,24 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // copyData: "单选1111111111",
               data: {
                 kind: "antd-single-select",
-                allowedValues: ["单选1111111111", "单选2", "单选3", "单选4", "单选5"],
-                value: "单选1111111111",
+                allowedValues: (value: string) => {
+                  return groupRegionListProject({
+                    page: 1,
+                    num: 20,
+                    regionid: item.region_id,
+                  }).then((res) => {
+                    console.log(res, 'resresresresres')
+                    if (res.code === 0) {
+                      const resData = res.data.res;
+                      const projectData = resData.map((resDataItem) => ({ label: resDataItem.name, value: resDataItem.boardid }));
+                      return projectData;
+                    } else {
+                      return []
+                    }
+                  })
+                },
+                data: String(item.region_id),
+                displayData: String(item.region_id),
               },
             },
             endTime: {
@@ -84,8 +148,22 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // copyData: "多选111111111",
               data: {
                 kind: "antd-multi-select",
-                allowedValues: ["多选111111111", "多选2", "多选3", "多选4", "多选5"],
-                value: "多选111111111",
+                allowedValues: (value: string) => {
+                  return getTag({
+                    id: item.boardid,
+                  }).then((res) => {
+                    console.log(res, 'resresresresres')
+                    if (res.code === 0) {
+                      const resData = res.data;
+                      const projectData = resData.map((resDataItem) => ({ label: resDataItem.tag, value: resDataItem.id }));
+                      return projectData;
+                    } else {
+                      return []
+                    }
+                  })
+                },
+                data: item.tags ? arrayToString(item.tags, 'id') : '',
+                displayData: item.tags ? arrayToString(item.tags, 'tag'): ''
               },
             },
             status: {
@@ -96,8 +174,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // copyData: "单选1111111111",
               data: {
                 kind: "antd-single-select",
-                allowedValues: ["单选1111111111", "单选2", "单选3", "单选4", "单选5"],
-                value: "单选1111111111",
+                allowedValues: [],
+                data: item.statusName,
+                displayData: item.statusName,
               },
             },
             priority: {
@@ -108,8 +187,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // copyData: "单选1111111111",
               data: {
                 kind: "antd-single-select",
-                allowedValues: ["单选1111111111", "单选2", "单选3", "单选4", "单选5"],
-                value: "单选1111111111",
+                allowedValues: arrOptionResult.resultArr,
+                data: String(item.priority),
+                displayData: arrOptionResult.resultText,
               },
             },
             creater: {
@@ -174,96 +254,96 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
       setTableData(tableDataCurrent)
     }
   }, [backlogList])
-  const getData = ([col, row]: Item): GridCell => {
-    const person = tableData[row];
-    if (col === 0) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.numberCode.data,
-        allowOverlay: false,
-        copyData: person.numberCode.data
-      };
-    } else if (col === 1) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.titleText.data,
-        allowOverlay: false,
-        copyData: person.titleText.data
-      };
-    } else if (col === 2) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.selectType.data,
-        allowOverlay: false,
-        copyData: person.selectType.data
-      };
-    } else if (col === 3) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.projectOwner.data,
-        allowOverlay: false,
-        copyData: person.projectOwner.data
-      };
-    } else if (col === 4) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.endTime.data,
-        allowOverlay: false,
-        copyData: person.endTime.data
-      };
-    } else if (col === 5) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.module.data,
-        allowOverlay: false,
-        copyData: person.module.data
-      };
-    } else if (col === 6) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.status.data,
-        allowOverlay: false,
-        copyData: person.status.data
-      };
-    } else if (col === 7) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.priority.data,
-        allowOverlay: false,
-        copyData: person.priority.data
-      };
-    } else if (col === 8) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.creater.data,
-        allowOverlay: false,
-        copyData: person.creater.data
-      };
-    } else if (col === 9) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.operator.data,
-        allowOverlay: false,
-        copyData: person.operator.data
-      };
-    } else if (col === 10) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.updateTime.data,
-        allowOverlay: false,
-        copyData: person.updateTime.data
-      };
-    } else if (col === 11) {
-      return {
-        kind: GridCellKind.Custom,
-        data: person.creationTime.data,
-        allowOverlay: false,
-        copyData: person.creationTime.data
-      };
-    } else {
-      throw new Error();
-    }
-  }
+  // const getData = ([col, row]: Item): GridCell => {
+  //   const person = tableData[row];
+  //   if (col === 0) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.numberCode.data,
+  //       allowOverlay: false,
+  //       copyData: person.numberCode.data
+  //     };
+  //   } else if (col === 1) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.titleText.data,
+  //       allowOverlay: false,
+  //       copyData: person.titleText.data
+  //     };
+  //   } else if (col === 2) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.selectType.data,
+  //       allowOverlay: false,
+  //       copyData: person.selectType.data
+  //     };
+  //   } else if (col === 3) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.projectOwner.data,
+  //       allowOverlay: false,
+  //       copyData: person.projectOwner.data
+  //     };
+  //   } else if (col === 4) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.endTime.data,
+  //       allowOverlay: false,
+  //       copyData: person.endTime.data
+  //     };
+  //   } else if (col === 5) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.module.data,
+  //       allowOverlay: false,
+  //       copyData: person.module.data
+  //     };
+  //   } else if (col === 6) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.status.data,
+  //       allowOverlay: false,
+  //       copyData: person.status.data
+  //     };
+  //   } else if (col === 7) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.priority.data,
+  //       allowOverlay: false,
+  //       copyData: person.priority.data
+  //     };
+  //   } else if (col === 8) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.creater.data,
+  //       allowOverlay: false,
+  //       copyData: person.creater.data
+  //     };
+  //   } else if (col === 9) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.operator.data,
+  //       allowOverlay: false,
+  //       copyData: person.operator.data
+  //     };
+  //   } else if (col === 10) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.updateTime.data,
+  //       allowOverlay: false,
+  //       copyData: person.updateTime.data
+  //     };
+  //   } else if (col === 11) {
+  //     return {
+  //       kind: GridCellKind.Custom,
+  //       data: person.creationTime.data,
+  //       allowOverlay: false,
+  //       copyData: person.creationTime.data
+  //     };
+  //   } else {
+  //     throw new Error();
+  //   }
+  // }
   console.log(tableData, "tableDatatableDatatableData", tableData.length)
   return <div style={{ width: '100%', height: 'calc(100% - 50px)', position: 'relative', padding: '15px 10px' }}>
      {
@@ -272,11 +352,16 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
             {
               title: "编号",
               id: "numberCode",
-              width: 100
+              width: 120
             },
             {
               title: "标题",
               id: "titleText",
+              width: 100
+            },
+            {
+              title: "描述",
+              id: "describe",
               width: 100
             },
             {
