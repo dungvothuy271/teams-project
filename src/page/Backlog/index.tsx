@@ -51,7 +51,7 @@ const overdueOption = [
   '已逾期', '即将逾期', '未逾期', '未设置逾期时间'
 ]
 
-const listType = ['列表视图', '看板视图', '日历视图']
+const listType = ['列表视图', '看板视图', '表格视图']
 
 const listSort = ['默认排序', '截止日期', '创建日期']
 
