@@ -201,7 +201,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               data: {
                 kind: "antd-single-select",
                 allowedValues: ["单选1111111111", "单选2", "单选3", "单选4", "单选5"],
-                value: "单选1111111111",
+                data: String(item.userid),
+                displayData: item.owner_user_name,
               },
             },
             operator: {
@@ -213,7 +214,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                 data: {
                   kind: "antd-multi-select",
                   allowedValues: ["多选111111111", "多选2", "多选3", "多选4", "多选5"],
-                  value: "多选111111111",
+                  data: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
+                  displayData: item.accept_users_info ? arrayToString(item.accept_users_info, 'name') : '',
                 },
             },
             // number: {
