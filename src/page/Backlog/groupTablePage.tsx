@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react'
 import App from 'teams-react-datasheet-canvas/dist/src/App';
 import { GridCellKind, Item, GridCell } from 'teams-glide-data-grid-core';
-import { groupRegionListProject, getTag } from '../../services/project/block'
+import { groupRegionListProject, getTag, allMember, memberList } from '../../services/project/block'
 import style from './groupDragCardPage.less'
 import dayjs from 'dayjs';
 
@@ -135,8 +135,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // copyData: dayjs(item.endedAt).format('YYYY/MM/DD'),
               data: {
                   kind: "date-picker-cell",
-                  date: new Date(item.endedAt),
-                  displayDate: new Date(item.endedAt).toISOString(),
+                  date: item.endedAt ? new Date(item.endedAt) : null,
+                  displayDate: item.endedAt ? new Date(item.endedAt).toISOString() : null,
                   format: "date",
               },
             },
@@ -200,7 +200,23 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // copyData: "单选1111111111",
               data: {
                 kind: "antd-single-select",
-                allowedValues: ["单选1111111111", "单选2", "单选3", "单选4", "单选5"],
+                allowedValues: (value: string) => {
+                  return allMember({
+                    page: 1,
+                    num: 30,
+                    group_id: item.group_id,
+                    key: value,
+                  }).then((res) => {
+                    console.log(res, 'resresresresres')
+                    if (res.code === 0) {
+                      const resData = res.data.res;
+                      const projectData = resData.map((resDataItem) => ({ label: resDataItem.nick, value: resDataItem.user_id }));
+                      return projectData;
+                    } else {
+                      return []
+                    }
+                  })
+                },
                 data: String(item.userid),
                 displayData: item.owner_user_name,
               },
@@ -213,7 +229,23 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                 // copyData: "多选111111111",
                 data: {
                   kind: "antd-multi-select",
-                  allowedValues: ["多选111111111", "多选2", "多选3", "多选4", "多选5"],
+                  allowedValues: (value: string) => {
+                    return memberList({
+                      page: 1,
+                      num: 30,
+                      group_id: item.group_id,
+                      key: value,
+                    }).then((res) => {
+                      console.log(res, 'resresresresres')
+                      if (res.code === 0) {
+                        const resData = res.data;
+                        const projectData = resData.map((resDataItem) => ({ label: resDataItem.nickname, value: resDataItem.uid }));
+                        return projectData;
+                      } else {
+                        return []
+                      }
+                    })
+                  },
                   data: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
                   displayData: item.accept_users_info ? arrayToString(item.accept_users_info, 'name') : '',
                 },

@@ -13,6 +13,9 @@ declare namespace API {
   };
 
   type memberList_openAPI_exportParams = {
+    page?: number;
+    num?: number;
+    group_id?: number | string;
     /** 搜索关键字 */
     key?: string;
     token?: string;
