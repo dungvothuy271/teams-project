@@ -98,7 +98,6 @@
   },
   "devDependencies": {
     "@craco/craco": "^7.1.0",
-    "@editorjs/editorjs": "2.24.3",
     "@emotion/css": "^11.11.2",
     "@icon-park/react": "^1.4.2",
     "@types/color": "^3.0.3",
