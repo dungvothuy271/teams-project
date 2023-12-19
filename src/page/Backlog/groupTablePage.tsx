@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react'
-import App from 'teams-react-datasheet-canvas/dist/src/App';
-import { GridCellKind, Item, GridCell } from 'teams-glide-data-grid-core';
+import App, { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
 import { groupRegionListProject, getTag, allMember, memberList } from '../../services/project/block'
 import style from './groupDragCardPage.less'
 import dayjs from 'dayjs';
+const { GridCellKind } = glideDataGridGh;
 
 type GroupTablePageProps = {
   backlogList: any[]
@@ -94,12 +94,17 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               //   allowedValues: ["单选1111111111", "单选2", "单选3", "单选4", "单选5"],
               //   value: "单选1111111111",
               // },
-              kind: GridCellKind.Text,
-              allowOverlay: true,
+              kind: GridCellKind.Custom,
               readonly: false,
-              allowWrapping: true,
-              data: item.type,
-              displayData: item.type
+              allowOverlay: true,
+              displayData: "多选1",
+              copyData: "多选1",
+                data: {
+                kind: "antd-single-select",
+                allowedValues: ['微任务', '缺陷'],
+                data: item.type,
+                displayData: item.type
+              }
             },
             projectOwner: {
               kind: GridCellKind.Custom,
@@ -382,74 +387,114 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
   return <div style={{ width: '100%', height: 'calc(100% - 50px)', position: 'relative', padding: '15px 10px' }}>
      {
       tableData.length && <App
+        onCellEdited={(cell, newValue) => {
+          console.log('Edit Cell', cell, newValue, tableData);
+          if (tableData.length) {
+              const cilumnsData = tableData[cell[1]];
+              const currentKey = Object.keys(cilumnsData)[cell[0]];
+              console.log('Edit Cell use', cilumnsData, currentKey,);
+              cilumnsData[currentKey].data = newValue.data;
+              if (newValue?.data && ((newValue?.data as any).data || (newValue?.data as any).date)) {
+                  cilumnsData[currentKey].displayData = (newValue?.data as any)?.data;
+                  if (cilumnsData[currentKey].copyData) {
+                      cilumnsData[currentKey].copyData = (newValue?.data as any)?.data;
+                  }
+              } else if (newValue?.data !== undefined && typeof newValue?.data === 'string') {
+                  cilumnsData[currentKey].displayData = newValue?.data;
+                  if (cilumnsData[currentKey].copyData) {
+                      cilumnsData[currentKey].copyData = newValue?.data;
+                  }
+              }
+              // if (currentKey === 'multi') {
+              //     cilumnsData['single'].data.allowedValues = (value: string) => {
+              //         const newPromise = new Promise((resove) => {
+              //             setTimeout(() => {
+              //                 if (value) {
+              //                     resove(["单选1", "单选2", "单选3"])
+              //                 } else {
+              //                     resove(["单选1" + (newValue?.data as any).data, "单选2" + (newValue?.data as any).data, "单选3" + (newValue?.data as any).data, "单选4", "单选5"])
+              //                 }
+              //             })
+              //         })
+
+              //         return newPromise
+              //     }
+              // }
+              cilumnsData[currentKey] = { ...cilumnsData[currentKey] };
+              tableData[cell[1]] = { ...tableData[cell[1]] };
+              setTableData(tableData.concat([]));
+              console.log(tableData, 'datadatadatadata');
+          }
+        }}
         title={[
             {
               title: "编号",
               id: "numberCode",
-              width: 120
+              width: 150
             },
             {
               title: "标题",
               id: "titleText",
-              width: 100
+              width: 150
             },
             {
               title: "描述",
               id: "describe",
-              width: 100
+              width: 150
             },
             {
               title: "类型",
               id: "selectType",
-              width: 100
+              width: 150
             },
             {
               title: "所属项目",
               id: "projectOwner",
-              width: 100
+              width: 150
             },
             {
               title: "截止时间",
               id: "endTime",
-              width: 100
+              width: 150
             },
             {
               title: "模块",
               id: "module",
-              width: 100
+              width: 150
             },
             {
               title: "状态",
               id: "status",
-              width: 100
+              width: 150
             },
             {
               title: "优先级",
               id: "priority",
-              width: 100
+              width: 150
             },
             {
               title: "创建人",
               id: "creater",
-              width: 100
+              width: 150
             },
             {
               title: "执行人",
               id: "operator",
-              width: 100
+              width: 150
             },
             {
               title: "更新时间",
               id: "updateTime",
-              width: 100
+              width: 150
             },
             {
               title: "创建时间",
               id: "creationTime",
-              width: 100
+              width: 150
             },
         ]}
         data={tableData}
+        minColumnWidth={150}
         rows={tableData.length}
         // getCellContent={tableData.length ? getData : null}
     />
