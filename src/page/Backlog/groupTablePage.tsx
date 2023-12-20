@@ -64,7 +64,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               kind: GridCellKind.Text,
               allowOverlay: true,
               readonly: false,
-              allowWrapping: true,
+              // allowWrapping: true,
               data: item.title,
               displayData: item.title,
               copyData: item.title,
