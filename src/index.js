@@ -21,6 +21,7 @@ if (!window.__POWERED_BY_QIANKUN__) {
     () => uniteLogin(uniteParams),
     (e, text) => {
       console.log(e, text, 'e');
+      render({});
     },
   );
   console.log('123456798', result);
@@ -50,9 +51,9 @@ function render(props) {
   );
 }
 
-if (!window.__POWERED_BY_QIANKUN__) {
-  render({});
-}
+// if (!window.__POWERED_BY_QIANKUN__) {
+//   render({});
+// }
 
 export async function bootstrap() {
   console.log('[react16] react app bootstraped');
