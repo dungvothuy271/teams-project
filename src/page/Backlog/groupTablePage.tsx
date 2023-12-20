@@ -66,12 +66,13 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               readonly: false,
               allowWrapping: true,
               data: item.title,
-              displayData: item.title
+              displayData: item.title,
+              copyData: item.title,
             },
             describe: {
               kind: GridCellKind.Custom,
                 allowOverlay: false,
-                copyData: "#" + item.id,
+                copyData: '查看描述',
                 readonly: true,
                 data: {
                     kind: "button-cell",
@@ -97,9 +98,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               kind: GridCellKind.Custom,
               readonly: false,
               allowOverlay: true,
-              displayData: "多选1",
-              copyData: "多选1",
-                data: {
+              displayData: item.type,
+              copyData: item.type,
+              data: {
                 kind: "antd-single-select",
                 allowedValues: ['微任务', '缺陷'],
                 data: item.type,
@@ -110,8 +111,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               kind: GridCellKind.Custom,
               // readonly: false,
               allowOverlay: true,
-              // displayData: "单选1111111111",
-              // copyData: "单选1111111111",
+              displayData: String(item.region_id),
+              copyData: String(item.region_id),
               data: {
                 kind: "antd-single-select",
                 allowedValues: (value: string) => {
@@ -137,7 +138,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
             endTime: {
               kind: GridCellKind.Custom,
               allowOverlay: true,
-              // copyData: dayjs(item.endedAt).format('YYYY/MM/DD'),
+              copyData: item.endedAt ? new Date(item.endedAt).toISOString() : null,
               data: {
                   kind: "date-picker-cell",
                   date: item.endedAt ? new Date(item.endedAt) : null,
@@ -150,7 +151,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               readonly: false,
               allowOverlay: true,
               // displayData: "多选111111111",
-              // copyData: "多选111111111",
+              copyData: item.tags ? arrayToString(item.tags, 'id') : '',
               data: {
                 kind: "antd-multi-select",
                 allowedValues: (value: string) => {
@@ -176,7 +177,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // readonly: false,
               allowOverlay: true,
               // displayData: "单选1111111111",
-              // copyData: "单选1111111111",
+              copyData: item.statusName,
               data: {
                 kind: "antd-single-select",
                 allowedValues: [],
@@ -189,7 +190,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // readonly: false,
               allowOverlay: true,
               // displayData: "单选1111111111",
-              // copyData: "单选1111111111",
+              copyData: String(item.priority),
               data: {
                 kind: "antd-single-select",
                 allowedValues: arrOptionResult.resultArr,
@@ -202,7 +203,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // readonly: false,
               allowOverlay: true,
               // displayData: "单选1111111111",
-              // copyData: "单选1111111111",
+              copyData: String(item.userid),
               data: {
                 kind: "antd-single-select",
                 allowedValues: (value: string) => {
@@ -231,7 +232,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                 readonly: false,
                 allowOverlay: true,
                 // displayData: "多选111111111",
-                // copyData: "多选111111111",
+                copyData: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
                 data: {
                   kind: "antd-multi-select",
                   allowedValues: (value: string) => {
@@ -268,7 +269,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
             updateTime: {
               kind: GridCellKind.Custom,
               allowOverlay: true,
-              // copyData: dayjs(new Date(item.updatedAt)).format('YYYY/MM/DD'),
+              copyData: new Date(item.updatedAt).toISOString(),
               data: {
                   kind: "date-picker-cell",
                   date: new Date(item.updatedAt),
@@ -279,7 +280,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
             creationTime: {
               kind: GridCellKind.Custom,
               allowOverlay: true,
-              // copyData: dayjs(new Date(item.createdAt)).format('YYYY/MM/DD'),
+              copyData: new Date(item.createdAt).toISOString(),
               data: {
                   kind: "date-picker-cell",
                   date: new Date(item.createdAt),
