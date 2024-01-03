@@ -368,3 +368,16 @@ export async function updateTagList(
     ...(options || {}),
   });
 }
+
+export async function allColumns(
+  params: { [key: string]: any },
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data: any }>('/teams/board/columns', {
+    method: 'POST',
+    data: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}

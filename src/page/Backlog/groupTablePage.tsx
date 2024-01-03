@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react'
 import App, { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
-import { groupRegionListProject, getTag, allMember, memberList } from '../../services/project/block'
+import { groupRegionListProject, getTag, allMember, memberList, allColumns } from '../../services/project/block'
 import style from './groupDragCardPage.less'
-import dayjs from 'dayjs';
+// import dayjs from 'dayjs';
 const { GridCellKind } = glideDataGridGh;
 
 type GroupTablePageProps = {
@@ -37,6 +37,10 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
 
     return { resultArr, resultText }
   }
+
+  // useEffect(() => {
+  //   allColumns({  })
+  // }, [])
 
   useEffect(() => {
     if (backlogList.length) {
