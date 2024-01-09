@@ -10,24 +10,26 @@ import { parse } from 'qs';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import styles from './ProjectInformation.less';
 import { memberList } from '../../services/project/block';
-import { MessageOutlined, FileAddOutlined, RightOutlined,
-  LayoutOutlined, CopyrightOutlined,SearchOutlined,EditOutlined} from '@ant-design/icons';
+import {
+  // MessageOutlined, FileAddOutlined, RightOutlined, LayoutOutlined,
+  CopyrightOutlined, SearchOutlined, EditOutlined} from '@ant-design/icons';
 import classnames from 'classnames'
 import moment from 'moment';
-import { deleteCard, getallList, getStatusList, getTag, getCardData, getCardEdit, getProjectTaskDetail } from '../../services/project/block';
+import { deleteCard, getallList, allCardData, getStatusList, getTag, getCardData, getCardEdit, getProjectTaskDetail } from '../../services/project/block';
 import { debounce, throttle } from 'lodash'
 import { useLocation } from 'react-router-dom'
 import BacklogComponent from './backlogComponent'
-import Comment from './comments'
-import GroupDragCardPage from './groupDragCardPage'
+// import Comment from './comments'
+// import GroupDragCardPage from './groupDragCardPage'
 import GroupTablePage from './groupTablePage'
 import { Helmet } from "react-helmet";
-import svg from './searchSvg'
-import Icon from '@ant-design/icons';
-const { Sider, Content } = Layout;
-const { Search } = Input;
-const { TreeNode } = Tree;
-const { Option } = Select;
+import TableDetail from './tableDetail'
+// import svg from './searchSvg'
+// import Icon from '@ant-design/icons';
+const { Content } = Layout;
+// const { Search } = Input;
+// const { TreeNode } = Tree;
+// const { Option } = Select;
 
 type AllField = {[key:string]: any}
 
@@ -51,7 +53,11 @@ const overdueOption = [
   '已逾期', '即将逾期', '未逾期', '未设置逾期时间'
 ]
 
-const listType = ['列表视图', '看板视图', '表格视图']
+const listType = [
+  '列表视图',
+  // '看板视图',
+  '表格视图'
+]
 
 const listSort = ['默认排序', '截止日期', '创建日期']
 
@@ -100,16 +106,17 @@ const ProjectInformation: React.FC<Props> = (props) => {
   const [backlogList, setbacklogList] = useState<any[]>([]);
   const [editFlag, seteditFlag] = useState<boolean>(false);
   const [editingItem, seteditingItem] = useState<any>(null);
-  const [editBatchFlag, seteditBatchFlag] = useState<boolean>(false);
-  const [editingItems, seteditingItems] = useState<any[]>([]);
-  const [addFlag, setaddFlag] = useState<boolean>(false);
+  // const [editBatchFlag, seteditBatchFlag] = useState<boolean>(false);
+  // const [editingItems, seteditingItems] = useState<any[]>([]);
+  // const [addFlag, setaddFlag] = useState<boolean>(false);
   // const [ifInfo, setifInfo] = useState<boolean>(false);
   const [key, setkey] = useState<string>('');
   const [mouseOverId, setMouseOverId] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [leftTree, setleftTree] = useState<any[]>([]);
-  const [defaultTreeKey, setdefaultTreeKey] = useState<any[]>([]);
-  const [showDrawer, setShowDrawer] = useState<boolean>(false)
+  // const [leftTree, setleftTree] = useState<any[]>([]);
+  // const [defaultTreeKey, setdefaultTreeKey] = useState<any[]>([]);
+  // const [showDrawer, setShowDrawer] = useState<boolean>(false)
+  const [allTableData, setAllTableData] = useState([]);
   const [isDownSort, setIsDownSort] = useState<boolean>(true)
   const [createBacklogOpen, setCreateBacklogOpen] = useState<boolean>(false)
   const [memberListArr, setMemberListArr] = useState<any[]>([])
@@ -182,6 +189,27 @@ const ProjectInformation: React.FC<Props> = (props) => {
   useEffect(()=>{
     debounceSearch('');
   },[listSortKey])
+
+  const getTableData = (params?: { [key: string]: any }) => {
+    allCardData({
+      board_card_table: 'board_card',
+      and_filters: [
+        {
+            filter_key: 'boardid',
+            filter_value: String(boardid),
+            filter_type: 5,
+            is_array: true,
+            is_null: true,
+            is_single: false
+        }
+    ],
+    }).then((res) => {
+      console.log(res, 'cardcardcardcard')
+      if (res.code === 0 && res.data) {
+        setAllTableData(res.data)
+      }
+    })
+  }
 
   const getCardDataUse = (params?: { [key: string]: any }) => {
     if (boardid) {
@@ -320,34 +348,39 @@ const ProjectInformation: React.FC<Props> = (props) => {
   }, [])
 
   const getCard = (item?: { [key: string]: any }) =>{
-    const card_id = item?item.id:cardid;
-    if (card_id) {
-      getCardEdit({ id: card_id }).then((res) => {
-        console.log('卡片详情返回===',res)
-        if (res.code === 0) {
-          if (res.data.type != blockType) {
-            setBlockType(res.data.type)
-            localStorage.setItem('backlogType', JSON.stringify({ listType: listTypeKey, type: res.data.type, listSort: listSortKey }))
-            if (listTypeKey === 1) {
-              getCardDataUse({ ...filterObj, type: res.data.type })
-            } else {
-              load({ ...filterObj, page: 1, type: res.data.type })
-            }
-            seteditFlag(true)
-            seteditingItem(res.data)
-          } else {
-            seteditFlag(true)
-            seteditingItem(res.data)
-          }
-        }
-      })
-    }
+    // const card_id = item?item.id:cardid;
+    // if (card_id) {
+    //   getCardEdit({ id: card_id }).then((res) => {
+    //     console.log('卡片详情返回===',res)
+    //     if (res.code === 0) {
+    //       if (res.data.type != blockType) {
+    //         setBlockType(res.data.type)
+    //         localStorage.setItem('backlogType', JSON.stringify({ listType: listTypeKey, type: res.data.type, listSort: listSortKey }))
+    //         if (listTypeKey === 1) {
+    //           // getCardDataUse({ ...filterObj, type: res.data.type })
+    //           getTableData()
+    //         } else {
+    //           load({ ...filterObj, page: 1, type: res.data.type })
+    //         }
+    // FIXME 这里setTimeout之后需要去掉
+            setTimeout(() => {
+              seteditFlag(true)
+              seteditingItem(item)
+            })
+    //       } else {
+    //         seteditFlag(true)
+    //         seteditingItem(res.data)
+    //       }
+    //     }
+    //   })
+    // }
   }
 
   const refreshHook = (savePage?: boolean) => {
     setCommentFreshFlag(commentFreshFlag+1)
     if (listTypeKey === 1) {
-      getCardDataUse()
+      // getCardDataUse()
+      getTableData()
     } else {
       load({ ...filterFetchObj, page: 1 })
     }
@@ -407,7 +440,7 @@ const ProjectInformation: React.FC<Props> = (props) => {
     // 	message.error('请先保存草稿！')
     // }else{
     seteditingItem(item);
-    seteditingItems([]);
+    // seteditingItems([]);
 
     // setThreadConversation({
     //   id: item.group_id,
@@ -435,7 +468,7 @@ const ProjectInformation: React.FC<Props> = (props) => {
       AddCheck(item)
     } else {
       seteditFlag(flag)
-      seteditBatchFlag(!flag)
+      // seteditBatchFlag(!flag)
     }
     // }
     console.log('==========flag===lmf', flag)
@@ -444,11 +477,11 @@ const ProjectInformation: React.FC<Props> = (props) => {
   const cancelBacklog = () => {
     console.log('调用cancel了嘛',)
     // this.props.form.resetFields();
-    setaddFlag(false)
+    // setaddFlag(false)
     seteditFlag(false);
     seteditingItem(null);
-    seteditBatchFlag(false);
-    seteditingItems([]);
+    // seteditBatchFlag(false);
+    // seteditingItems([]);
   };
 
   // 新建文件
@@ -470,7 +503,8 @@ const ProjectInformation: React.FC<Props> = (props) => {
     setkey(key)
     setpage(1)
     if (listTypeKey === 1) {
-      getCardDataUse({ ...filterFetchObj, page: 1, key })
+      // getCardDataUse({ ...filterFetchObj, page: 1, key })
+      getTableData()
     } else {
       load({ key, ...filterFetchObj, page: 1 })
     }
@@ -515,7 +549,8 @@ const ProjectInformation: React.FC<Props> = (props) => {
     setBlockType(type)
     localStorage.setItem('backlogType', JSON.stringify({ listType: listTypeKey, type , listSort: listSortKey}))
     if (listTypeKey === 1) {
-      getCardDataUse({ ...filterFetchObj, type })
+      // getCardDataUse({ ...filterFetchObj, type })
+      getTableData()
     } else {
       load({ ...filterFetchObj, page: 1, type })
     }
@@ -527,8 +562,6 @@ const ProjectInformation: React.FC<Props> = (props) => {
 
 
   // @ts-ignore
-  // @ts-ignore
-  // @ts-ignore
   return (
     <div className={styles.projectInformationWraper} onClick={() => {seteditFlag(false)}}>
       <Helmet>
@@ -536,17 +569,9 @@ const ProjectInformation: React.FC<Props> = (props) => {
       </Helmet>
       {/* <Spin spinning={loading}> */}
         <Layout style={{ width: '100%', height: '100%', position: 'relative' }}>
-          <div className={classnames({ [styles.leftContent]: !editFlag, [styles.leftContentActMin]: editFlag || judgeCard })}>
+          {/* <div className={classnames({ [styles.leftContent]: !editFlag, [styles.leftContentActMin]: editFlag || judgeCard })}>
             <Sider width={220}>
               <div className={styles['leftMenuContent']}>
-                {/* <Tree
-                  showIcon
-                  defaultExpandAll
-                  defaultSelectedKeys={defaultTreeKey}//{defaultTreeKey}['全部00']
-                  switcherIcon={<DownOutlined />}
-                  treeData={leftTree}
-                  onSelect={onTreeChange}
-                /> */}
                 <div className={styles.filterTitle}>
                   <span>筛选</span>
                   <span className={styles.filterClear} onClick={() => {
@@ -563,9 +588,6 @@ const ProjectInformation: React.FC<Props> = (props) => {
                       debounceSearch(e.target.value)
                       // searchOnChange(e)
                     }}
-                    // placeholder="搜索关键字"
-                    // value = {key}
-                    // style={{ width: 200, margin: '6px 0 6px 0' }}
                   />
                 </div>
                 <div className={styles.filterOption}>
@@ -594,7 +616,6 @@ const ProjectInformation: React.FC<Props> = (props) => {
                 {
                   listTypeKey !== 1 && <div className={styles.filterOption}>
                     <div className={styles.filterOptionTitle}>
-                      {/*<Rss theme="outline" size="16" fill="#6A6C6F"/>&nbsp;*/}
                       <img src="https://public.osisbim.com/icon/apps/todo/todo_status.png" alt="" style={{width: 16}}/>
                       <span style={{marginLeft: 2}}>状态</span>
                     </div>
@@ -623,16 +644,6 @@ const ProjectInformation: React.FC<Props> = (props) => {
                   <div className={styles.filterOptionTitle}>
                     <img src="https://public.osisbim.com/icon/apps/todo/todo_priority.png" alt="" style={{width: 16}}/>
                     <span style={{marginLeft: 2}}>优先级</span>
-                    {/*<Tooltip placement="right" overlayInnerStyle={{ color: '#000' }} color='#fff' title={<div>*/}
-                    {/*  P1：非常紧急<br />*/}
-                    {/*  P2：较紧急<br />*/}
-                    {/*  P3：一般紧急<br />*/}
-                    {/*  P4：较不紧急<br />*/}
-                    {/*  /!* P5：不紧急<br />*/}
-                    {/*  P6：建议、优化<br /> *!/*/}
-                    {/*</div>}>*/}
-                    {/*  <Help style={{ verticalAlign: 'middle', display: 'inline-block', height: '18px' }} theme="outline" size="16" fill="#C0C0C0"/>*/}
-                    {/*</Tooltip>*/}
                   </div>
                   <Checkbox.Group
                     onChange={(checkValues) => {
@@ -679,9 +690,6 @@ const ProjectInformation: React.FC<Props> = (props) => {
                       })
                     }}
                     value={filterFetchObj.userids}
-                    // filterOption={(input, option) =>
-                    //   (option as any).children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                    // }
                   >
                     {
                       memberListArr && memberListArr.map((item) => (
@@ -711,9 +719,6 @@ const ProjectInformation: React.FC<Props> = (props) => {
                       })
                     }}
                     value={filterFetchObj.createuserids}
-                    // filterOption={(input, option) =>
-                    //   (option as any).children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                    // }
                   >
                     {
                       memberListArr && memberListArr.map((item) => (
@@ -747,7 +752,7 @@ const ProjectInformation: React.FC<Props> = (props) => {
                 </div>
               </div>
             </Sider>
-          </div>
+          </div> */}
           <Content id='content' style={{
             height: '100%',
             position: 'relative',
@@ -801,22 +806,23 @@ const ProjectInformation: React.FC<Props> = (props) => {
               </div>
             </div>
             {
-              listTypeKey === 2 && <GroupTablePage
-                backlogList={backlogList}
+              listTypeKey === 1 && <GroupTablePage
+                backlogList={allTableData}
                 getCard={getCard}
                 gradeOption={gradeOption}
-              />
-              ||
-              listTypeKey === 1 && <GroupDragCardPage
-                seteditingItem={seteditingItem}
-                seteditFlag={seteditFlag}
-                setShowDrawer={setShowDrawer}
                 boardid={boardid}
-                cardBlockList={cardBlockList}
-                setCardBlockList={setCardBlockList}
-                getCardDataUse={getCardDataUse}
-                fetchStatusList={fetchStatusList}
               />
+              // ||
+              // listTypeKey === 1 && <GroupDragCardPage
+              //   seteditingItem={seteditingItem}
+              //   seteditFlag={seteditFlag}
+              //   setShowDrawer={setShowDrawer}
+              //   boardid={boardid}
+              //   cardBlockList={cardBlockList}
+              //   setCardBlockList={setCardBlockList}
+              //   getCardDataUse={getCardDataUse}
+              //   fetchStatusList={fetchStatusList}
+              // />
               ||
               listTypeKey === 0 && <div
                 id="scrollableDiv"
@@ -1033,37 +1039,40 @@ const ProjectInformation: React.FC<Props> = (props) => {
             </div>
           } */}
           {
-            editingItem && editFlag &&
-            <div  className={`${styles.backlogDetailBody} targetElementForDrawerEditor`}>
-              <BacklogComponent regionid={regionid} blockType={blockType} projectTaskid={project_taskid}
-                statusMapList={statusMapList} defaultBoardid={editingItem?.boardid} queryData={queryData}
-                editingItem={editingItem} showContent={editFlag}
-                filterFetchObj={filterFetchObj}
-                refreshHook={refreshHook}
-                backlogList={backlogList}
-                closeFunc={cancelBacklog}
-                refreshTag={(boardidPram?: any) => {
-                  return fetchStatusList(boardidPram)
-                }}
-                onDeleteCard={(item) => {
-                  deleteCard({ uuid: item.uuid }).then((res) => {
-                    if (res.code === 0) {
-                      message.info('删除成功')
-                      const backlogListArray = backlogList.filter((element) => element.id !== item.id)
-                      setbacklogList(backlogListArray)
-                      settotal(total - 1)
-                      cancelBacklog()
-                    }
-                  })
-                }}
-              />
+            editingItem && editFlag && <TableDetail
+              editingItem={editingItem}
+              commentFreshFlag={commentFreshFlag}
+            />
+            // <div  className={`${styles.backlogDetailBody} targetElementForDrawerEditor`}>
+            //   <BacklogComponent regionid={regionid} blockType={blockType} projectTaskid={project_taskid}
+            //     statusMapList={statusMapList} defaultBoardid={editingItem?.boardid} queryData={queryData}
+            //     editingItem={editingItem} showContent={editFlag}
+            //     filterFetchObj={filterFetchObj}
+            //     refreshHook={refreshHook}
+            //     backlogList={backlogList}
+            //     closeFunc={cancelBacklog}
+            //     refreshTag={(boardidPram?: any) => {
+            //       return fetchStatusList(boardidPram)
+            //     }}
+            //     onDeleteCard={(item) => {
+            //       deleteCard({ uuid: item.uuid }).then((res) => {
+            //         if (res.code === 0) {
+            //           message.info('删除成功')
+            //           const backlogListArray = backlogList.filter((element) => element.id !== item.id)
+            //           setbacklogList(backlogListArray)
+            //           settotal(total - 1)
+            //           cancelBacklog()
+            //         }
+            //       })
+            //     }}
+            //   />
 
-              <Comment
-                editingItem={editingItem}
-                commentFreshFlag={commentFreshFlag}
-              />
+            //   <Comment
+            //     editingItem={editingItem}
+            //     commentFreshFlag={commentFreshFlag}
+            //   />
 
-            </div>
+            // </div>
           }
         </div>
       </div>

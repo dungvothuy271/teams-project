@@ -381,3 +381,16 @@ export async function allColumns(
     ...(options || {}),
   });
 }
+
+export async function allCardData(
+  params: { [key: string]: any },
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data: any }>('/teams/board/card/search/v2', {
+    method: 'POST',
+    data: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}

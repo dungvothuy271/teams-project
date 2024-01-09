@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react'
 import App, { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
-import { groupRegionListProject, getTag, allMember, memberList, allColumns } from '../../services/project/block'
+import { groupRegionListProject, getTag, allMember, memberList, allColumns, allCardData } from '../../services/project/block'
 import style from './groupDragCardPage.less'
 // import dayjs from 'dayjs';
 const { GridCellKind } = glideDataGridGh;
@@ -8,12 +8,13 @@ const { GridCellKind } = glideDataGridGh;
 type GroupTablePageProps = {
   backlogList: any[]
   getCard: (item?: { [key: string]: any }) => void
-gradeOption: { [key: string]: any }[]
+  gradeOption: { [key: string]: any }[]
+  boardid: number
 }
 
 const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
   console.log(props, 'propspropspropsprops')
-  const { backlogList, getCard, gradeOption } = props
+  const { backlogList, getCard, gradeOption, boardid } = props
   const [tableData, setTableData] = useState([])
 
   const arrayToString = (arr, field) => {
@@ -38,9 +39,26 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
     return { resultArr, resultText }
   }
 
-  // useEffect(() => {
-  //   allColumns({  })
-  // }, [])
+  useEffect(() => {
+    allColumns({ board_card_table: 'board_card', board_id: boardid }).then((res) => {
+      console.log(res, 'boardidboardid')
+    })
+    // allCardData({
+    //   board_card_table: 'board_card',
+    //   and_filters: [
+    //     {
+    //         filter_key: 'boardid',
+    //         filter_value: String(boardid),
+    //         filter_type: 5,
+    //         is_array: true,
+    //         is_null: true,
+    //         is_single: false
+    //     }
+    // ],
+    // }).then((res) => {
+    //   console.log(res, 'cardcardcardcard')
+    // })
+  }, [])
 
   useEffect(() => {
     if (backlogList.length) {
@@ -61,7 +79,10 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                     title: "#" + item.id,
                     iconColor: ["#000000", "#007AEB"],
                     iconTitle: "详情",
-                    onClick: () => getCard(item),
+                    onClick: (e) => {
+                      // e.stopPropagation();
+                      getCard(item)
+                    },
                 },
             },
             titleText: {
@@ -102,28 +123,28 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               kind: GridCellKind.Custom,
               readonly: false,
               allowOverlay: true,
-              displayData: item.type,
-              copyData: item.type,
+              displayData: item.type || '',
+              copyData: item.type || '',
               data: {
                 kind: "antd-single-select",
                 allowedValues: ['微任务', '缺陷'],
-                data: item.type,
-                displayData: item.type
+                data: item.type || '',
+                displayData: item.type || ''
               }
             },
             projectOwner: {
               kind: GridCellKind.Custom,
               // readonly: false,
               allowOverlay: true,
-              displayData: String(item.region_id),
-              copyData: String(item.region_id),
+              displayData: String(item.boardid),
+              copyData: String(item.boardid),
               data: {
                 kind: "antd-single-select",
                 allowedValues: (value: string) => {
                   return groupRegionListProject({
                     page: 1,
                     num: 20,
-                    regionid: item.region_id,
+                    regionid: item.boardid,
                   }).then((res) => {
                     console.log(res, 'resresresresres')
                     if (res.code === 0) {
@@ -135,8 +156,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                     }
                   })
                 },
-                data: String(item.region_id),
-                displayData: String(item.region_id),
+                data: String(item.boardid),
+                displayData: String(item.boardid),
               },
             },
             endTime: {
@@ -155,7 +176,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               readonly: false,
               allowOverlay: true,
               // displayData: "多选111111111",
-              copyData: item.tags ? arrayToString(item.tags, 'id') : '',
+              // copyData: item.tags ? arrayToString(item.tags, 'id') : '',
+              copyData: item.category,
               data: {
                 kind: "antd-multi-select",
                 allowedValues: (value: string) => {
@@ -172,8 +194,10 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                     }
                   })
                 },
-                data: item.tags ? arrayToString(item.tags, 'id') : '',
-                displayData: item.tags ? arrayToString(item.tags, 'tag'): ''
+                // data: item.tags ? arrayToString(item.tags, 'id') : '',
+                // displayData: item.tags ? arrayToString(item.tags, 'tag'): ''
+                data: item.category,
+                displayData: item.category,
               },
             },
             status: {
@@ -228,7 +252,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                   })
                 },
                 data: String(item.userid),
-                displayData: item.owner_user_name,
+                displayData: item.owner_user_name || '',
               },
             },
             operator: {
@@ -236,7 +260,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                 readonly: false,
                 allowOverlay: true,
                 // displayData: "多选111111111",
-                copyData: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
+                // copyData: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
+                copyData: item.accept_users,
                 data: {
                   kind: "antd-multi-select",
                   allowedValues: (value: string) => {
@@ -256,8 +281,10 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                       }
                     })
                   },
-                  data: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
-                  displayData: item.accept_users_info ? arrayToString(item.accept_users_info, 'name') : '',
+                  // data: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
+                  // displayData: item.accept_users_info ? arrayToString(item.accept_users_info, 'name') : '',
+                  data: item.accept_users,
+                  displayData: item.accept_users,
                 },
             },
             // number: {
