@@ -116,7 +116,7 @@
     "slate-history": "^0.66.0",
     "slate-react": "^0.81.0",
     "teams-editor-upload-plugin": "^1.1.0",
-    "teams-react-datasheet-canvas": "^0.0.54",
+    "teams-react-datasheet-canvas": "^0.0.61",
     "ts-loader": "^9.4.4",
     "uuid": "^8.1.0",
     "wangeditor": "^4.7.15",

@@ -368,3 +368,29 @@ export async function updateTagList(
     ...(options || {}),
   });
 }
+
+export async function allColumns(
+  params: { [key: string]: any },
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data: any }>('/teams/board/columns', {
+    method: 'POST',
+    data: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}
+
+export async function allCardData(
+  params: { [key: string]: any },
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data: any }>('/teams/board/card/search/v2', {
+    method: 'POST',
+    data: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}

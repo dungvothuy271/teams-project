@@ -1,19 +1,20 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react'
-import App from 'teams-react-datasheet-canvas/dist/src/App';
-import { GridCellKind, Item, GridCell } from 'teams-glide-data-grid-core';
-import { groupRegionListProject, getTag, allMember, memberList } from '../../services/project/block'
+import App, { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
+import { groupRegionListProject, getTag, allMember, memberList, allColumns, allCardData } from '../../services/project/block'
 import style from './groupDragCardPage.less'
-import dayjs from 'dayjs';
+// import dayjs from 'dayjs';
+const { GridCellKind } = glideDataGridGh;
 
 type GroupTablePageProps = {
   backlogList: any[]
   getCard: (item?: { [key: string]: any }) => void
-gradeOption: { [key: string]: any }[]
+  gradeOption: { [key: string]: any }[]
+  boardid: number
 }
 
 const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
   console.log(props, 'propspropspropsprops')
-  const { backlogList, getCard, gradeOption } = props
+  const { backlogList, getCard, gradeOption, boardid } = props
   const [tableData, setTableData] = useState([])
 
   const arrayToString = (arr, field) => {
@@ -39,6 +40,27 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
   }
 
   useEffect(() => {
+    allColumns({ board_card_table: 'board_card', board_id: boardid }).then((res) => {
+      console.log(res, 'boardidboardid')
+    })
+    // allCardData({
+    //   board_card_table: 'board_card',
+    //   and_filters: [
+    //     {
+    //         filter_key: 'boardid',
+    //         filter_value: String(boardid),
+    //         filter_type: 5,
+    //         is_array: true,
+    //         is_null: true,
+    //         is_single: false
+    //     }
+    // ],
+    // }).then((res) => {
+    //   console.log(res, 'cardcardcardcard')
+    // })
+  }, [])
+
+  useEffect(() => {
     if (backlogList.length) {
       const tableDataCurrent = backlogList.map((item) => {
         const arrOptionResult = arrayToOption(gradeOption, item.priority)
@@ -57,21 +79,25 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                     title: "#" + item.id,
                     iconColor: ["#000000", "#007AEB"],
                     iconTitle: "详情",
-                    onClick: () => getCard(item),
+                    onClick: (e) => {
+                      // e.stopPropagation();
+                      getCard(item)
+                    },
                 },
             },
             titleText: {
               kind: GridCellKind.Text,
               allowOverlay: true,
               readonly: false,
-              allowWrapping: true,
+              // allowWrapping: true,
               data: item.title,
-              displayData: item.title
+              displayData: item.title,
+              copyData: item.title,
             },
             describe: {
               kind: GridCellKind.Custom,
                 allowOverlay: false,
-                copyData: "#" + item.id,
+                copyData: '查看描述',
                 readonly: true,
                 data: {
                     kind: "button-cell",
@@ -94,26 +120,31 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               //   allowedValues: ["单选1111111111", "单选2", "单选3", "单选4", "单选5"],
               //   value: "单选1111111111",
               // },
-              kind: GridCellKind.Text,
-              allowOverlay: true,
+              kind: GridCellKind.Custom,
               readonly: false,
-              allowWrapping: true,
-              data: item.type,
-              displayData: item.type
+              allowOverlay: true,
+              displayData: item.type || '',
+              copyData: item.type || '',
+              data: {
+                kind: "antd-single-select",
+                allowedValues: ['微任务', '缺陷'],
+                data: item.type || '',
+                displayData: item.type || ''
+              }
             },
             projectOwner: {
               kind: GridCellKind.Custom,
               // readonly: false,
               allowOverlay: true,
-              // displayData: "单选1111111111",
-              // copyData: "单选1111111111",
+              displayData: String(item.boardid),
+              copyData: String(item.boardid),
               data: {
                 kind: "antd-single-select",
                 allowedValues: (value: string) => {
                   return groupRegionListProject({
                     page: 1,
                     num: 20,
-                    regionid: item.region_id,
+                    regionid: item.boardid,
                   }).then((res) => {
                     console.log(res, 'resresresresres')
                     if (res.code === 0) {
@@ -125,14 +156,14 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                     }
                   })
                 },
-                data: String(item.region_id),
-                displayData: String(item.region_id),
+                data: String(item.boardid),
+                displayData: String(item.boardid),
               },
             },
             endTime: {
               kind: GridCellKind.Custom,
               allowOverlay: true,
-              // copyData: dayjs(item.endedAt).format('YYYY/MM/DD'),
+              copyData: item.endedAt ? new Date(item.endedAt).toISOString() : null,
               data: {
                   kind: "date-picker-cell",
                   date: item.endedAt ? new Date(item.endedAt) : null,
@@ -145,7 +176,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               readonly: false,
               allowOverlay: true,
               // displayData: "多选111111111",
-              // copyData: "多选111111111",
+              // copyData: item.tags ? arrayToString(item.tags, 'id') : '',
+              copyData: item.category,
               data: {
                 kind: "antd-multi-select",
                 allowedValues: (value: string) => {
@@ -162,8 +194,10 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                     }
                   })
                 },
-                data: item.tags ? arrayToString(item.tags, 'id') : '',
-                displayData: item.tags ? arrayToString(item.tags, 'tag'): ''
+                // data: item.tags ? arrayToString(item.tags, 'id') : '',
+                // displayData: item.tags ? arrayToString(item.tags, 'tag'): ''
+                data: item.category,
+                displayData: item.category,
               },
             },
             status: {
@@ -171,7 +205,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // readonly: false,
               allowOverlay: true,
               // displayData: "单选1111111111",
-              // copyData: "单选1111111111",
+              copyData: item.statusName,
               data: {
                 kind: "antd-single-select",
                 allowedValues: [],
@@ -184,7 +218,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // readonly: false,
               allowOverlay: true,
               // displayData: "单选1111111111",
-              // copyData: "单选1111111111",
+              copyData: String(item.priority),
               data: {
                 kind: "antd-single-select",
                 allowedValues: arrOptionResult.resultArr,
@@ -197,7 +231,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
               // readonly: false,
               allowOverlay: true,
               // displayData: "单选1111111111",
-              // copyData: "单选1111111111",
+              copyData: String(item.userid),
               data: {
                 kind: "antd-single-select",
                 allowedValues: (value: string) => {
@@ -218,7 +252,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                   })
                 },
                 data: String(item.userid),
-                displayData: item.owner_user_name,
+                displayData: item.owner_user_name || '',
               },
             },
             operator: {
@@ -226,7 +260,8 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                 readonly: false,
                 allowOverlay: true,
                 // displayData: "多选111111111",
-                // copyData: "多选111111111",
+                // copyData: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
+                copyData: item.accept_users,
                 data: {
                   kind: "antd-multi-select",
                   allowedValues: (value: string) => {
@@ -246,8 +281,10 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
                       }
                     })
                   },
-                  data: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
-                  displayData: item.accept_users_info ? arrayToString(item.accept_users_info, 'name') : '',
+                  // data: item.accept_users_info ? arrayToString(item.accept_users_info, 'userid') : '',
+                  // displayData: item.accept_users_info ? arrayToString(item.accept_users_info, 'name') : '',
+                  data: item.accept_users,
+                  displayData: item.accept_users,
                 },
             },
             // number: {
@@ -263,7 +300,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
             updateTime: {
               kind: GridCellKind.Custom,
               allowOverlay: true,
-              // copyData: dayjs(new Date(item.updatedAt)).format('YYYY/MM/DD'),
+              copyData: new Date(item.updatedAt).toISOString(),
               data: {
                   kind: "date-picker-cell",
                   date: new Date(item.updatedAt),
@@ -274,7 +311,7 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
             creationTime: {
               kind: GridCellKind.Custom,
               allowOverlay: true,
-              // copyData: dayjs(new Date(item.createdAt)).format('YYYY/MM/DD'),
+              copyData: new Date(item.createdAt).toISOString(),
               data: {
                   kind: "date-picker-cell",
                   date: new Date(item.createdAt),
@@ -382,74 +419,114 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
   return <div style={{ width: '100%', height: 'calc(100% - 50px)', position: 'relative', padding: '15px 10px' }}>
      {
       tableData.length && <App
+        onCellEdited={(cell, newValue) => {
+          console.log('Edit Cell', cell, newValue, tableData);
+          if (tableData.length) {
+              const cilumnsData = tableData[cell[1]];
+              const currentKey = Object.keys(cilumnsData)[cell[0]];
+              console.log('Edit Cell use', cilumnsData, currentKey,);
+              cilumnsData[currentKey].data = newValue.data;
+              if (newValue?.data && ((newValue?.data as any).data || (newValue?.data as any).date)) {
+                  cilumnsData[currentKey].displayData = (newValue?.data as any)?.data;
+                  if (cilumnsData[currentKey].copyData) {
+                      cilumnsData[currentKey].copyData = (newValue?.data as any)?.data;
+                  }
+              } else if (newValue?.data !== undefined && typeof newValue?.data === 'string') {
+                  cilumnsData[currentKey].displayData = newValue?.data;
+                  if (cilumnsData[currentKey].copyData) {
+                      cilumnsData[currentKey].copyData = newValue?.data;
+                  }
+              }
+              // if (currentKey === 'multi') {
+              //     cilumnsData['single'].data.allowedValues = (value: string) => {
+              //         const newPromise = new Promise((resove) => {
+              //             setTimeout(() => {
+              //                 if (value) {
+              //                     resove(["单选1", "单选2", "单选3"])
+              //                 } else {
+              //                     resove(["单选1" + (newValue?.data as any).data, "单选2" + (newValue?.data as any).data, "单选3" + (newValue?.data as any).data, "单选4", "单选5"])
+              //                 }
+              //             })
+              //         })
+
+              //         return newPromise
+              //     }
+              // }
+              cilumnsData[currentKey] = { ...cilumnsData[currentKey] };
+              tableData[cell[1]] = { ...tableData[cell[1]] };
+              setTableData(tableData.concat([]));
+              console.log(tableData, 'datadatadatadata');
+          }
+        }}
         title={[
             {
               title: "编号",
               id: "numberCode",
-              width: 120
+              width: 150
             },
             {
               title: "标题",
               id: "titleText",
-              width: 100
+              width: 150
             },
             {
               title: "描述",
               id: "describe",
-              width: 100
+              width: 150
             },
             {
               title: "类型",
               id: "selectType",
-              width: 100
+              width: 150
             },
             {
               title: "所属项目",
               id: "projectOwner",
-              width: 100
+              width: 150
             },
             {
               title: "截止时间",
               id: "endTime",
-              width: 100
+              width: 150
             },
             {
               title: "模块",
               id: "module",
-              width: 100
+              width: 150
             },
             {
               title: "状态",
               id: "status",
-              width: 100
+              width: 150
             },
             {
               title: "优先级",
               id: "priority",
-              width: 100
+              width: 150
             },
             {
               title: "创建人",
               id: "creater",
-              width: 100
+              width: 150
             },
             {
               title: "执行人",
               id: "operator",
-              width: 100
+              width: 150
             },
             {
               title: "更新时间",
               id: "updateTime",
-              width: 100
+              width: 150
             },
             {
               title: "创建时间",
               id: "creationTime",
-              width: 100
+              width: 150
             },
         ]}
         data={tableData}
+        minColumnWidth={150}
         rows={tableData.length}
         // getCellContent={tableData.length ? getData : null}
     />

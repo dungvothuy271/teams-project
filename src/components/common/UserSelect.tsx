@@ -3,7 +3,7 @@ import { debounce } from 'lodash';
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { getUserList } from 'src/services/project/common';
 
-type OptionType = API.getUserListModel & { avatar?: string; user_id?: number; user_name?: string };
+type OptionType = API.getUserListModel & { avatar?: string; user_id?: number; user_name?: string; nick?: string };
 
 const UserSelect = ({
   value,
@@ -64,7 +64,7 @@ const UserSelect = ({
       style={{ width: '100%' }}
       {...props}
     >
-      {options.map(({ id, user_id, realName, user_name, avatar }) => (
+      {options.map(({ id, user_id, realName, user_name, avatar, nick }) => (
         <Select.Option key={id || user_id} value={id || user_id}>
           <Space align="center">
             <img
@@ -78,7 +78,7 @@ const UserSelect = ({
               }}
               src={`${process.env.REACT_APP_FILEPATH}${avatar}`}
             ></img>
-            <span style={{ display: 'block' }}>{realName || user_name}</span>
+            <span style={{ display: 'block' }}>{nick || realName || user_name}</span>
           </Space>
         </Select.Option>
       ))}
