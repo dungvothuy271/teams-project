@@ -1,6 +1,30 @@
+:global {
+  .ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
+    height: 17px;
+    line-height: 21px;
+  }
+}
+
 .commentsWrap {
   padding: 0 24px;
   position: relative;
+
+  .formContecntLabel {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-direction: row;
+    height: 100%;
+
+    svg {
+      vertical-align: text-bottom;
+    }
+
+    .text {
+      margin-left: 4px;
+      color: #595959;
+    }
+  }
 
   .tableDetailBar {
     height: 48px;

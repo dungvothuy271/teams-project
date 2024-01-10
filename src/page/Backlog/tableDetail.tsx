@@ -2,13 +2,26 @@ import React, { useEffect, useState, useRef } from 'react'
 import InputArea from './Conversation/inputArea'
 import { sendDynamic, getDynamic, deleteComment, getChangeLog } from '../../services/project/block'
 import { v1 as uuidv1 } from 'uuid';
-import { Avatar, List, message, Tabs, Typography, Popconfirm } from 'antd';
+import { List, Tabs, Popconfirm, Input, Button, DatePicker, Form, Select, message, Space, Divider, InputNumber, Typography, Avatar, Dropdown, Menu } from 'antd';
 import {Leaf, ElementDom, elementDictionarie, uploadPastePro } from '../../utils/help'
-import { Delete } from '@icon-park/react';
+import { Delete, Calendar, CloseSmall, Fire, Page, More, People, Peoples, Stopwatch, Layers } from '@icon-park/react';
 import UploadArea from './uploaderArea';
 import moment from 'moment';
 import styles from './tableDetail.less';
 import { DefaultUpIcon, DefaultDownIcon, SecondaryUpIcon, SecondaryDownIcon, DefaultMoreIcon, CloseIcon } from 'src/components/common/Icons'
+import BacklogFormStatus from './formWidgets/formStatus';
+import statusSvg from './formWidgets/statusSvg'
+import BacklogTagFormTags from './formWidgets/formTags';
+import BacklogPriority from './formWidgets/formPriority';
+import BacklogType from './formWidgets/formType';
+import BacklogProject from './formWidgets/formProject';
+import projectSvg from './formWidgets/projectSvg'
+import BacklogEditor from './formWidgets/formEditor';
+import Icon from '@ant-design/icons';
+import {CopyrightOutlined} from "@ant-design/icons";
+
+const { Option } = Select
+
 
 type ChatAreaProps = {
   editingItem: { [key: string]: any },
@@ -21,6 +34,7 @@ const TableDetail: React.FC<ChatAreaProps> = (props) => {
   const [messageList, setMessageList] = useState([])
   const [changeLog, setChangeLog] = useState([])
   const messageListRef = useRef<HTMLDivElement>(null!)
+  const [form] = Form.useForm();
   const { editingItem, commentFreshFlag } = props
 
   useEffect(() => {
@@ -222,6 +236,15 @@ const TableDetail: React.FC<ChatAreaProps> = (props) => {
     }
   },[dropFlag])
 
+  function FormContecntLabel ({icon, text, className = ''}) {
+    return (
+      <div className={`${styles.formContecntLabel} ${className}`}>
+        {icon}
+        <span className={styles.text}>{text}</span>
+      </div>
+    )
+  }
+
   return (
     <div className={styles.commentsWrap} style={{minHeight: '50%'}}  onClick={() => {setInputHeight(50)}}>
       <div className={styles.tableDetailBar}>
@@ -240,7 +263,441 @@ const TableDetail: React.FC<ChatAreaProps> = (props) => {
       </div>
       <Tabs defaultActiveKey="1">
         <Tabs.TabPane tab={'详情'} key="1">
-          1
+          <Form form={form} layout='horizontal' colon={false} labelAlign='left' {...{ labelCol: { span: 3 } }}>
+            <div className={styles.contentBottom}>
+              <Form.Item
+                name="code"
+                rules={[{ required: true, message: '请选择所属项目!' }]}
+                label={
+                  <FormContecntLabel
+                    text="编号"
+                    icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />}
+                  />
+                }
+              >
+                123456
+              </Form.Item>
+              <Form.Item
+                name="backlog"
+                rules={[{ required: true, message: '请选择所属项目!' }]}
+                label={<FormContecntLabel
+                  text="标题"
+                  icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+              >
+                <Input
+                  className={styles.backlogTitleInput}
+                  bordered={false}
+                  placeholder="输入待办标题（必填，8-20字）"
+                  onBlur={(e) => {
+                    // console.log('请输入名称', e.target.value)
+                    // if (editingItem && e.target.value !== editingItem.title) {
+                    //   updateRefreshFun(
+                    //     { boardid: editingItem.boardid, title: e.target.value, taskid: editingItem.taskid, id: editingItem.id },
+                    //     () => {
+                    //       editingItem.title = e.target?.value
+                    //       refreshHook && refreshHook(true)
+                    //     }
+                    //   )
+                    // }
+                  }}
+                  maxLength={35}
+                />
+              </Form.Item>
+              <Form.Item
+                name="description"
+                label={
+                  <FormContecntLabel
+                    text="描述"
+                    icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />}
+                  />
+                }
+              >
+                <BacklogEditor
+                  mode={editingItem ? 'drawer' : 'center'}
+                  // 只有有 editingItem 才传递 onConfirm 方法
+                  onConfirm={editingItem ? (html: any) => {
+                    // if (editingItem && (html !== editingItem?.description)) {
+                    //   return updateRefreshFun(
+                    //     {
+                    //       boardid: editingItem.boardid,
+                    //       taskid: editingItem.taskid,
+                    //       id: editingItem.id,
+                    //       description: html,
+                    //     },
+                    //     () => {
+                    //       editingItem.description = html
+                    //       refreshHook && refreshHook(true)
+                    //     }
+                    //   )
+                    // }
+                  } : null}
+                />
+              </Form.Item>
+              <Form.Item
+                name="backlogType"
+                rules={[{ required: true, message: '请选择所属类型!' }]}
+                label={<FormContecntLabel
+                  text="类型"
+                  icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+              >
+                <BacklogType
+                  // defaultValue={editingItem ? editingItem.type : blockType}
+                  disabled={editingItem ? true : false}
+                  onChange={(value) => {
+                    console.log('radio checked', value)
+                    if (editingItem) {
+                      // updateRefreshFun(
+                      //   { boardid: editingItem.boardid, type: value, taskid: editingItem.taskid, id: editingItem.id },
+                      //   () => {
+                      //     editingItem.type = value
+                      //     refreshHook && refreshHook(true)
+                      //   }
+                      // )
+                    }
+                  }}
+          />
+              </Form.Item>
+              <Form.Item
+                name="project"
+                rules={[{ required: true, message: '请选择所属项目!' }]}
+                label={<FormContecntLabel
+                  text="所属项目"
+                  icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+              >
+                <BacklogProject
+                  //  customLabel 用于当所属项目 field 在表单 body 区域时自定义 label
+                  customLabel={(item) => item.name}
+                  options={[]}
+                  onChange={() => {}}
+                  onSearch={(value) => {
+                    // searchProjectDebounce({
+                    //   key: value
+                    // })
+                  }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="endedAt"
+                label={<FormContecntLabel
+                  text="截止日期"
+                  icon={<Calendar theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />}
+                />}
+              >
+                <DatePicker
+                  size='small'
+                  onChange={(data, dateString) => {
+                    // if (editingItem && data) {
+                    //   updateRefreshFun(
+                    //     {
+                    //       boardid: editingItem.boardid,
+                    //       taskid: editingItem.taskid,
+                    //       id: editingItem.id,
+                    //       endedAt: data ? data?.format("YYYY-MM-DD") : null,
+                    //     },
+                    //     () => {
+                    //       editingItem.endedAt = data.format('YYYY-MM-DD HH:mm:ss');
+                    //       refreshHook && refreshHook(true)
+                    //     }
+                    //   )
+                    // }
+                  }}
+                  clearIcon={false}
+                  inputReadOnly={true}
+                />
+              </Form.Item>
+
+              {<Form.Item
+                  name="workingDays"
+                  label={<FormContecntLabel
+                    text="工时"
+                    icon={<Stopwatch theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+                >
+                  <InputNumber
+                    className={styles.workingDays}
+                    size="small"
+                    min={0}
+                    onBlur={(e) => {
+                      // console.log(e.target.value)
+                      // if (editingItem && e.target.value) {
+                      //   updateRefreshFun(
+                      //     {
+                      //       boardid: editingItem.boardid,
+                      //       taskid: editingItem.taskid,
+                      //       id: editingItem.id,
+                      //       effort: Number(e.target.value),
+                      //     },
+                      //     () => {
+                      //       editingItem.effort = Number(e.target?.value)
+                      //       refreshHook && refreshHook(true)
+                      //     }
+                      //   )
+                      // }
+                    }}
+                  />
+                </Form.Item>
+              }
+
+              <Form.Item
+                name="tags"
+                label={<FormContecntLabel
+                  text="模块"
+                  icon={<Page theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+              >
+                <BacklogTagFormTags
+                  boardid={0}
+                  options={[]}
+                  onOptionEdited={() => {
+                    // fetchTags(form.getFieldValue('project'))
+                  }}
+                  // onSelect={(tagId) => handleCardTagAction('add', tagId)}
+                  // onDeselect={(tagId) => handleCardTagAction('delete', tagId)}
+                  // onDeleteOption={(res, tagId) => {
+                  //   const currentTags = form.getFieldValue('tags')
+                  //   if (res.code === 0 && currentTags.includes(tagId)) {
+                  //     handleCardTagAction('delete', tagId)
+                  //     const newTags = currentTags.filter((item) => item !== tagId)
+                  //     form.setFieldsValue({tags: newTags })
+                  //   }
+                  // }}
+                />
+              </Form.Item>
+
+
+              <Form.Item
+                name="status"
+                rules={[{ required: true, message: '请选择状态!' }]}
+                label={<FormContecntLabel
+                  text="状态"
+                  // icon={<ChartRing theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />}
+                  icon={<CopyrightOutlined style={{fontSize: 16, color: "#6A6C6F"}} />}
+                />}
+              >
+                <BacklogFormStatus
+                  boardid={form.getFieldValue('project')}
+                  options={[]}
+                  onOptionEdited={() => {
+                    // refreshTag && refreshTag(form.getFieldValue('project'))
+                  }}
+                  // onDeleteOption={handleStatusOptionDelete}
+                  onChange={(value) => {
+                    // if (editingItem) {
+                    //   updateRefreshFun(
+                    //     {
+                    //       boardid: editingItem.boardid,
+                    //       taskid: editingItem.taskid,
+                    //       statusName: String(value),
+                    //       id: editingItem.id,
+                    //     },
+                    //     () => {
+                    //       editingItem.statusName = String(value)
+                    //       refreshHook && refreshHook(true)
+                    //     }
+                    //   )
+                    // }
+                  }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="priority"
+                label={<FormContecntLabel
+                  text="优先级"
+                  icon={<Fire theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+              >
+                <BacklogPriority
+                  onChange={(value) => {
+                    // if (editingItem) {
+                    //   updateRefreshFun(
+                    //     { priority: value },
+                    //     () => {
+                    //       editingItem.priority = value
+                    //       refreshHook && refreshHook(true)
+                    //     }
+                    //   )
+                    // }
+                  }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="creator"
+                rules={[{ required: true, message: '请选择发起人!' }]}
+                label={<FormContecntLabel
+                  text="发起人"
+                  icon={<People theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+              >
+                <Select
+                  showSearch
+                  className={styles.noLeft}
+                  defaultActiveFirstOption={false}
+                  showArrow={false}
+                  filterOption={false}
+                  notFoundContent={null}
+                  bordered={false}
+                  placeholder="搜索成员"
+                  onSearch={(value) => {
+                    // searchCreatorUserDebounce({ key: value })
+                  }}
+                  onBlur={() => {
+                    // searchCreatorUserDebounce({
+                    //   key: ''
+                    // })
+                  }}
+                  onChange={async (value) => {
+                    // if (editingItem) {
+                    //   // ?? 修改发起人, 调用添加接口, 调用删除接口, 不走updateCard接口
+                    //   const data = { id: editingItem.id, newuserid: [value] }
+                    //   Promise.all([deleteCreator(data), addCreator(data)]).then(resList => {
+                    //     if (resList[0].code === 0 && resList[1].code === 0) {
+                    //       refreshHook && refreshHook(true)
+                    //     } else {
+                    //       throw new Error("修改发起人失败");
+                    //     }
+                    //   }).catch(() => {
+                    //     message.error('修改发起人失败')
+                    //     // todo 接口还没有 from_users_info 字段, 先用 owner_user_name fallback
+                    //     const fromUserId = editingItem?.from_users_info?.length > 0 ? editingItem?.from_users_info[0].userid : editingItem.owner_user_name
+                    //     form.setFieldsValue({ creator: fromUserId })
+                    //   })
+                    // }
+                  }}
+                >
+                  {
+                    [].map((item: any) => (
+                      <Select.Option value={item.id || item.uid} >
+                        <Space size={4} align='baseline'>
+                          {
+                            item.avatar &&
+                            <Avatar shape='square' src={process.env.REACT_APP_FILEPATH + item.avatar} size={18} />
+                          }
+                          {item.nick || item.name}
+                        </Space>
+                      </Select.Option>
+                    ))
+                  }
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="member"
+                style={{
+                  marginRight: '-11px'
+                }}
+                label={<FormContecntLabel
+                  text="执行人"
+                  icon={<Peoples theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+                  >
+                <Select
+                  className={styles.executorLabel}
+                  mode="multiple"
+                  bordered={false}
+                  placeholder="搜索成员"
+                  optionFilterProp="children"
+                  // tagRender={tagRender}
+                  dropdownRender={(menu) => (
+                    <>
+                      <div className={styles.executorTop}>
+                        {`已选 ${form.getFieldValue('member')?.length || 0} 人`}
+                      </div>
+                      {menu}
+                    </>
+                  )}
+                  filterOption={false}
+                  onChange={(value: any, option) => {
+                    // console.log(value, 'valuevaluevaluevalue', option)
+                    // let fetch_accept_users = ''
+                    // if (value.length) {
+                    //   value.map((item, key) => {
+                    //     // fetch_accept_users[key] = String(item)
+                    //     if (key === 0) {
+                    //       fetch_accept_users = fetch_accept_users + item
+                    //     } else {
+                    //       fetch_accept_users = fetch_accept_users + ',' + item
+                    //     }
+                    //   })
+                    // }
+                    // let accept_users_info = []
+                    // option.map((item, dex) => {
+                    //   accept_users_info.push({
+                    //     userid: item.value,
+                    //     name: item.children
+                    //   })
+                    // })
+                    // if (editingItem) {
+                    //   const deleteArr = []
+
+                    //   currentMember.map((item) => {
+                    //     const index = value.indexOf(item)
+                    //     if (index === -1) {
+                    //       deleteArr.push(item)
+                    //     }
+                    //   })
+                    //   if (deleteArr.length) {
+                    //     deleteUser({
+                    //       id: editingItem.id,
+                    //       newuserid: deleteArr
+                    //     }).then((res) => {
+                    //       console.log(res, 'truetruetrue')
+                    //       if (res.code === 0) {
+                    //         message.info('更新成功!')
+                    //       } else {
+                    //         message.error('内容未有变化，更新失败!')
+                    //       }
+                    //     }).catch((err) => {
+                    //       message.error('内容未有变化，更新失败!')
+                    //     })
+                    //   } else {
+                    //     addUser({
+                    //       id: editingItem.id,
+                    //       newuserid: value
+                    //     }).then((res) => {
+                    //       if (res.code === 0) {
+                    //         message.info('更新成功!')
+                    //       } else {
+                    //         message.error('内容未有变化，更新失败!')
+                    //       }
+                    //     }).catch((err) => {
+                    //       message.error('内容未有变化，更新失败!')
+                    //     })
+                    //   }
+
+                    //   currentMember = value
+
+                    //   editingItem.accept_users = fetch_accept_users
+                    //   editingItem.accept_users_info = accept_users_info
+                    //   refreshHook(true)
+                    // }
+                  }}
+                  showSearch={true}
+                  onSearch={(value) => {
+                    // searchDataDebounce({
+                    //   key: value
+                    // })
+                  }}
+                  onBlur={() => {
+                    // searchDataDebounce({
+                    //   key: ''
+                    // })
+                  }}
+                >
+                {
+                    [].map((item) => (
+                      <Option value={Number(item.uid || item.id)} key={item.id}>
+                        <div className={styles.memberContent}>
+                          {
+                            item.avatar &&
+                            <Avatar shape='square' src={process.env.REACT_APP_FILEPATH + item.avatar} size={16} />
+                          }
+                          {item.real_name}
+                        </div>
+                        </Option>
+                    ))
+                  }
+                </Select>
+              </Form.Item>
+            </div>
+          </Form>
         </Tabs.TabPane>
 
         <Tabs.TabPane tab={`评论 ${messageList.length > 0 ? messageList?.length : ''}`} key="2" style={{position: 'relative'}}>
