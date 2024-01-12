@@ -1,10 +1,10 @@
 import { Select, Space, Typography } from 'antd';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './formProject.less';
 
 const BacklogProject: React.FC<any> = (props) => {
   const {
-    value,
+    currentValue,
     onChange,
     onSearch,
     options,
@@ -12,18 +12,36 @@ const BacklogProject: React.FC<any> = (props) => {
     customLabel,
     dropdownClassName,
     dropdownStyle,
+    selectType,
     hideLabel
   } = props
-
+  const [selectOptions, setSelectOptions] = useState([])
   const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (Array.isArray(options)) {
+      setSelectOptions(options)
+    } else {
+      options().then((res) => {
+        setSelectOptions(res)
+      })
+    }
+  }, [options])
+
+  useEffect(() => {
+    console.log('optionsoptionsoptionsvalue', currentValue)
+  }, [currentValue])
+
+  console.log(options, 'optionsoptionsoptions', currentValue)
 
   return (
     <div className={styles.projectWrap}>
       {prefix}
       <Select
         className={styles.projectSelect}
-        value={value}
+        value={currentValue}
         placeholder="查找项目"
+        mode={selectType}
         showSearch
         showArrow={false}
         optionFilterProp="children"
@@ -50,19 +68,20 @@ const BacklogProject: React.FC<any> = (props) => {
         }}
       >
         {
-          options.map((item) => (
+          selectOptions.map((item) => (
             <Select.Option
               label={
                 // customLabel ? customLabel(item) :
-                  <Space size={4}>
-                    <Typography.Text type="secondary">
-                      {hideLabel?'所属项目':''}
-                    </Typography.Text>
-                    <Typography.Text strong ellipsis title={item.name} style={{ width: '160px' }} >{item.name}</Typography.Text>
-                  </Space>
+                  // <Space size={4}>
+                  //   <Typography.Text type="secondary">
+                  //     {hideLabel?'所属项目':''}
+                  //   </Typography.Text>
+                  //   <Typography.Text strong ellipsis title={item.name} style={{ width: '160px' }} >{item.name}</Typography.Text>
+                  // </Space>
+                  item.label
               }
-              value={item.boardid}
-              key={item.project_taskid}>{item.name}</Select.Option>
+              value={item.value}
+              key={item.value}>{item.label}</Select.Option>
           ))
         }
       </Select>

@@ -236,7 +236,7 @@ export async function groupRegionListProject(
   params: { [key: string]: any },
   options?: { [key: string]: any },
 ) {
-  return request<API.ResponseModel & { data: any }>('/teams/region/project/list/v3', {
+  return request<API.ResponseModel & { data: any }>('/teams/board/user/all', {
     method: 'GET',
     params: {
       ...params,
@@ -387,6 +387,32 @@ export async function allCardData(
   options?: { [key: string]: any },
 ) {
   return request<API.ResponseModel & { data: any }>('/teams/board/card/search/v2', {
+    method: 'POST',
+    data: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}
+
+export async function getUser(
+  params: { [key: string]: any },
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data: any }>('/userData/addr_book/user/list', {
+    method: 'POST',
+    data: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}
+
+export async function updateCard(
+  params: { [key: string]: any },
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data: any }>('/teams/board/card/update/v2', {
     method: 'POST',
     data: {
       ...params,
