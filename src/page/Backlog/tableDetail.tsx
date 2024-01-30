@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react'
 import InputArea from './Conversation/inputArea'
-import { sendDynamic, getDynamic, deleteComment, getChangeLog } from '../../services/project/block'
+import { sendDynamic, getDynamic, deleteComment, getChangeLog, updateCard } from '../../services/project/block'
 import { v1 as uuidv1 } from 'uuid';
 import { List, Tabs, Popconfirm, Input, Button, DatePicker, Form, Select, message, Space, Divider, InputNumber, Typography, Avatar, Dropdown, Menu } from 'antd';
 import {Leaf, ElementDom, elementDictionarie, uploadPastePro } from '../../utils/help'
@@ -17,7 +17,10 @@ import BacklogType from './formWidgets/formType';
 import BacklogProject from './formWidgets/formProject';
 import projectSvg from './formWidgets/projectSvg'
 import BacklogEditor from './formWidgets/formEditor';
+import { deleteCard } from '../../services/project/block'
 import Icon from '@ant-design/icons';
+import dayjs from 'dayjs';
+import type { MenuProps } from 'antd';
 import {CopyrightOutlined} from "@ant-design/icons";
 
 const { Option } = Select
@@ -26,7 +29,15 @@ const { Option } = Select
 type ChatAreaProps = {
   editingItem: { [key: string]: any },
   commentFreshFlag,
+  closeDrawer: () => void
 }
+
+const items: MenuProps['items'] = [
+  {
+    label: '删除',
+    key: '1',
+  },
+];
 
 const TableDetail: React.FC<ChatAreaProps> = (props) => {
   const [inputHeight, setInputHeight] = useState(50)
@@ -35,7 +46,7 @@ const TableDetail: React.FC<ChatAreaProps> = (props) => {
   const [changeLog, setChangeLog] = useState([])
   const messageListRef = useRef<HTMLDivElement>(null!)
   const [form] = Form.useForm();
-  const { editingItem, commentFreshFlag } = props
+  const { editingItem, commentFreshFlag, closeDrawer } = props
 
   useEffect(() => {
     getMessage()
@@ -244,28 +255,243 @@ const TableDetail: React.FC<ChatAreaProps> = (props) => {
       </div>
     )
   }
+  const onClick: MenuProps['onClick'] = ({ key }) => {
+    if (key == '1') {
+    }
+  };
+
+  const updateField = (currentKey, newValue) => {
+    if (editingItem.title.data) {
+      const params = {
+        boardid: Number(editingItem.boardid.data.data),
+        id: Number(editingItem.id.data.title.slice(1)),
+      }
+      if (typeof newValue === 'object' && newValue !== null) {
+        params[currentKey] = (newValue as any).data
+      } else {
+        params[currentKey] = newValue
+      }
+      updateCard(params).then((res) => {
+        // console.log(res, 'resres')
+        if (res.code === 0) {
+          message.info('更新成功')
+        } else {
+          message.error('更新失败')
+        }
+      })
+    }
+  }
+
+  console.log(editingItem, 'editingItemeditingItem')
 
   return (
     <div className={styles.commentsWrap} style={{minHeight: '50%'}}  onClick={() => {setInputHeight(50)}}>
       <div className={styles.tableDetailBar}>
         <div className={styles.tableDetailBarRollTop}>
-          <DefaultUpIcon className={styles.tableDetailBarRollTopIcon} />
-          <DefaultDownIcon className={styles.tableDetailBarRollTopIcon} />
+          {/* <DefaultUpIcon className={styles.tableDetailBarRollTopIcon} />
+          <DefaultDownIcon className={styles.tableDetailBarRollTopIcon} /> */}
         </div>
         <div className={styles.tableDetailOperate}>
-          <DefaultMoreIcon className={styles.tableDetailBarRollTopIcon} />
+          <Dropdown
+            menu={{ items, onClick }}
+            trigger={['click']}
+          >
+            <DefaultMoreIcon className={styles.tableDetailBarRollTopIcon} />
+          </Dropdown>
           <div className={styles.tableDetailOperateVerticle}></div>
-          <CloseIcon className={styles.tableDetailBarRollTopIcon} />
+          <span onClick={() => {
+            closeDrawer()
+          }}>
+            <CloseIcon className={styles.tableDetailBarRollTopIcon} />
+          </span>
         </div>
       </div>
       <div className={styles.codeModule}>
-        {editingItem ? "#" + editingItem.id : ''}
+        {editingItem ? editingItem.id.data.title : ''}
       </div>
-      <Tabs defaultActiveKey="1">
+      <Tabs defaultActiveKey="1" style={{ height: 'calc(100% - 92px)' }}>
         <Tabs.TabPane tab={'详情'} key="1">
-          <Form form={form} layout='horizontal' colon={false} labelAlign='left' {...{ labelCol: { span: 3 } }}>
+          <Form
+            form={form}
+            layout='horizontal'
+            colon={false}
+            labelAlign='left' {...{ labelCol: { span: 5 } }}
+          >
             <div className={styles.contentBottom}>
-              <Form.Item
+              {
+                Object.entries(editingItem).map((item) => {
+                  const [key, content] = item
+                  if (content.kind === 'custom' && content.data.kind === 'button-cell' && key === 'id') {
+                    return <Form.Item
+                      name={key}
+                      label={
+                        <FormContecntLabel
+                          text={content.singleCellText}
+                          icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />}
+                        />
+                      }
+                    >
+                      {content.data.title}
+                    </Form.Item>
+                  }
+                  if (content.kind === 'text') {
+                    return <Form.Item
+                      name={key}
+                      rules={[{ required: true, message: `请输入${content.singleCellText}!` }]}
+                      label={<FormContecntLabel
+                        text={content.singleCellText}
+                        icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+                    >
+                      <Input
+                        className={styles.backlogTitleInput}
+                        bordered={false}
+                        placeholder="请输入"
+                        defaultValue={content.data}
+                        onBlur={(e) => {
+                          // console.log('请输入名称', e.target.value)
+                          // if (editingItem && e.target.value !== editingItem.title) {
+                          //   updateRefreshFun(
+                          //     { boardid: editingItem.boardid, title: e.target.value, taskid: editingItem.taskid, id: editingItem.id },
+                          //     () => {
+                          //       editingItem.title = e.target?.value
+                          //       refreshHook && refreshHook(true)
+                          //     }
+                          //   )
+                          // }
+                          if (editingItem && e.target.value !== content.data) {
+                            updateField(key, e.target.value)
+                          }
+                        }}
+                        maxLength={35}
+                      />
+                    </Form.Item>
+                  }
+                  if (content.kind === 'custom' && key === 'description' && content.data.kind === 'button-cell') {
+                    return <Form.Item
+                      name={key}
+                      label={
+                        <FormContecntLabel
+                          text={content.singleCellText}
+                          icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />}
+                        />
+                      }
+                    >
+                      <BacklogEditor
+                        mode={editingItem ? 'drawer' : 'center'}
+                        // 只有有 editingItem 才传递 onConfirm 方法
+                        onConfirm={editingItem ? (html: any) => {
+                          // if (editingItem && (html !== editingItem?.description)) {
+                          //   return updateRefreshFun(
+                          //     {
+                          //       boardid: editingItem.boardid,
+                          //       taskid: editingItem.taskid,
+                          //       id: editingItem.id,
+                          //       description: html,
+                          //     },
+                          //     () => {
+                          //       editingItem.description = html
+                          //       refreshHook && refreshHook(true)
+                          //     }
+                          //   )
+                          // }
+                        } : null}
+                      />
+                    </Form.Item>
+                  }
+                  if (content.kind === 'custom' && content.data.kind === 'antd-single-select') {
+                    return <Form.Item
+                      name={key}
+                      rules={[{ required: true, message: `请选择${content.singleCellText}!` }]}
+                      label={<FormContecntLabel
+                        text={content.singleCellText}
+                        icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+                    >
+                      <BacklogProject
+                        //  customLabel 用于当所属项目 field 在表单 body 区域时自定义 label
+                        customLabel={(item) => item.name}
+                        currentValue={content.data.data}
+                        options={content.data.allowedValues || []}
+                        onChange={(value, option) => {
+                          if (editingItem && value !== content.data) {
+                            updateField(key, value)
+                          }
+                        }}
+                        onSearch={(value) => {
+                          // searchProjectDebounce({
+                          //   key: value
+                          // })
+                        }}
+                      />
+                    </Form.Item>
+                  }
+
+                  if (content.kind === 'custom' && content.data.kind === 'antd-multi-select') {
+                    return <Form.Item
+                      name={key}
+                      rules={[{ required: true, message: `请选择${content.singleCellText}!` }]}
+                      label={<FormContecntLabel
+                        text={content.singleCellText}
+                        icon={<Layers theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />} />}
+                    >
+                      <BacklogProject
+                        //  customLabel 用于当所属项目 field 在表单 body 区域时自定义 label
+                        customLabel={(item) => item.name}
+                        currentValue={content.data.data}
+                        options={content.data.allowedValues || []}
+                        onChange={(value, option) => {
+                          console.log(value, 'valuevaluevalue')
+                          if (editingItem && value !== content.data) {
+                            updateField(key, value)
+                          }
+                        }}
+                        selectType={'multiple'}
+                        onSearch={(value) => {
+                          // searchProjectDebounce({
+                          //   key: value
+                          // })
+                        }}
+                      />
+                    </Form.Item>
+                  }
+                  if (content.kind === 'custom' && content.data.kind === 'date-picker-cell') {
+                    return <Form.Item
+                      name={key}
+                      label={<FormContecntLabel
+                        text={content.singleCellText}
+                        icon={<Calendar theme="outline" size="16" fill=" rgba(16, 16, 16, 0.4)" />}
+                      />}
+                    >
+                      <DatePicker
+                        size='small'
+                        defaultValue={dayjs(content.data.date)}
+                        onChange={(data, dateString) => {
+                          // if (editingItem && data) {
+                          //   updateRefreshFun(
+                          //     {
+                          //       boardid: editingItem.boardid,
+                          //       taskid: editingItem.taskid,
+                          //       id: editingItem.id,
+                          //       endedAt: data ? data?.format("YYYY-MM-DD") : null,
+                          //     },
+                          //     () => {
+                          //       editingItem.endedAt = data.format('YYYY-MM-DD HH:mm:ss');
+                          //       refreshHook && refreshHook(true)
+                          //     }
+                          //   )
+                          // }
+                          console.log(data, dateString, 'dateStringdateString')
+                          if (editingItem && dateString !== content.data.date) {
+                            updateField(key, dateString)
+                          }
+                        }}
+                        clearIcon={false}
+                        inputReadOnly={true}
+                      />
+                    </Form.Item>
+                  }
+                })
+              }
+              {/* <Form.Item
                 name="code"
                 rules={[{ required: true, message: '请选择所属项目!' }]}
                 label={
@@ -355,7 +581,7 @@ const TableDetail: React.FC<ChatAreaProps> = (props) => {
                       // )
                     }
                   }}
-          />
+              />
               </Form.Item>
               <Form.Item
                 name="project"
@@ -695,7 +921,7 @@ const TableDetail: React.FC<ChatAreaProps> = (props) => {
                     ))
                   }
                 </Select>
-              </Form.Item>
+              </Form.Item> */}
             </div>
           </Form>
         </Tabs.TabPane>
