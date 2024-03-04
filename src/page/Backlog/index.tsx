@@ -17,6 +17,7 @@ import { useLocation } from 'react-router-dom'
 import GroupTablePage from './groupTablePage'
 import { Helmet } from "react-helmet";
 import TableDetail from './tableDetail'
+import TabsLine from './tabs/Tabbar';
 const { Content } = Layout;
 
 const { GridCellKind } = glideDataGridGh;
@@ -584,6 +585,16 @@ const ProjectInformation: React.FC<Props> = (props) => {
           }}>
             <div className={styles.containerFiltrate}>
               <div className={styles.containerFiltrateFilter}>
+                <div style={{ height: 32, width: 500 }}>
+                  <TabsLine
+                    pluginTabs={[
+                      { title: "tab1", key: "1", closable: false, content: {}, logo: process.env.REACT_APP_FILEPATH + "icon/apps/apps_home_a.png" },
+                      { title: "tab2", key: "2", closable: false, content: {}, logo: process.env.REACT_APP_FILEPATH + "icon/apps/apps_home_a.png" },
+                    ]}
+                    addNewpage={() => {}}
+                    openPlugin={() => {}}
+                  />
+                </div>
                 <Button type="primary" icon={<EditOutlined />}
                   onClick={() => {
                     console.log(new Date().toISOString())
@@ -632,6 +643,7 @@ const ProjectInformation: React.FC<Props> = (props) => {
               //   fetchStatusList={fetchStatusList}
               // />
               // ||
+              // XXX 列表视图dom，需要把数据填充上
               // listTypeKey === 0 && <div
               //   id="scrollableDiv"
               //   className={styles.scrollContainer}
