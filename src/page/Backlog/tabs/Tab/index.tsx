@@ -87,7 +87,7 @@ export default (props: TabProps) => {
     tabHoverHidden = true;
     // (window as any).observerHover(null);
     const { pageX, button } = e;
-    console.log(button, "buttonbuttonbutton", openPlugin, pageX, tab);
+    // console.log(button, "buttonbuttonbutton", openPlugin, pageX, tab);
     e.stopPropagation();
     if (button === 0) {
       setCurrentVariate({
@@ -341,7 +341,9 @@ export default (props: TabProps) => {
           />
         )} */}
         {/* {!tab.isPinned && ( */}
-        <img src={tab.favicon || filePath + 'icon/apps/apps_default_tools.png'} style={{ height: 16, width: 16 }} />
+        {
+          tab.favicon && <img src={tab.favicon || filePath + 'icon/apps/apps_default_tools.png'} style={{ height: 16, width: 16 }} />
+        }
         <StyledTitle isIcon={tab.isIconSet} selected={tab.isSelected}>
           {tab.title}
         </StyledTitle>

@@ -97,7 +97,9 @@ export class ITab {
     { active, pinned, logo, title, closable, content },
     id: any,
   ) {
-    const showLogo = /^http/.test(logo) ? logo : filePath + logo;
+    const showLogo = /^http/.test(logo) ?
+      logo :
+        logo ? filePath + logo : '';
     // this.url = url;
     this.id = id;
     this.title = title

@@ -588,11 +588,13 @@ const ProjectInformation: React.FC<Props> = (props) => {
                 <div style={{ height: 32, width: 500 }}>
                   <TabsLine
                     pluginTabs={[
-                      { title: "tab1", key: "1", closable: false, content: {}, logo: process.env.REACT_APP_FILEPATH + "icon/apps/apps_home_a.png" },
-                      { title: "tab2", key: "2", closable: false, content: {}, logo: process.env.REACT_APP_FILEPATH + "icon/apps/apps_home_a.png" },
+                      { title: "tab1", key: "1", closable: false, content: {} },
+                      { title: "tab2", key: "2", closable: false, content: {} },
                     ]}
                     addNewpage={() => {}}
-                    openPlugin={() => {}}
+                    openPlugin={(tab) => {
+                      console.log(tab, 'tabtabtab')
+                    }}
                   />
                 </div>
                 <Button type="primary" icon={<EditOutlined />}
