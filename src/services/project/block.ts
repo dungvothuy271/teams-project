@@ -408,6 +408,19 @@ export async function getUser(
   });
 }
 
+
+export async function getAllUser(
+  params: { [key: string]: any },
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data: any }>('/teams/board/users/init', {
+    method: 'POST',
+    data: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}
 export async function updateCard(
   params: { [key: string]: any },
   options?: { [key: string]: any },

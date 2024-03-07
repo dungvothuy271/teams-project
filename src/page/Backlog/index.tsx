@@ -8,13 +8,14 @@ import styles from './ProjectInformation.less';
 import { EditOutlined } from '@ant-design/icons';
 import classnames from 'classnames'
 import { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
-import { allColumns, allCardData, getUser } from '../../services/project/block'
+import { allColumns, allCardData, getUser, getAllUser } from '../../services/project/block'
 // import { debounce, throttle } from 'lodash'
 import { useLocation } from 'react-router-dom'
 // import BacklogComponent from './backlogComponent'
 // import Comment from './comments'
 // import GroupDragCardPage from './groupDragCardPage'
 import GroupTablePage from './groupTablePage'
+import day from 'dayjs';
 import { Helmet } from "react-helmet";
 import TableDetail from './tableDetail'
 import TabsLine from './tabs/Tabbar';
@@ -35,35 +36,39 @@ const ProjectInformation: React.FC<Props> = (props) => {
   const location = useLocation()
   console.log(location, "locationlocation")
   const query: any = parse(location.search, {ignoreQueryPrefix: true}) || {}
-  let backLogType: AllField = {}
+  const tableRef = useRef();
 
-  try {
-    backLogType = JSON.parse(localStorage.getItem('backlogType') || '{}')
-  } catch (e) {
-    console.log(e)
-  }
+  // try {
+  //   backLogType = JSON.parse(localStorage.getItem('backlogType') || '{}')
+  // } catch (e) {
+  //   console.log(e)
+  // }
 
   const [boardid, setboardid] = useState<number>(query?.boardid ? Number(query?.boardid) : 0);
   const [editFlag, seteditFlag] = useState<boolean>(false);
   const [editingItem, seteditingItem] = useState<any>(null);
+  const [borderUsers, setBorderUsers] = useState([])
+  const [isUserLoad, setIsUserLoad] = useState<boolean>(false);
   const [tableData, setTableData] = useState([])
   const [columnsTable, setColumnsTable] = useState([])
 
   const [commentFreshFlag ,setCommentFreshFlag] = useState<number>(0)
 
-  const arrayToOption = (arr: { [key: string]: any }[], currentData: number) => {
+  const arrayToOption = (arr: { [key: string]: any }[], currentData: string) => {
     if (!Array.isArray(arr)) {
       return { resultArr: [], resultText: '' }
     }
-    let resultText = ''
-    const resultArr = arr.map((item) => {
-      if (item.value == currentData) {
-        resultText = item.label
+    const currentDataArr = currentData.split(',');
+    const resultArray = [];
+    arr.forEach((item) => {
+      if (currentDataArr.includes(String(item.value))) {
+        resultArray.push(item.label);
       }
-      return {label: item.label, value: item.value }
     })
 
-    return { resultArr, resultText }
+    const resultText = resultArray.join(',');
+
+    return { resultText }
   }
 
   const handleTransfer = (currentClumns, item) => {
@@ -104,12 +109,12 @@ const ProjectInformation: React.FC<Props> = (props) => {
       }
 
       if (columnsObj.type === 'Custom' && (columnsObj.custom === 'antd-single-select' || columnsObj.custom === 'antd-multi-select')) {
-        const arrOptionResult = arrayToOption(columnsObj?.items?.values, item[columnsObj.id])
+        const arrOptionResult = arrayToOption(borderUsers, String(item[columnsObj.id]))
         singleDataObj[columnsObj.id].displayData = item[columnsObj.id]|| ''
         singleDataObj[columnsObj.id].data = {
           kind: columnsObj.custom,
           allowedValues: columnsObj?.items?.values || [],
-          data: String(item[columnsObj.id]) || '',
+          data: item[columnsObj.id] ? String(item[columnsObj.id]) : '',
           displayData: arrOptionResult.resultText || ''
         }
 
@@ -121,30 +126,30 @@ const ProjectInformation: React.FC<Props> = (props) => {
                 num: 30,
                 key: value,
               }).then((res) => {
-                console.log(res, 'resresresresres')
                 if (res.code === 0) {
                   const resData = res.data.res;
                   const projectData = resData.map((resDataItem) => ({ label: resDataItem.real_name, value: resDataItem.user_id }));
                   return projectData;
                 } else {
-                  return columnsObj?.items?.values || []
+                  return borderUsers || []
                 }
               })
             } else {
               return new Promise((resove) => {
-                resove(columnsObj?.items?.values || [])
+                resove(borderUsers || [])
               })
             }
           }
         }
       }
 
-      console.log(item[columnsObj.id], 'timetime')
       if (columnsObj.type === 'Custom' && columnsObj.custom === 'date-picker-cell') {
+        console.log(item[columnsObj.id], 'timetime------', new Date(item[columnsObj.id]))
         singleDataObj[columnsObj.id].data = {
           kind: columnsObj.custom,
-          displayDate: item[columnsObj.id] ? new Date(item[columnsObj.id]).toISOString() : new Date().toISOString(),
-          date: item[columnsObj.id] ? new Date(item[columnsObj.id]) : new Date(),
+          displayDate: item[columnsObj.id] ? day(new Date(item[columnsObj.id])).format('YYYY/MM/DD') : day(new Date()).format('YYYY/MM/DD'),
+          copyData: item[columnsObj.id] ? day(new Date(item[columnsObj.id])).format('YYYY/MM/DD') : day(new Date()).format('YYYY/MM/DD'),
+          date: item[columnsObj.id],
           format: 'date'
         }
       }
@@ -472,8 +477,38 @@ const ProjectInformation: React.FC<Props> = (props) => {
   }
 
   useEffect(() => {
-    getTableData();
+    // getTableData();
+    getAllUser({
+      board_card_table: "board_card",
+      columns: [],
+      // and_filters: [
+      //     {
+      //         "filter_key": "boardid",
+      //         "filter_value": "0",
+      //         "filter_type": 5,
+      //         "is_array": true,
+      //         "is_null": true,
+      //         "is_single": false
+      //     }
+      // ]
+    }).then((res) => {
+      if (res.code === 0) {
+        const projectData = res.data.map((resDataItem) => ({ label: resDataItem.nick, value: resDataItem.id }));
+        setBorderUsers(projectData);
+      }
+      setIsUserLoad(true);
+    }).catch(() => {
+      setBorderUsers([])
+      setIsUserLoad(true);
+    })
   }, [])
+
+  useEffect(() => {
+    if (isUserLoad) {
+      getTableData();
+      setIsUserLoad(false);
+    }
+  }, [isUserLoad])
 
   const getCard = (item?: { [key: string]: any }) =>{
     // const card_id = item?item.id:cardid;
@@ -573,7 +608,15 @@ const ProjectInformation: React.FC<Props> = (props) => {
 
   // @ts-ignore
   return (
-    <div className={styles.projectInformationWraper} onClick={() => {seteditFlag(false)}}>
+    <div
+      className={styles.projectInformationWraper}
+      onClick={() => {
+        seteditFlag(false)
+        if (tableRef.current) {
+          (tableRef.current as any).concealMenu();
+        }
+      }}
+    >
       <Helmet>
         <title>待办管理</title>
       </Helmet>
@@ -628,6 +671,7 @@ const ProjectInformation: React.FC<Props> = (props) => {
             </div>
             {
               <GroupTablePage
+                ref={tableRef}
                 tableData={tableData}
                 columnsTable={columnsTable}
                 boardid={boardid}

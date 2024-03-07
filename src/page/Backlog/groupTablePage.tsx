@@ -1,10 +1,9 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react'
+import React, { ForwardRefExoticComponent, useState, useImperativeHandle, forwardRef } from 'react'
 import App, { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
 import { updateCard } from '../../services/project/block'
-import moment from 'moment'
+import { List } from 'antd';
 import style from './groupDragCardPage.less'
 // import dayjs from 'dayjs';
-const { GridCellKind } = glideDataGridGh;
 
 type GroupTablePageProps = {
   tableData: { [key: string] : any }[]
@@ -13,18 +12,81 @@ type GroupTablePageProps = {
   boardid: number
 }
 
-const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
+type PositionDataType = {
+  x: number;
+  y: number;
+  row: number;
+}
+
+type RefType = {
+  concealMenu: () => void
+}
+
+const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
   console.log(props, 'propspropspropsprops')
   const { columnsTable, tableData, setTableData, boardid } = props
+  const [positionData, setPositionData] = useState<null | PositionDataType>(null)
 
-  const arrayToString = (arr, field) => {
-    const resultString = []
+  // const arrayToString = (arr, field) => {
+  //   const resultString = []
 
-    arr.map((item) => {
-      resultString.push(item[field])
+  //   arr.map((item) => {
+  //     resultString.push(item[field])
+  //   })
+
+  //   return resultString.join(',')
+  // }
+
+  const concealMenu = () => {
+    setPositionData(null);
+  }
+
+  useImperativeHandle(ref, () => ({
+    concealMenu,
+  }));
+
+  const onCellContextMenu = (cellInfo: glideDataGridGh.Item, e: glideDataGridGh.CellClickedEventArgs) => {
+    e.preventDefault();
+    console.log(e, cellInfo, 'onCellContextMenuonCellContextMenu');
+    setPositionData({
+        x: e.bounds.x,
+        y: e.bounds.y - 20,
+        row: cellInfo[1],
     })
+  };
 
-    return resultString.join(',')
+  const contextMenu = (positionData: PositionDataType) => {
+    console.log(positionData, 'positionDatapositionData')
+    const listData = ['删除一行'];
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          top: positionData.y,
+          left: positionData.x,
+          zIndex: 1000,
+          backgroundColor: '#fff',
+          cursor: 'pointer',
+        }}
+      >
+          <List
+              bordered
+              dataSource={listData}
+              renderItem={(item) => (
+                  <List.Item onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const currentData = tableData;
+                      currentData.splice(positionData.row, 1);
+                      setTableData(currentData);
+                      setPositionData(null);
+                  }}>
+                      {item}
+                  </List.Item>
+              )}
+          />
+      </div>
+    );
   }
 
   // useEffect(() => {
@@ -46,7 +108,9 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
   // }, [])
 
   console.log(tableData, "tableDatatableDatatableData", tableData.length, columnsTable)
-  return <div style={{ width: '100%', height: 'calc(100% - 50px)', position: 'relative', padding: '15px 10px' }}>
+  return <div
+    style={{ width: '100%', height: 'calc(100% - 50px)', position: 'relative', padding: '15px 10px' }}
+  >
      {
       (tableData.length || columnsTable.length) && <App
         onCellEdited={(cell, newValue) => {
@@ -169,14 +233,20 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
         //       width: 150
         //     },
         // ]}
+        onCellContextMenu={onCellContextMenu}
         title={columnsTable}
         data={tableData}
         minColumnWidth={150}
         rows={tableData.length}
         // getCellContent={tableData.length ? getData : null}
-    />
-     }
+      />
+    }
+    {
+      positionData && contextMenu(positionData)
+    }
   </div>
 }
 
-export default GroupTablePage
+const GroupTablePageForward = forwardRef(TablePage)
+
+export default GroupTablePageForward
