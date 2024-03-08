@@ -421,11 +421,25 @@ export async function getAllUser(
     ...(options || {}),
   });
 }
+
+export async function getAllProject(
+  params: { [key: string]: any },
+  options?: { [key: string]: any },
+) {
+  return request<API.ResponseModel & { data: any }>('/teams/board/board/init', {
+    method: 'POST',
+    data: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}
+
 export async function updateCard(
   params: { [key: string]: any },
   options?: { [key: string]: any },
 ) {
-  return request<API.ResponseModel & { data: any }>('/teams/board/card/update/v2', {
+  return request<API.ResponseModel & { data: any }>('/teams/board/card/insert/update', {
     method: 'POST',
     data: {
       ...params,

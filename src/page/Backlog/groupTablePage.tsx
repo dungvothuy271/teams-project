@@ -1,6 +1,6 @@
 import React, { ForwardRefExoticComponent, useState, useImperativeHandle, forwardRef } from 'react'
 import App, { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
-import { updateCard } from '../../services/project/block'
+import { updateCard, allColumns } from '../../services/project/block'
 import { List } from 'antd';
 import style from './groupDragCardPage.less'
 // import dayjs from 'dayjs';
@@ -116,54 +116,79 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
         onCellEdited={(cell, newValue) => {
           console.log('Edit Cell', cell, newValue, tableData);
           if (tableData.length) {
-              const cilumnsData = tableData[cell[1]];
-              const currentKey = Object.keys(cilumnsData)[cell[0]];
-              console.log('Edit Cell use', cilumnsData, currentKey,);
-              cilumnsData[currentKey].data = newValue.data;
-              if (newValue?.data && ((newValue?.data as any).data || (newValue?.data as any).date)) {
-                  cilumnsData[currentKey].displayData = (newValue?.data as any)?.data;
-                  if (cilumnsData[currentKey].copyData) {
-                      cilumnsData[currentKey].copyData = (newValue?.data as any)?.data;
-                  }
-              } else if (newValue?.data !== undefined && typeof newValue?.data === 'string') {
-                  cilumnsData[currentKey].displayData = newValue?.data;
-                  if (cilumnsData[currentKey].copyData) {
-                      cilumnsData[currentKey].copyData = newValue?.data;
-                  }
-              }
-              // if (currentKey === 'multi') {
-              //     cilumnsData['single'].data.allowedValues = (value: string) => {
-              //         const newPromise = new Promise((resove) => {
-              //             setTimeout(() => {
-              //                 if (value) {
-              //                     resove(["单选1", "单选2", "单选3"])
-              //                 } else {
-              //                     resove(["单选1" + (newValue?.data as any).data, "单选2" + (newValue?.data as any).data, "单选3" + (newValue?.data as any).data, "单选4", "单选5"])
-              //                 }
-              //             })
-              //         })
+            const cilumnsData = tableData[cell[1]];
+            const currentKey = Object.keys(cilumnsData)[cell[0]];
+            console.log('Edit Cell use', cilumnsData, currentKey,);
+            cilumnsData[currentKey].data = newValue.data;
+            if (newValue?.data && ((newValue?.data as any).data || (newValue?.data as any).date)) {
+                cilumnsData[currentKey].displayData = (newValue?.data as any)?.data;
+                if (cilumnsData[currentKey].copyData) {
+                    cilumnsData[currentKey].copyData = (newValue?.data as any)?.data;
+                }
+            } else if (newValue?.data !== undefined && typeof newValue?.data === 'string') {
+                cilumnsData[currentKey].displayData = newValue?.data;
+                if (cilumnsData[currentKey].copyData) {
+                    cilumnsData[currentKey].copyData = newValue?.data;
+                }
+            }
+            // if (currentKey === 'multi') {
+            //     cilumnsData['single'].data.allowedValues = (value: string) => {
+            //         const newPromise = new Promise((resove) => {
+            //             setTimeout(() => {
+            //                 if (value) {
+            //                     resove(["单选1", "单选2", "单选3"])
+            //                 } else {
+            //                     resove(["单选1" + (newValue?.data as any).data, "单选2" + (newValue?.data as any).data, "单选3" + (newValue?.data as any).data, "单选4", "单选5"])
+            //                 }
+            //             })
+            //         })
 
-              //         return newPromise
-              //     }
-              // }
-              cilumnsData[currentKey] = { ...cilumnsData[currentKey] };
-              tableData[cell[1]] = { ...tableData[cell[1]] };
-              setTableData(tableData.concat([]));
-              console.log(tableData, 'datadatadatadata');
-              if (cilumnsData.id.data.title) {
-                const params = {
-                  boardid: Number(cilumnsData.boardid.data.data),
-                  id: Number(cilumnsData.id.data.title.slice(1)),
-                }
-                if (typeof newValue.data === 'object' && newValue.data !== null) {
-                  params[currentKey] = (newValue.data as any).data
-                } else {
-                  params[currentKey] = newValue.data
-                }
-                updateCard(params).then((res) => {
-                  console.log(res, 'resres')
-                })
+            //         return newPromise
+            //     }
+            // }
+            cilumnsData[currentKey] = { ...cilumnsData[currentKey] };
+            tableData[cell[1]] = { ...tableData[cell[1]] };
+            console.log(tableData[cell[1]], 'datadatadatadata', currentKey, newValue, cilumnsData);
+            if (cilumnsData.id.data.title && tableData[cell[1]]) {
+              const params = {
+                // boardid: Number(cilumnsData.boardid.data.data),
+                table_name: "board_card",
+                uuid: tableData[cell[1]].uuid,
+                data: {},
+                // id: Number(cilumnsData.id.data.title.slice(1)),
               }
+              if (typeof newValue.data === 'object' && newValue.data !== null) {
+                params.data[currentKey] = (newValue.data as any).data
+              } else {
+                params.data[currentKey] = newValue.data
+              }
+              updateCard(params).then((res) => {
+                if (currentKey === 'boardid' && res.code === 0) {
+                  allColumns({
+                    board_card_table: 'board_card',
+                    // board_id: Number(params.data[currentKey]),
+                    board_id: 0
+                  }).then((resColumns) => {
+                    if (resColumns.code === 0) {
+                      const resColumnsData = resColumns.data;
+                      const filterArray = ['statusName', 'category'];
+                      const filterColumnsData = resColumnsData.filter(
+                        (resColumnsDataItem) => filterArray.includes(resColumnsDataItem.name)
+                      )
+
+                      // console.log(filterColumnsData, tableData[cell[1]], 'filterColumnsDatafilterColumnsData')
+                      filterColumnsData.map((filterColumnsDataItem) => {
+                        if (tableData[cell[1]][filterColumnsDataItem.name] && filterColumnsDataItem.item) {
+                          tableData[cell[1]][filterColumnsDataItem.name].data.allowedValues =
+                          filterColumnsDataItem.item.values;
+                        }
+                      })
+                    }
+                  })
+                }
+              })
+            }
+            setTableData(tableData.concat([]));
           }
         }}
         // title={[
@@ -234,7 +259,7 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
         //     },
         // ]}
         onCellContextMenu={onCellContextMenu}
-        title={columnsTable}
+        title={columnsTable.filter((item) => item.name !== 'uuid')}
         data={tableData}
         minColumnWidth={150}
         rows={tableData.length}

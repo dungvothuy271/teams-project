@@ -8,7 +8,7 @@ import styles from './ProjectInformation.less';
 import { EditOutlined } from '@ant-design/icons';
 import classnames from 'classnames'
 import { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
-import { allColumns, allCardData, getUser, getAllUser } from '../../services/project/block'
+import { allColumns, allCardData, getUser, getAllUser, getAllProject } from '../../services/project/block'
 // import { debounce, throttle } from 'lodash'
 import { useLocation } from 'react-router-dom'
 // import BacklogComponent from './backlogComponent'
@@ -48,6 +48,7 @@ const ProjectInformation: React.FC<Props> = (props) => {
   const [editFlag, seteditFlag] = useState<boolean>(false);
   const [editingItem, seteditingItem] = useState<any>(null);
   const [borderUsers, setBorderUsers] = useState([])
+  const [borderProject, setBorderProject] = useState([])
   const [isUserLoad, setIsUserLoad] = useState<boolean>(false);
   const [tableData, setTableData] = useState([])
   const [columnsTable, setColumnsTable] = useState([])
@@ -109,13 +110,26 @@ const ProjectInformation: React.FC<Props> = (props) => {
       }
 
       if (columnsObj.type === 'Custom' && (columnsObj.custom === 'antd-single-select' || columnsObj.custom === 'antd-multi-select')) {
-        const arrOptionResult = arrayToOption(borderUsers, String(item[columnsObj.id]))
+        const juageUser = columnsObj.id === 'userid' || columnsObj.id === 'accept_users';
+        let resultAllowedValues = []
+        if (juageUser) {
+          resultAllowedValues = borderUsers
+        } else if (columnsObj.id === 'boardid') {
+          resultAllowedValues = borderProject
+        } else {
+          resultAllowedValues = columnsObj?.items?.values
+        }
+        const arrOptionResult = arrayToOption(resultAllowedValues, String(item[columnsObj.id]))
         singleDataObj[columnsObj.id].displayData = item[columnsObj.id]|| ''
         singleDataObj[columnsObj.id].data = {
           kind: columnsObj.custom,
           allowedValues: columnsObj?.items?.values || [],
           data: item[columnsObj.id] ? String(item[columnsObj.id]) : '',
           displayData: arrOptionResult.resultText || ''
+        }
+
+        if (columnsObj.id === 'boardid') {
+          singleDataObj[columnsObj.id].data.allowedValues = borderProject;
         }
 
         if (columnsObj.id === 'userid' || columnsObj.id === 'accept_users') {
@@ -135,16 +149,13 @@ const ProjectInformation: React.FC<Props> = (props) => {
                 }
               })
             } else {
-              return new Promise((resove) => {
-                resove(borderUsers || [])
-              })
+              return borderUsers;
             }
           }
         }
       }
 
       if (columnsObj.type === 'Custom' && columnsObj.custom === 'date-picker-cell') {
-        console.log(item[columnsObj.id], 'timetime------', new Date(item[columnsObj.id]))
         singleDataObj[columnsObj.id].data = {
           kind: columnsObj.custom,
           displayDate: item[columnsObj.id] ? day(new Date(item[columnsObj.id])).format('YYYY/MM/DD') : day(new Date()).format('YYYY/MM/DD'),
@@ -155,16 +166,17 @@ const ProjectInformation: React.FC<Props> = (props) => {
       }
     })
 
+    singleDataObj['uuid'] = item.uuid
+
     return singleDataObj
   }
 
   const getTableData = (params?: { [key: string]: any }) => {
     allColumns({ board_card_table: 'board_card', board_id: boardid }).then((res) => {
-      console.log(res, 'boardidboardid')
       if (res.code === 0 && res.data) {
         const currentClumns = [];
         res.data.map((item) => {
-          if (!item.hidden) {
+          if (!item.hidden && item.name !== 'uuid') {
             currentClumns.push({
               ...item,
               title: item.label,
@@ -478,7 +490,7 @@ const ProjectInformation: React.FC<Props> = (props) => {
 
   useEffect(() => {
     // getTableData();
-    getAllUser({
+    const allUserData = getAllUser({
       board_card_table: "board_card",
       columns: [],
       // and_filters: [
@@ -491,10 +503,23 @@ const ProjectInformation: React.FC<Props> = (props) => {
       //         "is_single": false
       //     }
       // ]
-    }).then((res) => {
-      if (res.code === 0) {
-        const projectData = res.data.map((resDataItem) => ({ label: resDataItem.nick, value: resDataItem.id }));
+    })
+    const allProject = getAllProject({
+      board_card_table: "board_card",
+      columns: [],
+    })
+    Promise.all([allUserData, allProject])
+    .then((res) => {
+      console.log(res, 'resresresresresres')
+      const allUserDataRes = res[0];
+      const allProjectRes = res[1];
+      if (allUserDataRes.code === 0) {
+        const projectData = allUserDataRes.data.map((resDataItem) => ({ label: resDataItem.nick, value: resDataItem.id }));
         setBorderUsers(projectData);
+      }
+      if (allProjectRes.code === 0) {
+        const projectDataBoard = allProjectRes.data.map((resDataItem) => ({ label: resDataItem.title, value: resDataItem.id }));
+        setBorderProject(projectDataBoard);
       }
       setIsUserLoad(true);
     }).catch(() => {
