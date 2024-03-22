@@ -1,9 +1,8 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button, Checkbox, Modal, message, Skeleton } from 'antd';
-import dayjs from 'dayjs';
 import './day.css';
 import { getTitleList, postListData, getNetWorkTime, getAllNetWorkTime } from '../API/api';
-import Table from '../components/TableComponent';
+import TablePage from '../components/CanvasTable/index';
 import { DayEnum, getDayColumns as getColumns } from '../utils/data';
 import {
   formatTableSelectData,
@@ -14,9 +13,13 @@ import {
   validateData,
 } from '../utils';
 import { useRowData, useSubscribe } from '../hooks';
+import { transferTable } from '../utils/help';
 
 let initOptions = null
 let changeDay = false
+let variableColumns = []
+let filterArray= ['checkbox', 'taskid', 'title', 'innernumber', 'work_category']
+let initFetchData = null
 
 const Day = () => {
   const [day, setDay] = useState(DayEnum.today);
@@ -25,12 +28,14 @@ const Day = () => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [date, setDate] = useState('');
   const [data, setData] = useState([]);
+  const [selectRows, setSelectRows] = useState([])
   const [columns, setColumns] = useState([])
-  const checkedItems = useMemo(() => {
-    return data.filter((item) => item.checkbox);
-  }, [data]);
+  // const checkedItems = useMemo(() => {
+  //   return data.filter((item) => item.checkbox);
+  // }, [data]);
+  const tableRef = useRef();
   const totalHours = useMemo(() => {
-    return data.reduce((memo, item) => memo + Number(item.innernumber || 0), 0);
+    return data.reduce((memo, item) => memo + Number(item.innernumber.data.data || 0), 0);
   }, [data]);
 
   const syncGroupRef = useRef(false);
@@ -38,14 +43,66 @@ const Day = () => {
   const { getDefaultRowData, getDefaultOptionSum, getOptionsByTaskName, getTaskIdByName } =
     useRowData();
   const { subscribe, unsubscribe, subscribeStatus } = useSubscribe();
-  useMemo(() => {
+
+  const setSelectOptionsByData = async (_data) => {
+    // const projectOptions = await getProjectOptions();
+    // const titleOptions = getTitleOptions(_data);
+    const newData = await Promise.all(
+      _data.map(async (item) => {
+        // FIXME 这里如果太多条有可能有性能问题
+        const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+          await getOptionsByTaskName(item.taskid);
+        const optionMap = {
+          module: moduleOptions,
+          node_phase: phaseOptions,
+          major_name: categoryOptions,
+          projectrole: roleOptions,
+        }
+        variableColumns.map((item) => {
+          if (optionMap[item.id]) {
+            item.options = optionMap[item.id]
+          }
+        })
+        const singleItem = transferTable(variableColumns, item);
+        console.log(item, "initOptionsinitOptionsinitOptions", _data, '----', singleItem, variableColumns)
+        // return {
+        //   ...item,
+        //   selectOptions: {
+        //     taskid: initOptions,
+        //     module: moduleOptions,
+        //     node_phase: phaseOptions,
+        //     major_name: categoryOptions,
+        //     projectrole: roleOptions,
+        //     // title: titleOptions,
+        //     // if_same: ifSameOptions,
+        //   },
+        // };
+
+        return singleItem;
+      }),
+    );
+
+    return newData;
+  };
+
+  useMemo(async () => {
     if (initOptions) {
       if (collapse) {
         setColumns(getColumns(initOptions).filter((col) =>
-          ['checkbox', 'taskid', 'title', 'innernumber', 'work_category'].includes(col.key),
+          filterArray.includes(col.name),
         ));
       } else {
-        return setColumns(getColumns(initOptions));
+        variableColumns = getColumns(initOptions)
+        const _data = await setSelectOptionsByData(initFetchData);
+        console.log(_data, '_data_data', initFetchData)
+        // 这个替换已经是错的了
+        // _data.map((item) => {
+        //   if (!item.work_category) {
+        //     item.work_category = "直接"
+        //   }
+        // })
+        updateData(_data);
+        return setColumns(variableColumns);
       }
     }
   }, [collapse, initOptions]);
@@ -91,8 +148,13 @@ const Day = () => {
             create_at: createAt,
           };
         });
-        const _data = await setSelectOptionsByData(data.concat(yesterdayData));
-        updateData(_data);
+        if (yesterdayData.length) {
+          initFetchData = initFetchData.concat(yesterdayData)
+          const _data = await setSelectOptionsByData(yesterdayData);
+          updateData(data.concat(_data));
+        } else {
+          message.warning('昨日未填!')
+        }
       },
     });
   };
@@ -112,6 +174,9 @@ const Day = () => {
     let weekDefaultOption = res?.data?.columns || []
     initOptions = []
     initOptions = await getDefaultOptionSum(weekDefaultOption)
+    variableColumns = getColumns(initOptions).filter((col) =>
+      filterArray.includes(col.name),
+    )
     const createAt = await getNetWorkTime();
     const resData = res.data.sourceData;
     if (resData.length === 0) {
@@ -136,30 +201,43 @@ const Day = () => {
 
   const addRow = async () => {
     let newRowData = await getDefaultRowData(day);
-    const _data = await setSelectOptionsByData(data.concat([newRowData]));
-    updateData(_data);
-    setTimeout(() => {
-      document.querySelector('.dsg-container').scrollTop = 10000;
-    }, 100);
+    console.log(newRowData, 'newRowDatanewRowData')
+    // initFetchData && initFetchData.push(newRowData)
+    initFetchData.push(newRowData)
+    const _data = await setSelectOptionsByData([newRowData]);
+    updateData(data.concat(_data));
+    // setTimeout(() => {
+    //   document.querySelector('.dsg-container').scrollTop = 10000;
+    // }, 100);
   };
   const deleteRow = () => {
-    const uuids = checkedItems.filter((item) => item.uuid);
+    const uuids = data.filter((item, index) => item.uuid && selectRows.includes(index));
     Modal.confirm({
-      title: uuids.length ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
+      title: uuids ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
       onOk() {
-        const selectedIndexs = data.reduce((memo, item, index) => {
-          if (item.checkbox) {
-            memo.push(index);
+        console.log(selectRows, 'selectRowsselectRowsselectRows')
+        // const selectedIndexs = data.reduce((memo, item, index) => {
+        //   if (item.checkbox) {
+        //     memo.push(index);
+        //   }
+        //   return memo;
+        // }, []);
+        initFetchData = initFetchData.filter((item, index) => {
+          if (!selectRows.includes(index)) {
+            return true;
           }
-          return memo;
-        }, []);
+          return false;
+        });
         const newData = data.filter((item, index) => {
-          if (!selectedIndexs.includes(index)) {
+          if (!selectRows.includes(index)) {
             return true;
           }
           return false;
         });
         setData(newData);
+        if (tableRef.current) {
+          tableRef.current.clearSelection();
+        }
       },
     });
   };
@@ -168,12 +246,12 @@ const Day = () => {
       content: '是否复制数据到所选行下方？',
       async onOk() {
         const createAt = await getNetWorkTime();
-        const selectedIndexs = data
-          .map((item, index) => (item.checkbox ? index : -1))
-          .filter((item) => item !== -1);
-        const lastIndex = selectedIndexs[selectedIndexs.length - 1];
-        const rowsData = selectedIndexs.map((index) => {
-          const newCopyObj = { ...data[index], create_at: createAt }
+        // const selectedIndexs = data
+        //   .map((item, index) => (item.checkbox ? index : -1))
+        //   .filter((item) => item !== -1);
+        const lastIndex = selectRows[selectRows.length - 1];
+        const rowsData = selectRows.map((itemIndex) => {
+          const newCopyObj = { ...data[itemIndex], create_at: createAt }
           delete newCopyObj.module
           delete newCopyObj.location
           delete newCopyObj.outernumber
@@ -182,44 +260,48 @@ const Day = () => {
         });
         data.splice(lastIndex + 1, 0, ...rowsData);
 
+        if (tableRef.current) {
+          tableRef.current.clearSelection();
+        }
+
         setData([...data]);
       },
     });
   };
 
-  const handleProjectChange = async (values, options) => {
-    const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
-      await getOptionsByTaskName(options.name);
-    let targetRowData = values[options.rowIndex];
-    const defaultRowData = await getDefaultRowData(day, options.name);
-    targetRowData = {
-      ...targetRowData,
-      ...defaultRowData,
-      selectOptions: {
-        ...targetRowData.selectOptions,
-        module: moduleOptions,
-        node_phase: phaseOptions,
-        major_name: categoryOptions,
-        projectrole: roleOptions,
-      },
-    };
-    values[options.rowIndex] = targetRowData;
+  // const handleProjectChange = async (values, options) => {
+  //   const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+  //     await getOptionsByTaskName(options.name);
+  //   let targetRowData = values[options.rowIndex];
+  //   const defaultRowData = await getDefaultRowData(day, options.name);
+  //   targetRowData = {
+  //     ...targetRowData,
+  //     ...defaultRowData,
+  //     selectOptions: {
+  //       ...targetRowData.selectOptions,
+  //       module: moduleOptions,
+  //       node_phase: phaseOptions,
+  //       major_name: categoryOptions,
+  //       projectrole: roleOptions,
+  //     },
+  //   };
+  //   values[options.rowIndex] = targetRowData;
 
-    return values;
-  };
+  //   return values;
+  // };
 
-  const handleDataChange = async (values, options) => {
-    console.log(values, options, "handleDataChangehandleDataChange")
-    // values.map((item) => {
-    //   item.innernumber = Number(item.innernumber)
-    // })
-    if (!options.name) {
-      setData(values);
-    } else {
-      const _data = await handleProjectChange(values, options);
-      updateData([..._data]);
-    }
-  };
+  // const handleDataChange = async (values, options) => {
+  //   console.log(values, options, "handleDataChangehandleDataChange")
+  //   // values.map((item) => {
+  //   //   item.innernumber = Number(item.innernumber)
+  //   // })
+  //   if (!options.name) {
+  //     setData(values);
+  //   } else {
+  //     const _data = await handleProjectChange(values, options);
+  //     updateData([..._data]);
+  //   }
+  // };
 
   const formatSubmitData = (data, startAt) => {
     // const date = getDateWithHms(day === DayEnum.today ? '' : dayjs().subtract(1, 'day'));
@@ -228,10 +310,15 @@ const Day = () => {
         delete item.uuid
       }
       return {
-        ...item,
-        taskid: item.taskid,
-        innernumber: Number(item.innernumber || 0),
-        outernumber: Number(item.outernumber || 0),
+        location: '',
+        log_category: "成果",
+        major_name: item.major_name.data.data,
+        title: item.title.data,
+        work_category: item.work_category.data.data,
+        node_phase: item.node_phase.data.data,
+        projectrole: item.projectrole.data.data,
+        taskid: Number(item.taskid.data.data),
+        innernumber: Number(item.innernumber.data.data || 0),
         // outernumber: 0,
         create_at: startAt,
         startAt: startAt,
@@ -370,53 +457,63 @@ const Day = () => {
     setDate(allDate.netWorkaDate)
   };
 
-  const setSelectOptionsByData = async (_data) => {
-    // const projectOptions = await getProjectOptions();
-    // const titleOptions = getTitleOptions(_data);
-    const newData = await Promise.all(
-      _data.map(async (item) => {
-        const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
-          await getOptionsByTaskName(item.taskid);
-          console.log(initOptions, "initOptionsinitOptionsinitOptions")
-        return {
-          ...item,
-          selectOptions: {
-            taskid: initOptions,
-            module: moduleOptions,
-            node_phase: phaseOptions,
-            major_name: categoryOptions,
-            projectrole: roleOptions,
-            // title: titleOptions,
-            // if_same: ifSameOptions,
-          },
-        };
-      }),
-    );
-
-    return newData;
-  };
-
   useEffect(() => {
     getNetWorkTime(day).then((val) => {
       setDate(val);
     });
     setLoading(true);
     getInitData(day).then(async (_data) => {
+      initFetchData = _data
       _data = await setSelectOptionsByData(_data);
-      _data.map((item) => {
-        if (!item.work_category) {
-          item.work_category = "直接"
-        }
-      })
+      console.log(_data, '_data_data')
+      // 这个替换已经是错的了
+      // _data.map((item) => {
+      //   if (!item.work_category) {
+      //     item.work_category = "直接"
+      //   }
+      // })
       updateData(_data);
       setLoading(false);
     });
   }, [day]);
+  const tableUpdateCallback = async (cell, newValue, cilumnsData, currentKey) => {
+    console.log(cell, newValue, cilumnsData, currentKey, 'tableUpdateCallbacktableUpdateCallback')
+    if (currentKey === 'taskid' && newValue.data) {
+      const taskId = newValue.data.data;
+      const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+        await getOptionsByTaskName(Number(taskId));
+      const optionMap = {
+        module: moduleOptions,
+        node_phase: phaseOptions,
+        major_name: categoryOptions,
+        projectrole: roleOptions,
+      }
+      const keysArray = Object.keys(cilumnsData)
+      keysArray.map((item) => {
+        if (optionMap[item] && cilumnsData[item]) {
+          const paramsData = typeof optionMap[item][0] ? optionMap[item][0].value : ''
+          cilumnsData[item].data.allowedValues = optionMap[item]
+          cilumnsData[item].data.data = paramsData || ''
+          cilumnsData[item].data.displayData = paramsData || ''
+          cilumnsData[item].copyData = paramsData || ''
+        }
+      })
+    }
+
+    setData(data.concat([]))
+  }
 
   console.log(columns, "columnscolumnscolumns", changeDay, date)
 
   return (
-    <div className="day">
+    <div
+      className="day"
+      onClick={() => {
+        if (tableRef.current) {
+          tableRef.current.concealMenu();
+        }
+      }}
+    >
       <div className="top">
         <div className="date-wrapper">
           <span className="title">日报</span>
@@ -460,10 +557,10 @@ const Day = () => {
             新增
           </Button>
 
-          <Button onClick={copyRow} disabled={checkedItems.length === 0}>
+          <Button onClick={copyRow} disabled={selectRows.length === 0}>
             复制
           </Button>
-          <Button onClick={deleteRow} disabled={checkedItems.length === 0}>
+          <Button onClick={deleteRow} disabled={selectRows.length === 0}>
             删除
           </Button>
         </div>
@@ -471,11 +568,13 @@ const Day = () => {
       {loading ? (
         <Skeleton active />
       ) : (
-        <Table
-          columns={columns}
-          data={data}
-          onDataChange={handleDataChange}
-          // onAddRow={handleAddRow}
+        <TablePage
+          ref={tableRef}
+          tableData={data}
+          columnsTable={columns}
+          setTableData={setData}
+          setSelectRows={setSelectRows}
+          tableUpdateCallback={tableUpdateCallback}
         />
       )}
       <Button loading={submitLoading} type="primary" className="submit" onClick={submit}>
