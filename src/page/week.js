@@ -3,7 +3,7 @@ import { Skeleton, DatePicker, Button, Checkbox, Modal, message } from 'antd';
 import dayjs from 'dayjs';
 import './week.css';
 import { getNetWorkTime, getTitleList, postListData, getAllNetWorkTime } from '../API/api';
-import Table from '../components/TableComponent';
+import TablePage from '../components/CanvasTable/index';
 import {
   DayEnum,
   getWeekColumns as getColumns,
@@ -23,8 +23,12 @@ import {
   validateData,
 } from '../utils';
 import { useRowData } from '../hooks';
+import { transferTable } from '../utils/help';
 import React from 'react';
 let initOptions = null
+let variableColumns = []
+
+
 
 const Day = () => {
   const [selectedDate, setSelectedDate] = useState('');
@@ -34,14 +38,16 @@ const Day = () => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const currentNetworkTime = useRef('');
   const [columns, setColumns] = useState([])
+  const [selectRows, setSelectRows] = useState([])
+  const tableRef = useRef();
   const checkedItems = useMemo(() => {
     return data.filter((item) => item.checkbox);
   }, [data]);
   const totalHours = useMemo(() => {
-    return data.reduce((memo, item) => memo + Number(item.innernumber || 0), 0);
+    return data.reduce((memo, item) => memo + Number(item.innernumber.data.data || 0), 0);
   }, [data]);
   const totalOuterNumber = useMemo(() => {
-    return data.reduce((memo, item) => memo + Number(item.outernumber || 0), 0);
+    return data.reduce((memo, item) => memo + Number(item.outernumber.data.data || 0), 0);
   }, [data]);
   const dateRange = useMemo(() => {
     return getRangeDayOfWeek(selectedDate, currentNetworkTime.current);
@@ -92,9 +98,9 @@ const Day = () => {
             create_at,
           };
         });
-        const _data = await setSelectOptionsByData(data.concat(lastWeekData));
+        const _data = await setSelectOptionsByData(lastWeekData);
 
-        updateData(_data);
+        updateData(data.concat(_data));
       },
     });
   };
@@ -110,7 +116,7 @@ const Day = () => {
     let weekDefaultOption = res?.data?.columns || []
     initOptions = []
     initOptions = await getDefaultOptionSum(weekDefaultOption)
-
+    variableColumns = getColumns(initOptions)
 
     const resData = res.data.sourceData;
     if (resData.length === 0) {
@@ -131,30 +137,38 @@ const Day = () => {
 
   const addRow = async () => {
     let newRowData = await getDefaultRowData(DayEnum.today);
-    const _data = await setSelectOptionsByData(data.concat([newRowData]));
-    updateData(_data);
-    setTimeout(() => {
-      document.querySelector('.dsg-container').scrollTop = 10000;
-    }, 100);
+
+    // initFetchData.push(newRowData)
+    const _data = await setSelectOptionsByData([newRowData]);
+    updateData(data.concat(_data));
+
+    // const _data = await setSelectOptionsByData(data.concat([newRowData]));
+    // updateData(_data);
+    // setTimeout(() => {
+    //   document.querySelector('.dsg-container').scrollTop = 10000;
+    // }, 100);
   };
   const deleteRow = () => {
-    const uuids = checkedItems.filter((item) => item.uuid);
+    const uuids = data.filter((item, index) => item.uuid && selectRows.includes(index));
     Modal.confirm({
       content: uuids.length ? '已选内容包含日报，您确定要删除吗？' : '您确定要删除吗？',
       onOk() {
-        const selectedIndexs = data.reduce((memo, item, index) => {
-          if (item.checkbox) {
-            memo.push(index);
-          }
-          return memo;
-        }, []);
+        // const selectedIndexs = data.reduce((memo, item, index) => {
+        //   if (item.checkbox) {
+        //     memo.push(index);
+        //   }
+        //   return memo;
+        // }, []);
         const newData = data.filter((item, index) => {
-          if (!selectedIndexs.includes(index)) {
+          if (!selectRows.includes(index)) {
             return true;
           }
           return false;
         });
         setData(newData);
+        if (tableRef.current) {
+          tableRef.current.clearSelection();
+        }
       },
     });
   };
@@ -163,14 +177,24 @@ const Day = () => {
       content: '是否复制数据到所选行下方？',
       async onOk() {
         const createAt = await getNetWorkTime();
-        const selectedIndexs = data
-          .map((item, index) => (item.checkbox ? index : -1))
-          .filter((item) => item !== -1);
-        const lastIndex = selectedIndexs[selectedIndexs.length - 1];
-        const rowsData = selectedIndexs.map((index) => {
-          return { ...data[index], create_at: createAt };
+        // const selectedIndexs = data
+        //   .map((item, index) => (item.checkbox ? index : -1))
+        //   .filter((item) => item !== -1);
+        const lastIndex = selectRows[selectRows.length - 1];
+        const rowsData = selectRows.map((itemIndex) => {
+          const newCopyObj = { ...data[itemIndex] }
+          if (newCopyObj.create_at) {
+            newCopyObj.create_at.copyData = createAt
+            newCopyObj.create_at.data = createAt
+            newCopyObj.create_at.displayData = createAt
+          }
+          return newCopyObj;
         });
         data.splice(lastIndex + 1, 0, ...rowsData);
+
+        if (tableRef.current) {
+          tableRef.current.clearSelection();
+        }
 
         setData([...data]);
       },
@@ -215,11 +239,20 @@ const Day = () => {
     console.log(date, "datedatedatedatedate")
     return data.map((item) => {
       return {
-        ...item,
-        taskid: Number(item.taskid),
-        innernumber: Number(item.innernumber || 0),
-        outernumber: Number(item.outernumber || 0),
-        create_at: item.create_at ? getDateWithHms(item.create_at) : date,
+        location: item.location.data,
+        log_category: item.log_category.data.data,
+        major_name: item.major_name.data.data,
+        title: item.title.data,
+        work_category: item.work_category.data.data,
+        node_phase: item.node_phase.data.data,
+        projectrole: item.projectrole.data.data,
+        taskid: Number(item.taskid.data.data),
+        innernumber: Number(item.innernumber.data.data || 0),
+        outernumber: Number(item.outernumber.data.data || 0),
+        module: item.module.data.data,
+        create_at: date,
+        startAt: date,
+        endAt: date,
       };
     });
   };
@@ -365,19 +398,33 @@ const Day = () => {
         const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
           await getOptionsByTaskName(item.taskid);
           console.log(initOptions, "initOptionsinitOptionsinitOptions")
-        return {
-          ...item,
-          selectOptions: {
-            log_category: logCategoryOptions,
-            if_same: ifSameOptions,
-            taskid: initOptions,
-            module: moduleOptions,
-            node_phase: phaseOptions,
-            major_name: categoryOptions,
-            projectrole: roleOptions,
-            // title: titleOptions,
-          },
-        };
+        const optionMap = {
+          module: moduleOptions,
+          node_phase: phaseOptions,
+          major_name: categoryOptions,
+          projectrole: roleOptions,
+        }
+        variableColumns.map((item) => {
+          if (optionMap[item.id]) {
+            item.options = optionMap[item.id]
+          }
+        })
+        const singleItem = transferTable(variableColumns, item);
+        console.log(item, "initOptionsinitOptionsinitOptions", _data, '----', singleItem, variableColumns)
+        // return {
+        //   ...item,
+        //   selectOptions: {
+        //     taskid: initOptions,
+        //     module: moduleOptions,
+        //     node_phase: phaseOptions,
+        //     major_name: categoryOptions,
+        //     projectrole: roleOptions,
+        //     // title: titleOptions,
+        //     // if_same: ifSameOptions,
+        //   },
+        // };
+
+        return singleItem;
       }),
     );
 
@@ -390,11 +437,11 @@ const Day = () => {
       getInitData(selectedDate).then(async (_data) => {
         console.log(selectedDate, "selectedDate", _data)
         _data = await setSelectOptionsByData(_data);
-        _data.map((item) => {
-          if (!item.work_category) {
-            item.work_category = "直接"
-          }
-        })
+        // _data.map((item) => {
+        //   if (!item.work_category) {
+        //     item.work_category = "直接"
+        //   }
+        // })
         setLoading(false);
         updateData(_data);
       });
@@ -423,6 +470,33 @@ const Day = () => {
       }}
     />
   }, [showPicker, selectedDate])
+
+  const tableUpdateCallback = async (cell, newValue, cilumnsData, currentKey) => {
+    console.log(cell, newValue, cilumnsData, currentKey, 'tableUpdateCallbacktableUpdateCallback')
+    if (currentKey === 'taskid' && newValue.data) {
+      const taskId = newValue.data.data;
+      const { moduleOptions, phaseOptions, categoryOptions, roleOptions } =
+        await getOptionsByTaskName(Number(taskId));
+      const optionMap = {
+        module: moduleOptions,
+        node_phase: phaseOptions,
+        major_name: categoryOptions,
+        projectrole: roleOptions,
+      }
+      const keysArray = Object.keys(cilumnsData)
+      keysArray.map((item) => {
+        if (optionMap[item] && cilumnsData[item]) {
+          const paramsData = typeof optionMap[item][0] ? optionMap[item][0].value : ''
+          cilumnsData[item].data.allowedValues = optionMap[item]
+          cilumnsData[item].data.data = paramsData || ''
+          cilumnsData[item].data.displayData = paramsData || ''
+          cilumnsData[item].copyData = paramsData || ''
+        }
+      })
+    }
+
+    setData(data.concat([]))
+  }
   console.log(data, "datadatadatadatadatadata")
   return (
     <div className="week">
@@ -465,10 +539,10 @@ const Day = () => {
           <Button type="primary" onClick={addRow}>
             新增
           </Button>
-          <Button onClick={copyRow} disabled={checkedItems.length === 0}>
+          <Button onClick={copyRow} disabled={selectRows.length === 0}>
             复制
           </Button>
-          <Button onClick={deleteRow} disabled={checkedItems.length === 0}>
+          <Button onClick={deleteRow} disabled={selectRows.length === 0}>
             删除
           </Button>
         </div>
@@ -476,7 +550,14 @@ const Day = () => {
       {loading ? (
         <Skeleton />
       ) : (
-        <Table columns={columns} data={data} onDataChange={handleDataChange} />
+        <TablePage
+          ref={tableRef}
+          tableData={data}
+          columnsTable={columns}
+          setTableData={setData}
+          setSelectRows={setSelectRows}
+          tableUpdateCallback={tableUpdateCallback}
+        />
       )}
 
       <Button loading={submitLoading} type="primary" className="submit" onClick={submit}>
