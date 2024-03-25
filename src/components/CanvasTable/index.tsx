@@ -106,7 +106,7 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
     style={{ width: '100%', height: '300px', position: 'relative', padding: '15px 10px' }}
   >
      {
-      (tableData.length && columnsTable.length) && <App
+      (columnsTable.length) && <App
         onCellEdited={(cell, newValue) => {
           console.log('Edit Cell', cell, newValue, tableData);
           if (tableData.length) {

@@ -332,10 +332,20 @@ const transferTable = (columns, item) => {
   return singleDataObj;
 }
 
+const mergeObject = (target, source) => {
+  for (let key in source) {
+    if (source.hasOwnProperty(key) && source[key] !== null) {
+      target[key] = source[key];
+    }
+  }
+  return target;
+}
+
 export {
   uploadPastePro,
   elementDictionarie,
   ElementDom,
   Leaf,
-  transferTable
+  transferTable,
+  mergeObject
 }

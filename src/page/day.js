@@ -13,7 +13,7 @@ import {
   validateData,
 } from '../utils';
 import { useRowData, useSubscribe } from '../hooks';
-import { transferTable } from '../utils/help';
+import { transferTable, mergeObject } from '../utils/help';
 
 let initOptions = null
 let changeDay = false
@@ -305,20 +305,21 @@ const Day = () => {
 
   const formatSubmitData = (data, startAt) => {
     // const date = getDateWithHms(day === DayEnum.today ? '' : dayjs().subtract(1, 'day'));
-    return data.map((item) => {
+    return data.map((item, key) => {
       if (changeDay) {
         delete item.uuid
       }
       return {
+        ...initFetchData[key],
         location: '',
         log_category: "成果",
-        major_name: item.major_name.data.data,
+        major_name: item.major_name ? item.major_name.data.data : null,
         title: item.title.data,
-        work_category: item.work_category.data.data,
-        node_phase: item.node_phase.data.data,
-        projectrole: item.projectrole.data.data,
-        taskid: Number(item.taskid.data.data),
-        innernumber: Number(item.innernumber.data.data || 0),
+        work_category: item.work_category ? item.work_category.data.data : null,
+        node_phase: item.node_phase ? item.node_phase.data.data : null,
+        projectrole: item.projectrole ? item.projectrole.data.data : null,
+        taskid: item.taskid ? Number(item.taskid.data.data) : null,
+        innernumber: item.innernumber ? Number(item.innernumber.data.data || 0) : null,
         // outernumber: 0,
         create_at: startAt,
         startAt: startAt,
@@ -337,7 +338,8 @@ const Day = () => {
     const timePeriod = allDate.netWorkChinaDate;
 
     setDate(allDate.netWorkaDate)
-    const postList = formatSubmitData(data, startAt)
+
+    const postList = initFetchData
     postList.length && postList.map((item) => {
       item.taskid = Number(item.taskid)
       if (!item.outernumber) {
@@ -376,9 +378,20 @@ const Day = () => {
       changeDay = true
     }
 
+    const startAt = allDate.netWorkSecond;
+
+    console.log(data, initFetchData, 'initFetchDatainitFetchData');
+    const postList = formatSubmitData(data, startAt)
+
+    const fetcthData = postList.map((item, key) => {
+      return mergeObject(initFetchData[key], item)
+    })
+
+    initFetchData = fetcthData
+
     if (
-      !validateData(data, () => {
-        if (!data?.length) {
+      !validateData(fetcthData, () => {
+        if (!fetcthData?.length) {
           message.error('请填写日报');
           return false;
         }
