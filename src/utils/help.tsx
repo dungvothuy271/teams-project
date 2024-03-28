@@ -297,6 +297,7 @@ const transferTable = (columns, item) => {
     if (columnsObj.type === 'Text') {
       singleDataObj[columnsObj.id].data = item[columnsObj.id] || ''
       singleDataObj[columnsObj.id].displayData = item[columnsObj.id] || ''
+      singleDataObj[columnsObj.id].restrict = 300 || ''
     }
 
     if (columnsObj.type === 'Custom' && columnsObj.custom === 'number-input-cell') {
