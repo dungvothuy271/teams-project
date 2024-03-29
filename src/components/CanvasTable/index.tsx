@@ -87,6 +87,7 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
                       currentData.splice(positionData.row, 1);
                       setTableData(currentData);
                       setPositionData(null);
+                      clearSelection();
                   }}>
                       {item}
                   </List.Item>
@@ -115,15 +116,15 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
             console.log('Edit Cell use', cilumnsData, currentKey,);
             cilumnsData[currentKey].data = newValue.data;
             if (newValue?.data && ((newValue?.data as any).data || (newValue?.data as any).date)) {
-                cilumnsData[currentKey].displayData = (newValue?.data as any)?.data;
-                if (cilumnsData[currentKey].copyData) {
-                    cilumnsData[currentKey].copyData = (newValue?.data as any)?.data;
-                }
+                cilumnsData[currentKey].displayData = String((newValue?.data as any)?.data);
+                // if (cilumnsData[currentKey].copyData) {
+                    cilumnsData[currentKey].copyData = String((newValue?.data as any)?.data);
+                // }
             } else if (newValue?.data !== undefined && typeof newValue?.data === 'string') {
-                cilumnsData[currentKey].displayData = newValue?.data;
-                if (cilumnsData[currentKey].copyData) {
-                    cilumnsData[currentKey].copyData = newValue?.data;
-                }
+                cilumnsData[currentKey].displayData = String(newValue?.data);
+                // if (cilumnsData[currentKey].copyData) {
+                    cilumnsData[currentKey].copyData = String(newValue?.data);
+                // }
             }
             cilumnsData[currentKey] = { ...cilumnsData[currentKey] };
             // tableData[cell[1]] = { ...tableData[cell[1]] };

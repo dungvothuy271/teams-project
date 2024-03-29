@@ -4,6 +4,7 @@ import './day.css';
 import { getTitleList, postListData, getNetWorkTime, getAllNetWorkTime } from '../API/api';
 import TablePage from '../components/CanvasTable/index';
 import { DayEnum, getDayColumns as getColumns } from '../utils/data';
+import _ from 'lodash';
 import {
   formatTableSelectData,
   formatDate,
@@ -251,7 +252,8 @@ const Day = () => {
         //   .filter((item) => item !== -1);
         const lastIndex = selectRows[selectRows.length - 1];
         const rowsData = selectRows.map((itemIndex) => {
-          const newCopyObj = { ...data[itemIndex], create_at: createAt }
+          let deepCopy = _.cloneDeep(data[itemIndex]);
+          const newCopyObj = { ...deepCopy, create_at: createAt }
           delete newCopyObj.module
           delete newCopyObj.location
           delete newCopyObj.outernumber
