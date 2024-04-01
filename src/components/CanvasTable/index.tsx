@@ -109,10 +109,10 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
      {
       (columnsTable.length) && <App
         onCellEdited={(cell, newValue) => {
-          console.log('Edit Cell', cell, newValue, tableData);
+          console.log('Edit Cell', cell, newValue, tableData, columnsTable);
           if (tableData.length) {
             const cilumnsData = tableData[cell[1]];
-            const currentKey = Object.keys(cilumnsData)[cell[0]];
+            const currentKey = columnsTable[cell[0]]?.id;
             console.log('Edit Cell use', cilumnsData, currentKey,);
             cilumnsData[currentKey].data = newValue.data;
             if (newValue?.data && ((newValue?.data as any).data || (newValue?.data as any).date)) {

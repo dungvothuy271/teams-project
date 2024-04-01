@@ -268,9 +268,9 @@ const transferTable = (columns, item) => {
   columns.map((columnsObj) => {
     singleDataObj[columnsObj.id] = {
       kind: columnsObj.type && columnsObj.type === 'Custom' ? GridCellKind.Custom : GridCellKind[columnsObj.type],
-      allowOverlay: columnsObj.id === 'id' ? false : true,
+      allowOverlay: !columnsObj.disabled,
       copyData: String(item[columnsObj.id]),
-      readonly: columnsObj.id === 'id' ? true : false,
+      readonly: columnsObj.disabled,
       singleCellText: columnsObj.label
     }
 

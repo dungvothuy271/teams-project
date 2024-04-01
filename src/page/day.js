@@ -93,17 +93,19 @@ const Day = () => {
           filterArray.includes(col.name),
         ));
       } else {
-        variableColumns = getColumns(initOptions)
-        const _data = await setSelectOptionsByData(initFetchData);
-        console.log(_data, '_data_data', initFetchData)
+        const currentColumns = getColumns(initOptions)
+        // const _data = await setSelectOptionsByData(initFetchData);
+        // console.log(_data, '_data_data', initFetchData)
+
         // 这个替换已经是错的了
         // _data.map((item) => {
         //   if (!item.work_category) {
         //     item.work_category = "直接"
         //   }
         // })
-        updateData(_data);
-        return setColumns(variableColumns);
+
+        // updateData(_data);
+        return setColumns(currentColumns);
       }
     }
   }, [collapse, initOptions]);
@@ -175,9 +177,10 @@ const Day = () => {
     let weekDefaultOption = res?.data?.columns || []
     initOptions = []
     initOptions = await getDefaultOptionSum(weekDefaultOption)
-    variableColumns = getColumns(initOptions).filter((col) =>
-      filterArray.includes(col.name),
-    )
+    variableColumns = getColumns(initOptions)
+    // .filter((col) =>
+    //   filterArray.includes(col.name),
+    // )
     const createAt = await getNetWorkTime();
     const resData = res.data.sourceData;
     if (resData.length === 0) {
