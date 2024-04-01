@@ -106,8 +106,10 @@ export const getRangeDayOfWeek = (date, currentNetworkTime) => {
   } else {
     const dateWeekStart = dayjs(date).startOf('week')
     const dateWeekEnd = dayjs(date).endOf('week')
+    const endTime = dateWeekEnd.isAfter(dayjs(currentNetworkTime)) ?
+      currentNetworkTime : dateWeekEnd.format('YYYY-MM-DD');
 
-    return [dateWeekStart.format('YYYY-MM-DD'), dateWeekEnd.format('YYYY-MM-DD')]
+    return [dateWeekStart.format('YYYY-MM-DD'), endTime]
   }
 }
 

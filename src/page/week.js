@@ -387,7 +387,7 @@ const Day = () => {
   const disabledDate = (current) => {
     const lastMonth = dayjs().subtract(2, 'M').endOf('month');
 
-    return current <= lastMonth || current >= dayjs().endOf('week').add(1, 'day');
+    return current <= lastMonth || current >= dayjs().endOf('week');
   };
 
   const setSelectOptionsByData = async (_data) => {
