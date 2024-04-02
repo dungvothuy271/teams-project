@@ -344,7 +344,7 @@ const Day = () => {
 
     setDate(allDate.netWorkaDate)
 
-    const postList = initFetchData
+    const postList = formatSubmitData(data, startAt)
     postList.length && postList.map((item) => {
       item.taskid = Number(item.taskid)
       if (!item.outernumber) {
@@ -385,14 +385,14 @@ const Day = () => {
 
     const startAt = allDate.netWorkSecond;
 
-    console.log(data, initFetchData, 'initFetchDatainitFetchData');
     const postList = formatSubmitData(data, startAt)
 
-    const fetcthData = postList.map((item, key) => {
-      return mergeObject(initFetchData[key], item)
-    })
+    // const fetcthData = postList.map((item, key) => {
+    //   return mergeObject(initFetchData[key], item)
+    // })
 
-    initFetchData = fetcthData
+    // initFetchData = fetcthData
+    const fetcthData = postList;
 
     if (
       !validateData(fetcthData, () => {

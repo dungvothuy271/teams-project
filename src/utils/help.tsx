@@ -336,7 +336,7 @@ const transferTable = (columns, item) => {
 
 const mergeObject = (target, source) => {
   for (let key in source) {
-    if (source.hasOwnProperty(key) && source[key] !== null) {
+    if (source.hasOwnProperty(key) && source[key] && target) {
       target[key] = source[key];
     }
   }

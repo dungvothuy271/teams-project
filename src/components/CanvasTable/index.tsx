@@ -32,10 +32,25 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
     columns: CompactSelection.empty(),
   });
   const dataGridRef = useRef(null);
-  const onGridSelectionChange = (newSelection) => {
-    console.log("ROW CHANGE", newSelection);
-    setSelectRows && setSelectRows(newSelection?.rows?.toArray() || [])
-    setGridSelection(newSelection);
+  const onGridSelectionChange = (newSelection: glideDataGridGh.GridSelection) => {
+    const currentArray = gridSelection.rows.toArray()
+    console.log("ROW CHANGE", currentArray, newSelection.rows, newSelection?.rows?.first(), gridSelection);
+    if (newSelection?.rows?.first() !== null && newSelection?.rows?.first() !== undefined) {
+      if (!currentArray.includes(newSelection?.rows?.first())) {
+        gridSelection.rows = gridSelection.rows.add(newSelection.rows.first());
+
+        setGridSelection({ ...gridSelection });
+        setSelectRows && setSelectRows(gridSelection?.rows?.toArray() || [])
+      } else {
+        gridSelection.rows = gridSelection.rows.remove(newSelection.rows.first());
+
+        setGridSelection({ ...gridSelection });
+        setSelectRows && setSelectRows(newSelection?.rows?.toArray() || [])
+      }
+    } else {
+      setGridSelection(newSelection);
+      setSelectRows && setSelectRows(newSelection?.rows?.toArray() || [])
+    }
   };
 
   const concealMenu = () => {
@@ -47,6 +62,7 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
       rows: CompactSelection.empty(),
       columns: CompactSelection.empty(),
     });
+    setSelectRows([])
   }
 
   useImperativeHandle(ref, () => ({
@@ -136,7 +152,7 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
           }
         }}
         onCellContextMenu={onCellContextMenu}
-        rowMarkers={'both'}
+        // rowMarkers={'both'}
         title={columnsTable}
         data={tableData}
         minColumnWidth={150}

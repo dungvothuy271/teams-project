@@ -262,7 +262,7 @@ export const getCanvasColumns = (isWeek, weekDefaultOption) => {
       name: 'major_name',
       type: "Custom",
       // disabled: false,
-      disabled: true,
+      disabled: false,
       options: [],
     },
     {
