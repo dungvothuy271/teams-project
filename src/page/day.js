@@ -509,7 +509,7 @@ const Day = () => {
       const keysArray = Object.keys(cilumnsData)
       keysArray.map((item) => {
         if (optionMap[item] && cilumnsData[item]) {
-          const paramsData = typeof optionMap[item][0] ? optionMap[item][0].value : ''
+          const paramsData = optionMap[item][0] ? optionMap[item][0].value : ''
           cilumnsData[item].data.allowedValues = optionMap[item]
           cilumnsData[item].data.data = paramsData || ''
           cilumnsData[item].data.displayData = paramsData || ''
