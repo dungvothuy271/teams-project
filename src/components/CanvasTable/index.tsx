@@ -34,8 +34,12 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
   const dataGridRef = useRef(null);
   const onGridSelectionChange = (newSelection: glideDataGridGh.GridSelection) => {
     const currentArray = gridSelection.rows.toArray()
-    console.log("ROW CHANGE", currentArray, newSelection.rows, newSelection?.rows?.first(), gridSelection);
-    if (newSelection?.rows?.first() !== null && newSelection?.rows?.first() !== undefined) {
+    const end = newSelection?.rows?.last()
+    console.log("ROW CHANGE", currentArray, newSelection.rows, newSelection?.rows?.first(), end, gridSelection);
+    if ((newSelection?.rows?.first() !== null &&
+      newSelection?.rows?.first()) ||
+      (newSelection?.rows?.first() === 0 && end === 0)
+    ) {
       if (!currentArray.includes(newSelection?.rows?.first())) {
         gridSelection.rows = gridSelection.rows.add(newSelection.rows.first());
 
@@ -45,7 +49,11 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
         gridSelection.rows = gridSelection.rows.remove(newSelection.rows.first());
 
         setGridSelection({ ...gridSelection });
-        setSelectRows && setSelectRows(newSelection?.rows?.toArray() || [])
+        if (newSelection.rows.first() === 0) {
+          setSelectRows && setSelectRows(gridSelection?.rows?.toArray() || [])
+        } else {
+          setSelectRows && setSelectRows(newSelection?.rows?.toArray() || [])
+        }
       }
     } else {
       setGridSelection(newSelection);
