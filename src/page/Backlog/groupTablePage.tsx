@@ -1,10 +1,9 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react'
+import React, { ForwardRefExoticComponent, useState, useImperativeHandle, forwardRef } from 'react'
 import App, { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
-import { updateCard } from '../../services/project/block'
-import moment from 'moment'
+import { updateCard, allColumns } from '../../services/project/block'
+import { List } from 'antd';
 import style from './groupDragCardPage.less'
 // import dayjs from 'dayjs';
-const { GridCellKind } = glideDataGridGh;
 
 type GroupTablePageProps = {
   tableData: { [key: string] : any }[]
@@ -13,18 +12,81 @@ type GroupTablePageProps = {
   boardid: number
 }
 
-const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
+type PositionDataType = {
+  x: number;
+  y: number;
+  row: number;
+}
+
+type RefType = {
+  concealMenu: () => void
+}
+
+const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
   console.log(props, 'propspropspropsprops')
   const { columnsTable, tableData, setTableData, boardid } = props
+  const [positionData, setPositionData] = useState<null | PositionDataType>(null)
 
-  const arrayToString = (arr, field) => {
-    const resultString = []
+  // const arrayToString = (arr, field) => {
+  //   const resultString = []
 
-    arr.map((item) => {
-      resultString.push(item[field])
+  //   arr.map((item) => {
+  //     resultString.push(item[field])
+  //   })
+
+  //   return resultString.join(',')
+  // }
+
+  const concealMenu = () => {
+    setPositionData(null);
+  }
+
+  useImperativeHandle(ref, () => ({
+    concealMenu,
+  }));
+
+  const onCellContextMenu = (cellInfo: glideDataGridGh.Item, e: glideDataGridGh.CellClickedEventArgs) => {
+    e.preventDefault();
+    console.log(e, cellInfo, 'onCellContextMenuonCellContextMenu');
+    setPositionData({
+        x: e.bounds.x,
+        y: e.bounds.y - 20,
+        row: cellInfo[1],
     })
+  };
 
-    return resultString.join(',')
+  const contextMenu = (positionData: PositionDataType) => {
+    console.log(positionData, 'positionDatapositionData')
+    const listData = ['删除一行'];
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          top: positionData.y,
+          left: positionData.x,
+          zIndex: 1000,
+          backgroundColor: '#fff',
+          cursor: 'pointer',
+        }}
+      >
+          <List
+              bordered
+              dataSource={listData}
+              renderItem={(item) => (
+                  <List.Item onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const currentData = tableData;
+                      currentData.splice(positionData.row, 1);
+                      setTableData(currentData);
+                      setPositionData(null);
+                  }}>
+                      {item}
+                  </List.Item>
+              )}
+          />
+      </div>
+    );
   }
 
   // useEffect(() => {
@@ -46,60 +108,87 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
   // }, [])
 
   console.log(tableData, "tableDatatableDatatableData", tableData.length, columnsTable)
-  return <div style={{ width: '100%', height: 'calc(100% - 50px)', position: 'relative', padding: '15px 10px' }}>
+  return <div
+    style={{ width: '100%', height: 'calc(100% - 50px)', position: 'relative', padding: '15px 10px' }}
+  >
      {
       (tableData.length || columnsTable.length) && <App
         onCellEdited={(cell, newValue) => {
           console.log('Edit Cell', cell, newValue, tableData);
           if (tableData.length) {
-              const cilumnsData = tableData[cell[1]];
-              const currentKey = Object.keys(cilumnsData)[cell[0]];
-              console.log('Edit Cell use', cilumnsData, currentKey,);
-              cilumnsData[currentKey].data = newValue.data;
-              if (newValue?.data && ((newValue?.data as any).data || (newValue?.data as any).date)) {
-                  cilumnsData[currentKey].displayData = (newValue?.data as any)?.data;
-                  if (cilumnsData[currentKey].copyData) {
-                      cilumnsData[currentKey].copyData = (newValue?.data as any)?.data;
-                  }
-              } else if (newValue?.data !== undefined && typeof newValue?.data === 'string') {
-                  cilumnsData[currentKey].displayData = newValue?.data;
-                  if (cilumnsData[currentKey].copyData) {
-                      cilumnsData[currentKey].copyData = newValue?.data;
-                  }
-              }
-              // if (currentKey === 'multi') {
-              //     cilumnsData['single'].data.allowedValues = (value: string) => {
-              //         const newPromise = new Promise((resove) => {
-              //             setTimeout(() => {
-              //                 if (value) {
-              //                     resove(["单选1", "单选2", "单选3"])
-              //                 } else {
-              //                     resove(["单选1" + (newValue?.data as any).data, "单选2" + (newValue?.data as any).data, "单选3" + (newValue?.data as any).data, "单选4", "单选5"])
-              //                 }
-              //             })
-              //         })
+            const cilumnsData = tableData[cell[1]];
+            const currentKey = Object.keys(cilumnsData)[cell[0]];
+            console.log('Edit Cell use', cilumnsData, currentKey,);
+            cilumnsData[currentKey].data = newValue.data;
+            if (newValue?.data && ((newValue?.data as any).data || (newValue?.data as any).date)) {
+                cilumnsData[currentKey].displayData = (newValue?.data as any)?.data;
+                if (cilumnsData[currentKey].copyData) {
+                    cilumnsData[currentKey].copyData = (newValue?.data as any)?.data;
+                }
+            } else if (newValue?.data !== undefined && typeof newValue?.data === 'string') {
+                cilumnsData[currentKey].displayData = newValue?.data;
+                if (cilumnsData[currentKey].copyData) {
+                    cilumnsData[currentKey].copyData = newValue?.data;
+                }
+            }
+            // if (currentKey === 'multi') {
+            //     cilumnsData['single'].data.allowedValues = (value: string) => {
+            //         const newPromise = new Promise((resove) => {
+            //             setTimeout(() => {
+            //                 if (value) {
+            //                     resove(["单选1", "单选2", "单选3"])
+            //                 } else {
+            //                     resove(["单选1" + (newValue?.data as any).data, "单选2" + (newValue?.data as any).data, "单选3" + (newValue?.data as any).data, "单选4", "单选5"])
+            //                 }
+            //             })
+            //         })
 
-              //         return newPromise
-              //     }
-              // }
-              cilumnsData[currentKey] = { ...cilumnsData[currentKey] };
-              tableData[cell[1]] = { ...tableData[cell[1]] };
-              setTableData(tableData.concat([]));
-              console.log(tableData, 'datadatadatadata');
-              if (cilumnsData.id.data.title) {
-                const params = {
-                  boardid: Number(cilumnsData.boardid.data.data),
-                  id: Number(cilumnsData.id.data.title.slice(1)),
-                }
-                if (typeof newValue.data === 'object' && newValue.data !== null) {
-                  params[currentKey] = (newValue.data as any).data
-                } else {
-                  params[currentKey] = newValue.data
-                }
-                updateCard(params).then((res) => {
-                  console.log(res, 'resres')
-                })
+            //         return newPromise
+            //     }
+            // }
+            cilumnsData[currentKey] = { ...cilumnsData[currentKey] };
+            tableData[cell[1]] = { ...tableData[cell[1]] };
+            console.log(tableData[cell[1]], 'datadatadatadata', currentKey, newValue, cilumnsData);
+            if (cilumnsData.id.data.title && tableData[cell[1]]) {
+              const params = {
+                // boardid: Number(cilumnsData.boardid.data.data),
+                table_name: "board_card",
+                uuid: tableData[cell[1]].uuid,
+                data: {},
+                // id: Number(cilumnsData.id.data.title.slice(1)),
               }
+              if (typeof newValue.data === 'object' && newValue.data !== null) {
+                params.data[currentKey] = (newValue.data as any).data
+              } else {
+                params.data[currentKey] = newValue.data
+              }
+              updateCard(params).then((res) => {
+                if (currentKey === 'boardid' && res.code === 0) {
+                  allColumns({
+                    board_card_table: 'board_card',
+                    // board_id: Number(params.data[currentKey]),
+                    board_id: 0
+                  }).then((resColumns) => {
+                    if (resColumns.code === 0) {
+                      const resColumnsData = resColumns.data;
+                      const filterArray = ['statusName', 'category'];
+                      const filterColumnsData = resColumnsData.filter(
+                        (resColumnsDataItem) => filterArray.includes(resColumnsDataItem.name)
+                      )
+
+                      // console.log(filterColumnsData, tableData[cell[1]], 'filterColumnsDatafilterColumnsData')
+                      filterColumnsData.map((filterColumnsDataItem) => {
+                        if (tableData[cell[1]][filterColumnsDataItem.name] && filterColumnsDataItem.item) {
+                          tableData[cell[1]][filterColumnsDataItem.name].data.allowedValues =
+                          filterColumnsDataItem.item.values;
+                        }
+                      })
+                    }
+                  })
+                }
+              })
+            }
+            setTableData(tableData.concat([]));
           }
         }}
         // title={[
@@ -169,14 +258,20 @@ const GroupTablePage: React.FC<GroupTablePageProps> = (props) => {
         //       width: 150
         //     },
         // ]}
-        title={columnsTable}
+        onCellContextMenu={onCellContextMenu}
+        title={columnsTable.filter((item) => item.name !== 'uuid')}
         data={tableData}
         minColumnWidth={150}
         rows={tableData.length}
         // getCellContent={tableData.length ? getData : null}
-    />
-     }
+      />
+    }
+    {
+      positionData && contextMenu(positionData)
+    }
   </div>
 }
 
-export default GroupTablePage
+const GroupTablePageForward = forwardRef(TablePage)
+
+export default GroupTablePageForward

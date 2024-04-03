@@ -194,8 +194,9 @@ const useRowData = () => {
         initOptions.push({
           label: item.name,
           value: item.project_taskid,
-          avatar: item.project_type_avatar ? process.env.REACT_APP_FILEPATH + item.project_type_avatar : null,
-          tag: item.current_user_role_name ? [{ text: item.current_user_role_name, color: item.color }] : null,
+          img: item.project_type_avatar ? process.env.REACT_APP_FILEPATH + item.project_type_avatar : null,
+          type: item.current_user_role_name,
+          color: item.color || "#007aeb",
         })
       }
     });
@@ -205,8 +206,9 @@ const useRowData = () => {
         initOptions.push({
           label: defaultOptionItem.label,
           value: defaultOptionItem.value,
-          avatar: process.env.REACT_APP_FILEPATH + defaultOptionItem.avatar,
-          tag: defaultOptionItem.role ? [{ text: defaultOptionItem.role, color: defaultOptionItem.color || "#007aeb" }]: null
+          img: process.env.REACT_APP_FILEPATH + defaultOptionItem.avatar,
+          type: defaultOptionItem.role,
+          color: defaultOptionItem.color || "#007aeb"
         })
       }
     })

@@ -2,6 +2,12 @@ import React from 'react'
 import { BehaviorSubject } from 'rxjs'
 import { Image } from 'antd';
 import styles from './utils.less'
+import { glideDataGridGh } from 'teams-react-datasheet-canvas/dist/src/App';
+import day from 'dayjs';
+
+
+const { GridCellKind } = glideDataGridGh;
+
 
 
 export const state = {
@@ -240,9 +246,108 @@ const Leaf = ({ attributes = {}, children, leaf }) => {
   return <span {...attributes}>{children}</span>
 }
 
+const arrayToOption = (arr: { [key: string]: any }[], currentData: string) => {
+  if (!Array.isArray(arr)) {
+    return { resultArr: [], resultText: '' }
+  }
+  const currentDataArr = currentData.split(',');
+  const resultArray = [];
+  arr.forEach((item) => {
+    if (currentDataArr.includes(String(item.value))) {
+      resultArray.push(item.label);
+    }
+  })
+
+  const resultText = resultArray.join(',');
+
+  return { resultText }
+}
+
+const transferTable = (columns, item) => {
+  const singleDataObj = {}
+  columns.map((columnsObj) => {
+    singleDataObj[columnsObj.id] = {
+      kind: columnsObj.type && columnsObj.type === 'Custom' ? GridCellKind.Custom : GridCellKind[columnsObj.type],
+      allowOverlay: !columnsObj.disabled,
+      copyData: String(item[columnsObj.id]),
+      readonly: columnsObj.disabled,
+      singleCellText: columnsObj.label
+    }
+
+    if (columnsObj.type === 'Custom' && columnsObj.custom === 'button-cell') {
+      singleDataObj[columnsObj.id].data = {
+        kind: columnsObj.custom,
+        backgroundColor: ["transparent", "transparent"],
+        color: columnsObj.id === 'id' ? ["#000000", "#000000"] : ["#000000", "#007aeb"],
+        borderColor: "transparent",
+        borderRadius: 9,
+        title:  '查看描述',
+        // onClick: (e) => {
+        //   // e.stopPropagation();
+        //   getCard(singleDataObj)
+        // },
+      }
+
+      if (columnsObj.id === 'id') {
+        singleDataObj[columnsObj.id].data.iconColor = ["#000000", "#007AEB"]
+        singleDataObj[columnsObj.id].data.iconTitle = "详情"
+      }
+    }
+
+    if (columnsObj.type === 'Text') {
+      singleDataObj[columnsObj.id].data = item[columnsObj.id] || ''
+      singleDataObj[columnsObj.id].displayData = item[columnsObj.id] || ''
+      singleDataObj[columnsObj.id].copyData = item[columnsObj.id] || ''
+      singleDataObj[columnsObj.id].restrict = 300 || ''
+    }
+
+    if (columnsObj.type === 'Custom' && columnsObj.custom === 'number-input-cell') {
+      singleDataObj[columnsObj.id].data = {
+        kind: columnsObj.custom,
+        data: item[columnsObj.id],
+        displayData: String(item[columnsObj.id]),
+      }
+    }
+
+    if (columnsObj.type === 'Custom' && (columnsObj.custom === 'antd-single-select' || columnsObj.custom === 'antd-multi-select')) {
+      const selectOption = Array.isArray(columnsObj?.options) ? columnsObj?.options : columnsObj?.options()
+      const labelText = arrayToOption(selectOption, String(item[columnsObj.id]))
+      singleDataObj[columnsObj.id].data = {
+        kind: columnsObj.custom,
+        allowedValues: columnsObj?.options || [],
+        data: item[columnsObj.id] ? String(item[columnsObj.id]) : '',
+        displayData: labelText.resultText
+      }
+    }
+
+    if (columnsObj.type === 'Custom' && columnsObj.custom === 'date-picker-cell') {
+      singleDataObj[columnsObj.id].data = {
+        kind: columnsObj.custom,
+        displayDate: item[columnsObj.id] ? day(new Date(item[columnsObj.id])).format('YYYY/MM/DD') : day(new Date()).format('YYYY/MM/DD'),
+        copyData: item[columnsObj.id] ? day(new Date(item[columnsObj.id])).format('YYYY/MM/DD') : day(new Date()).format('YYYY/MM/DD'),
+        date: item[columnsObj.id],
+        format: 'date'
+      }
+    }
+  })
+
+  return singleDataObj;
+}
+
+const mergeObject = (target, source) => {
+  for (let key in source) {
+    if (source.hasOwnProperty(key) && source[key] && target) {
+      target[key] = source[key];
+    }
+  }
+  return target;
+}
+
 export {
   uploadPastePro,
   elementDictionarie,
   ElementDom,
-  Leaf
+  Leaf,
+  transferTable,
+  mergeObject
 }

@@ -51,10 +51,9 @@ export const getColumns = (isWeek, weekDefaultOption) =>
               options.push({
                 label: item.name,
                 value: item.project_taskid,
-                avatar: item.project_type_avatar ? filePath + item.project_type_avatar : null,
-                tag: item.current_user_role_name
-                  ? [{ text: item.current_user_role_name, color: item.color }]
-                  : null,
+                img: item.project_type_avatar ? filePath + item.project_type_avatar : null,
+                type: item.current_user_role_name,
+                color: item.color || "#007aeb",
               });
             }
           });
@@ -180,12 +179,178 @@ export const getColumns = (isWeek, weekDefaultOption) =>
       : false,
   ].filter(Boolean);
 
+export const getCanvasColumns = (isWeek, weekDefaultOption) => {
+  return [
+    isWeek
+      ? {
+          title: '成果&计划',
+          id: 'log_category',
+          custom: "antd-single-select",
+          name: 'log_category',
+          type: "Custom",
+          options: [
+            {
+              value: '成果',
+              label: '成果',
+            },
+            {
+              value: '计划',
+              label: '计划',
+            },
+          ],
+        }
+      : false,
+    {
+      title: '项目名称',
+      id: 'taskid',
+      custom: "antd-single-select",
+      name: 'taskid',
+      type: "Custom",
+      // disabled: false,
+      options: (val) => {
+        if (val) {
+          const params = val ? { key: val } : { key: '' };
+          console.log(postWorkTimeList(params), val, 'valvalval')
+          return postWorkTimeList(params).then((res) => {
+            const data = res.data;
+            const options = [];
+            data.map((item) => {
+              if (item.name) {
+                options.push({
+                  label: item.name,
+                  value: item.project_taskid,
+                  img: item.project_type_avatar ? filePath + item.project_type_avatar : null,
+                  type: item.current_user_role_name,
+                  color: item.color || "#007aeb",
+                });
+              }
+            });
+            console.log('defaultOptiondefaultOptiondefaultOption', options, weekDefaultOption, val);
+            return options;
+          });
+        } else {
+          return weekDefaultOption;
+        }
+      },
+    },
+    isWeek
+      ? {
+          title: '模块',
+          id: 'module',
+          custom: "antd-single-select",
+          name: 'module',
+          type: "Custom",
+          // disabled: false,
+          options: [],
+        }
+      : false,
+    {
+      title: '项目阶段',
+      id: 'node_phase',
+      custom: "antd-single-select",
+      name: 'node_phase',
+      type: "Custom",
+      // disabled: false,
+      options: [],
+    },
+    {
+      title: '项目专业',
+      id: 'major_name',
+      custom: "antd-single-select",
+      name: 'major_name',
+      type: "Custom",
+      // disabled: false,
+      disabled: false,
+      options: [],
+    },
+    {
+      title: '角色',
+      id: 'projectrole',
+      custom: "antd-single-select",
+      name: 'projectrole',
+      type: "Custom",
+      // disabled: false,
+      options: [],
+    },
+    {
+      title: '工作种类',
+      id: 'work_category',
+      custom: "antd-single-select",
+      name: 'work_category',
+      type: "Custom",
+      // disabled: false,
+      options: [
+        {
+          value: '直接',
+          label: '直接工作：外业、计算、出图等',
+        },
+        {
+          value: '间接',
+          label: '间接工作：沟通、协调、管理等',
+        },
+      ],
+    },
+    {
+      title: '内容',
+      id: 'title',
+      custom: "",
+      name: 'title',
+      type: "Text",
+    },
+    {
+      title: '工时（小时）',
+      id: 'innernumber',
+      custom: "number-input-cell",
+      name: 'innernumber',
+      type: "Custom",
+    },
+    // {
+    //   title: '与任务书一致',
+    //   dataIndex: 'if_same',
+    //   minWidth: 140,
+    //   key: 'if_same',
+    //   type: 'select',
+    //   dataLinkage: true,
+    //   disabled: false,
+    //   options: [],
+    // },
+    isWeek
+      ? {
+          title: '差旅时间（天）',
+          id: 'outernumber',
+          custom: "number-input-cell",
+          name: 'outernumber',
+          type: "Custom",
+        }
+      : false,
+    isWeek
+      ? {
+          title: '差旅城市',
+          id: 'location',
+          custom: "",
+          name: 'location',
+          type: "Text",
+        }
+      : false,
+    isWeek
+      ? {
+          title: '最后修改日期',
+          id: 'create_at',
+          custom: "",
+          name: 'create_at',
+          type: "Text",
+          disabled: true,
+        }
+      : false,
+  ].filter(Boolean);
+}
+
 export const getWeekColumns = (weekDefaultOption) => {
   console.log('走了初始化');
-  return getColumns(true, weekDefaultOption);
+  return getCanvasColumns(true, weekDefaultOption);
 };
 export const getDayColumns = (weekDefaultOption) => {
-  return getColumns(false, weekDefaultOption);
+  return getCanvasColumns(false, weekDefaultOption);
 };
 export const logCategoryOptions = [
   {

@@ -83,18 +83,35 @@ export const getIsCurrentWeek = (date, currentNetworkTime) => {
 };
 
 // 给定一个日期，返回这个日期内所属的一周范围
+// export const getRangeDayOfWeek = (date, currentNetworkTime) => {
+//   console.log(date, currentNetworkTime, 'currentNetworkTimecurrentNetworkTime', dayjs(date).startOf('week'), dayjs(date).startOf('week').add(1, 'd'))
+//   const isCurrentWeek = getIsCurrentWeek(date, currentNetworkTime);
+//   console.log(date, currentNetworkTime, isCurrentWeek, 'currentNetworkTimecurrentNetworkTime', dayjs(date).startOf('week'), dayjs(date).startOf('week').add(1, 'd'))
+//   if (isCurrentWeek) {
+//     const time = dayjs(date).startOf('week').add(1, 'd');
+
+//     return [time.format('YYYY-MM-DD'), currentNetworkTime];
+//   } else {
+//     const startTime = dayjs(date).subtract(1, 'day').startOf('week').add(1, 'day');
+
+//     return [startTime.format('YYYY-MM-DD'), startTime.add(6, 'day').format('YYYY-MM-DD')];
+//   }
+// };
+
 export const getRangeDayOfWeek = (date, currentNetworkTime) => {
-  const isCurrentWeek = getIsCurrentWeek(date, currentNetworkTime);
-  if (isCurrentWeek) {
-    const time = dayjs(date).startOf('week').add(1, 'd');
-
-    return [time.format('YYYY-MM-DD'), currentNetworkTime];
+  if (date === currentNetworkTime) {
+    const currentWeekStart = dayjs(currentNetworkTime).startOf('week')
+    // const currentWeekEnd = dayjs(currentNetworkTime).endOf('week')
+    return [currentWeekStart.format('YYYY-MM-DD'), currentNetworkTime]
   } else {
-    const startTime = dayjs(date).subtract(1, 'day').startOf('week').add(1, 'day');
+    const dateWeekStart = dayjs(date).startOf('week')
+    const dateWeekEnd = dayjs(date).endOf('week')
+    const endTime = dateWeekEnd.isAfter(dayjs(currentNetworkTime)) ?
+      currentNetworkTime : dateWeekEnd.format('YYYY-MM-DD');
 
-    return [startTime.format('YYYY-MM-DD'), startTime.add(6, 'day').format('YYYY-MM-DD')];
+    return [dateWeekStart.format('YYYY-MM-DD'), endTime]
   }
-};
+}
 
 // 当前时间是否在【周一，周三】之间
 export const isWithinWeek = () => {

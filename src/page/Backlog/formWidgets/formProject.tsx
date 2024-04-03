@@ -22,9 +22,15 @@ const BacklogProject: React.FC<any> = (props) => {
     if (Array.isArray(options)) {
       setSelectOptions(options)
     } else {
-      options().then((res) => {
-        setSelectOptions(res)
-      })
+      console.log(options, 'optionsoptionsoptions')
+      if (typeof options === "function") {
+        const result = options()
+        result.then && typeof options === "function" && result.then((res) => {
+          setSelectOptions(res)
+        })
+      } else {
+        setSelectOptions(options)
+      }
     }
   }, [options])
 
