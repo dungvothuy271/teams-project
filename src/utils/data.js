@@ -51,9 +51,9 @@ export const getColumns = (isWeek, weekDefaultOption) =>
               options.push({
                 label: item.name,
                 value: item.project_taskid,
-                avatar: item.project_type_avatar ? filePath + item.project_type_avatar : null,
+                img: item.project_type_avatar ? filePath + item.project_type_avatar : null,
                 type: item.current_user_role_name,
-                color: item.color,
+                color: item.color || "#007aeb",
               });
             }
           });
@@ -219,10 +219,9 @@ export const getCanvasColumns = (isWeek, weekDefaultOption) => {
                 options.push({
                   label: item.name,
                   value: item.project_taskid,
-                  avatar: item.project_type_avatar ? filePath + item.project_type_avatar : null,
-                  tag: item.current_user_role_name
-                    ? [{ text: item.current_user_role_name, color: item.color }]
-                    : null,
+                  img: item.project_type_avatar ? filePath + item.project_type_avatar : null,
+                  type: item.current_user_role_name,
+                  color: item.color || "#007aeb",
                 });
               }
             });

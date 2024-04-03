@@ -196,7 +196,7 @@ const useRowData = () => {
           value: item.project_taskid,
           img: item.project_type_avatar ? process.env.REACT_APP_FILEPATH + item.project_type_avatar : null,
           type: item.current_user_role_name,
-          color: item.color,
+          color: item.color || "#007aeb",
         })
       }
     });
@@ -206,7 +206,7 @@ const useRowData = () => {
         initOptions.push({
           label: defaultOptionItem.label,
           value: defaultOptionItem.value,
-          avatar: process.env.REACT_APP_FILEPATH + defaultOptionItem.avatar,
+          img: process.env.REACT_APP_FILEPATH + defaultOptionItem.avatar,
           type: defaultOptionItem.role,
           color: defaultOptionItem.color || "#007aeb"
         })
