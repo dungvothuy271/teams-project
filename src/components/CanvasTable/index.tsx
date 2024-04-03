@@ -49,11 +49,11 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
         gridSelection.rows = gridSelection.rows.remove(newSelection.rows.first());
 
         setGridSelection({ ...gridSelection });
-        if (newSelection.rows.first() === 0) {
+        // if (newSelection.rows.first() === 0) {
           setSelectRows && setSelectRows(gridSelection?.rows?.toArray() || [])
-        } else {
-          setSelectRows && setSelectRows(newSelection?.rows?.toArray() || [])
-        }
+        // } else {
+        //   setSelectRows && setSelectRows(newSelection?.rows?.toArray() || [])
+        // }
       }
     } else {
       setGridSelection(newSelection);
