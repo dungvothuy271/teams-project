@@ -13,7 +13,7 @@ import {
   App,
   Modal,
 } from 'antd';
-import React, { useEffect, useRef, useState, Fragment } from 'react';
+import React, { useEffect, useRef, useState, Fragment, useContext } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useFormHooks from 'src/hooks/useForm';
 import {
@@ -38,6 +38,7 @@ import {
 import { RightOutlined } from '@ant-design/icons';
 import ItemTitle from '../components/common/ItemTitle';
 import styles from './index.module.less';
+import { HeaderContext } from 'src/components/ProjectLayout';
 
 const useCommonListJsonHooks = () => {
   const [listJson, setListJson] = useState<
@@ -345,6 +346,8 @@ const Detail = () => {
     }
   };
 
+  const defaultSettings = useContext(HeaderContext);
+
   return (
     <div className={styles['project-detail']}>
       <Breadcrumb
@@ -353,13 +356,13 @@ const Detail = () => {
           {
             title: !isRead ? (
               <Popconfirm
-                title={'是否确认返回项目库'}
+                title={`是否确认返回${defaultSettings.name}`}
                 onConfirm={() => {
                   navigate(-1);
                 }}
                 placement="left"
               >
-                <div style={{ cursor: 'pointer' }}>项目库</div>
+                <div style={{ cursor: 'pointer' }}>{defaultSettings.name}</div>
               </Popconfirm>
             ) : (
               <div
@@ -368,7 +371,7 @@ const Detail = () => {
                   navigate(-1);
                 }}
               >
-                项目库
+                {defaultSettings.name}
               </div>
             ),
             // onClick: () => {},
@@ -578,7 +581,7 @@ const Detail = () => {
                   提交
                 </Button>
                 <Popconfirm
-                  title={'是否确认返回项目库'}
+                  title={`是否确认返回${defaultSettings.name}`}
                   onConfirm={() => {
                     navigate(-1);
                   }}

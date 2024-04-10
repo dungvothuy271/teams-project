@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
+import React, { createContext, useState } from 'react';
 import { getTokenObj } from 'src/utils/cookie';
 import { Button, Layout, Popover, App as AntApp, Col, Row } from 'antd';
 import { checkAuthToLogin } from 'src/hooks/useLogin';
-import { iconUrl, name } from 'src/config';
+import defaultSettings from './config';
 import styles from './index.less';
 import { Outlet } from 'react-router-dom';
 
 const UserInfoMenu: React.FC<{ nick?: string }> = ({ nick }) => {
   const { modal, message } = AntApp.useApp();
   const [open, setOpen] = useState<boolean>(false);
-  console.log({ modal });
+  // console.log({ modal });
 
   const handleOpenChange = (newOpen: boolean) => {
     setOpen(newOpen);
@@ -56,7 +56,14 @@ const UserInfoMenu: React.FC<{ nick?: string }> = ({ nick }) => {
   );
 };
 
-const HeaderLayout: React.FC<{ children?: JSX.Element }> = ({ children }) => {
+export const HeaderContext = createContext<
+  (typeof defaultSettings)[keyof typeof defaultSettings] | null
+>(null);
+
+const HeaderLayout: React.FC<{ children?: JSX.Element; type?: keyof typeof defaultSettings }> = ({
+  children,
+  type = 'project',
+}) => {
   const [userInfo] = useState<{ name: string; avatar: string }>(getTokenObj());
 
   return (
@@ -66,8 +73,8 @@ const HeaderLayout: React.FC<{ children?: JSX.Element }> = ({ children }) => {
           <Row justify="space-between">
             <Col>
               <div className={styles['header-left']}>
-                <img src={iconUrl} alt=""></img>
-                <span>{name}</span>
+                <img src={defaultSettings[type].iconUrl} alt=""></img>
+                <span>{defaultSettings[type].name}</span>
               </div>
             </Col>
             <Col>
@@ -76,7 +83,9 @@ const HeaderLayout: React.FC<{ children?: JSX.Element }> = ({ children }) => {
           </Row>
         </Layout.Header>
         <Layout.Content style={{ height: 'calc(100vh - 56px)', background: '#fff' }}>
-          <Outlet></Outlet>
+          <HeaderContext.Provider value={defaultSettings[type]}>
+            <Outlet></Outlet>
+          </HeaderContext.Provider>
         </Layout.Content>
       </Layout>
     </AntApp>

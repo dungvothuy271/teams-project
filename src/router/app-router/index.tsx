@@ -1,4 +1,5 @@
 import React, { lazy } from 'react';
+import { Navigate } from 'react-router-dom';
 import ProjectLayout from 'src/components/ProjectLayout';
 import type { IRoutes } from 'src/index.d.ts';
 import ProjectManagementHeader from 'src/page/ProjectManagement/components/Header';
@@ -7,7 +8,8 @@ export const routes: IRoutes = [
   {
     path: '/',
     auth: false,
-    lazyComponent: lazy(() => import(`src/page/home`)),
+    // lazyComponent: lazy(() => import(`src/page/home`)),
+    element: <Navigate to="/projectList" replace></Navigate>,
   },
   {
     path: '/day',
@@ -37,7 +39,7 @@ export const routes: IRoutes = [
   {
     key: 'project',
     auth: false,
-    element: <ProjectLayout></ProjectLayout>,
+    element: <ProjectLayout type="project"></ProjectLayout>,
     child: [
       {
         path: '/projectList',
@@ -61,6 +63,39 @@ export const routes: IRoutes = [
       },
       {
         path: '/projectCopy',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/Detail`)),
+      },
+    ],
+  },
+
+  {
+    key: 'cooperate',
+    auth: false,
+    element: <ProjectLayout type="cooperate"></ProjectLayout>,
+    child: [
+      {
+        path: '/cooperateList',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/List`)),
+      },
+      {
+        path: '/cooperateDetail',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/Detail`)),
+      },
+      {
+        path: '/cooperateAdd',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/Detail`)),
+      },
+      {
+        path: '/cooperateEdit',
+        auth: false,
+        lazyComponent: lazy(() => import(`src/page/Project/Detail`)),
+      },
+      {
+        path: '/cooperateCopy',
         auth: false,
         lazyComponent: lazy(() => import(`src/page/Project/Detail`)),
       },
