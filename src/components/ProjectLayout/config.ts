@@ -6,12 +6,14 @@ const project = {
   iconUrl,
   name: '项目库',
   imgUrl,
+  key: 'project',
 };
 
 const cooperate = {
   iconUrl,
   name: '协同设计系统',
   imgUrl,
+  key: 'cooperate',
 };
 
 const settings = {
