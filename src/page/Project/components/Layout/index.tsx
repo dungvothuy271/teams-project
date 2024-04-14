@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { IListProps } from '../../index.d';
 import {
   getDepartmentList,
@@ -34,6 +34,7 @@ import { utils as XlsxUtils, writeFile } from 'xlsx';
 import Workers from './export.worker';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getNextId } from 'src/utils/common';
+import { HeaderContext } from 'src/components/ProjectLayout';
 const { Sider, Content, Footer, Header } = Layout;
 const { Title, Text } = Typography;
 
@@ -155,6 +156,7 @@ const ProjectLayout: React.FC<
 
   const navigate = useNavigate();
   const idRef = useRef<number>(0);
+  const { key: projectKey } = useContext(HeaderContext);
 
   // 获取项目列表
   const {
@@ -172,6 +174,7 @@ const ProjectLayout: React.FC<
       const toParams = {
         ...rest,
         ...(department_id === -1 ? {} : { department_id }),
+        ...(projectKey === 'cooperate' ? { project_types: [8] } : {}),
       };
       navigate('/projectList', { state: { department_id, ...rest } });
       return toParams;
