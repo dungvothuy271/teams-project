@@ -251,8 +251,8 @@ const Day = () => {
         outernumber: Number(item.outernumber.data.data || 0),
         module: item.module.data.data,
         create_at: date,
-        startAt: date,
-        endAt: date,
+        startAt: dateRange[0],
+        endAt: dateRange[1],
       };
     });
   };
