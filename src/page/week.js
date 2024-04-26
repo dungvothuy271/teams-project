@@ -236,6 +236,7 @@ const Day = () => {
 
   const formatSubmitData = (data) => {
     const date = getDateWithHms(currentNetworkTime.current);
+    const endDay = dayjs(dateRange[1]).endOf('day');
     console.log(date, "datedatedatedatedate")
     return data.map((item) => {
       return {
@@ -251,8 +252,8 @@ const Day = () => {
         outernumber: Number(item.outernumber.data.data || 0),
         module: item.module.data.data,
         create_at: date,
-        startAt: date,
-        endAt: date,
+        startAt: dayjs(dateRange[0]).format('YYYY-MM-DD HH:mm:ss'),
+        endAt: endDay.format('YYYY-MM-DD HH:mm:ss'),
       };
     });
   };

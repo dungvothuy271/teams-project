@@ -1,4 +1,4 @@
-dir_to_remove="../public/design-center/"
+dir_to_remove="../public/teams-project/"
 
 # 确保路径存在且正确
 if [ -d "$dir_to_remove" ]; then
@@ -10,4 +10,4 @@ else
 fi
 
 
-cp -r ./build/ ../public/design-center/
+cp -r ./build/ ../public/teams-project/

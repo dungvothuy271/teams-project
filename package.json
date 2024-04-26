@@ -85,8 +85,12 @@
   },
   "scripts": {
     "start": "dotenv -e .env.development node scripts/start.js",
+    "start:prodPc": "dotenv -e .env.pc node scripts/start.js",
+    "start:testPc": "dotenv -e .env.pcTest node scripts/start.js",
     "build:prod": "dotenv -e .env.production node scripts/build.js",
     "build:test": "dotenv -e .env.test node scripts/build.js",
+    "build:prodPc": "dotenv -e .env.pc node scripts/build.js && bash ./scripts/bundle.sh",
+    "build:testPc": "dotenv -e .env.pcTest node scripts/build.js && bash ./scripts/bundle.sh",
     "build-mic": "dotenv -e .env.production node scripts/build.js && cp -r build ../dist/subapp/teams-project/",
     "build-mictest": "dotenv -e .env.test node scripts/build.js && cp -r build ../dist/subapp/teams-project/",
     "test": "node scripts/test.js"
