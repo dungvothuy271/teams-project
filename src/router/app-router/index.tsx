@@ -22,6 +22,11 @@ export const routes: IRoutes = [
     lazyComponent: lazy(() => import(`src/page/TodoList`)),
   },
   {
+    path: '/todoListH5',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/todoListH5`)),
+  },
+  {
     path: '/week',
     auth: false,
     lazyComponent: lazy(() => import(`src/page/week`)),
