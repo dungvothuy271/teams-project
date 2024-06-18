@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Skeleton } from 'antd';
 import dayjs from 'dayjs';
-import Table from '../components/TableComponent';
 import {
   getCreateAt,
   getRangeDayOfWeek,
@@ -10,7 +9,9 @@ import {
   formatDate,
 } from '../utils';
 import { getTitleList, getMessageUUid } from '../API/api';
-import { getColumns, DayEnum } from '../utils/data';
+import TablePage from '../components/CanvasTable/index';
+import { DayEnum } from '../utils/data';
+import { transferTable, getColumns, transferAllTable } from '../utils/help';
 
 const filterArray = ['module', 'if_same', 'outernumber', 'location']
 const filterWeekArray = ['if_same']
@@ -91,21 +92,24 @@ const Detail = () => {
       } else {
         filterClumns = res.data.columns.filter((item) => !filterWeekArray.includes(item.dataIndex))
       }
-      setColumns(
-        filterClumns.map((column) => ({
-          ...column,
-          disabled: true,
-        }))
-        .filter((item) => item.key !== 'checkbox')
-      )
+      // setColumns(
+      //   filterClumns.map((column) => ({
+      //     ...column,
+      //     disabled: true,
+      //   }))
+      //   .filter((item) => item.key !== 'checkbox')
+      // )
+      const newColumns = getColumns(filterClumns)
       let resData = res.data.sourceData;
-      resData = formatTableSelectData(resData);
+      // resData = formatTableSelectData(resData);
       resData = resData.map((item) => ({
         ...item,
         if_same: item.if_same === 0 ? '不一致' : '一致',
         create_at: formatDate(item.create_at),
       }));
-      setData(resData);
+      const resultData = transferAllTable(newColumns, resData);
+      setColumns(newColumns);
+      setData(resultData);
     } finally {
       setLoading(false);
     }
@@ -133,22 +137,27 @@ const Detail = () => {
       } else {
         filterClumns = res.data.columns.filter((item) => !filterWeekArray.includes(item.dataIndex))
       }
-      setColumns(
-        filterClumns.map((column) => ({
-          ...column,
-          disabled: true,
-        }))
-        .filter((item) => item.key !== 'checkbox')
-      )
+
+      const newColumns = getColumns(filterClumns)
+
+      // setColumns(
+      //   filterClumns.map((column) => ({
+      //     ...column,
+      //     disabled: true,
+      //   }))
+      //   .filter((item) => item.key !== 'checkbox')
+      // )
       let resData = res.data.sourceData;
-      resData = formatTableSelectData(resData);
+      // resData = formatTableSelectData(resData);
       resData = resData.map((item) => ({
         ...item,
         if_same: item.if_same === 0 ? '不一致' : '一致',
         create_at: formatDate(item.create_at),
       }));
+      const resultData = transferAllTable(newColumns, resData);
       console.log(resData, "resDataresData")
-      setData(resData);
+      setColumns(newColumns);
+      setData(resultData);
     } finally {
       setLoading(false);
     }
@@ -165,7 +174,11 @@ const Detail = () => {
 
   return (
     <div className="detail" style={{ padding: '10px' }}>
-      {loading ? <Skeleton /> : <Table data={data} columns={columns} />}
+      {loading ? <Skeleton /> : <TablePage
+          tableData={data}
+          columnsTable={columns}
+          setTableData={setData}
+        />}
     </div>
   );
 };

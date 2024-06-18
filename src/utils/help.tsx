@@ -334,6 +334,41 @@ const transferTable = (columns, item) => {
   return singleDataObj;
 }
 
+const shineMap = {
+  'select': 'antd-single-select',
+  'select_multiple': 'antd-multi-select',
+  'button': 'button-cell',
+  'number': 'number-input-cell'
+}
+
+const getColumns = (data: { [key: string] :any }) => {
+  const newColumns = [];
+  data.map((item) => {
+    const isText = item.type === "text_multiple" || item.type === "text";
+    const singleColumns = {
+      title: item.title,
+      id: item.key,
+      custom: isText ? "" : shineMap[item.type],
+      name: item.key,
+      type: isText ? "Text" : "Custom",
+      options: undefined,
+      disabled: !item.unDisable,
+      editable: item.editable,
+    }
+    if (item.type === "select" || item.type === "select_multiple") {
+      if (item.options && item.options[0] && item.options[0].avatar) {
+        item.options.map((optionItem) => {
+          optionItem.img = optionItem.avatar
+        })
+      }
+      singleColumns.options = item.options
+    }
+    newColumns.push(singleColumns)
+  })
+
+  return newColumns;
+}
+
 const mergeObject = (target, source) => {
   for (let key in source) {
     if (source.hasOwnProperty(key) && source[key] && target) {
@@ -343,11 +378,22 @@ const mergeObject = (target, source) => {
   return target;
 }
 
+const transferAllTable = (columns, data) => {
+  console.log(data, 'singleItemsingleItem', columns);
+
+  return data.map((item) => {
+    const singleItem = transferTable(columns, item);
+    return singleItem;
+  })
+}
+
 export {
   uploadPastePro,
   elementDictionarie,
   ElementDom,
   Leaf,
   transferTable,
-  mergeObject
+  mergeObject,
+  getColumns,
+  transferAllTable
 }

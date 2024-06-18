@@ -6,7 +6,7 @@ type GroupTablePageProps = {
   tableData: { [key: string] : any }[]
   columnsTable: any[]
   setTableData: React.Dispatch<React.SetStateAction<any[]>>
-  setSelectRows: React.Dispatch<React.SetStateAction<number[]>>
+  setSelectRows?: React.Dispatch<React.SetStateAction<number[]>>
   tableUpdateCallback?: (cell, newValue, cilumnsData, currentKey) => void
 }
 
@@ -70,7 +70,7 @@ const TablePage= (props: GroupTablePageProps, ref: React.Ref<RefType>) => {
       rows: CompactSelection.empty(),
       columns: CompactSelection.empty(),
     });
-    setSelectRows([])
+    setSelectRows && setSelectRows([])
   }
 
   useImperativeHandle(ref, () => ({
