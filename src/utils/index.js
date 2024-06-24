@@ -75,8 +75,8 @@ export function getWeekOfMonth(d) {
   return config.getMonth + '月' + ' ' + '第' + config.getWeek + '周';
 }
 export const getIsCurrentWeek = (date, currentNetworkTime) => {
-  const currentWeekStart = dayjs(currentNetworkTime).startOf('week').add(1, 'day');
-  const currentWeekEnd = dayjs(currentNetworkTime).endOf('week').add(1, 'day');
+  const currentWeekStart = dayjs(currentNetworkTime).startOf('week');
+  const currentWeekEnd = dayjs(currentNetworkTime).endOf('week');
   const _isCurrentWeek = dayjs(date).isBetween(currentWeekStart, currentWeekEnd, 'day', '[]');
 
   return _isCurrentWeek;

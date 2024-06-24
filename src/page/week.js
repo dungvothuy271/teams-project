@@ -54,7 +54,7 @@ const Day = () => {
   }, [selectedDate]);
   const isCurrentWeek = useMemo(() => {
     return getIsCurrentWeek(selectedDate, currentNetworkTime.current);
-  }, [selectedDate]);
+  }, [selectedDate, currentNetworkTime.current]);
   const syncGroupRef = useRef(false);
   const notShowModalRef = useRef(false);
   const { getDefaultRowData, getOptionsByTaskName, getTaskIdByName, getDefaultOptionSum } =
