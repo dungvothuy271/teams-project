@@ -1,0 +1,66 @@
+html,body{
+  height: 100%;
+}
+
+#root, .App{
+  height: 100%;
+}
+
+.todoListH5{
+  height: 100%;
+  background-color: #F9F9FA;
+  .topView{
+    display: flex;
+    flex-wrap: wrap;
+    padding: 24px 16px;
+    .tdItem{
+      width: 25%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      .tdItemContent{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        padding: 8px;
+        cursor: pointer;
+        .tdItemImg{
+          width: 48px;
+          height: 48px;
+          border-radius: 6px;
+          //background: linear-gradient(134deg, #5665F9 -56%, #564AF7 107%);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          .todoH5Png{
+            width: 25px;
+            height: 26px;
+          }
+        }
+        .tdItemTitle{
+          font-size: 14px;
+          width: 72px;
+          height: 40px;
+          text-align: center;
+          margin-top: 6px;
+          text-overflow: -o-ellipsis-lastline;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          line-clamp: 2;
+          -webkit-box-orient: vertical;
+        }
+      }
+      .tdItemContent:hover{
+        border-radius: 8px;
+        background-color: #CCCCCC;
+      }
+      .tdItemContent:active{
+        border-radius: 8px;
+        background-color: #CCCCCC;
+      }
+    }
+  }
+}
