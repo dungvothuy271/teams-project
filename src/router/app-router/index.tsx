@@ -144,10 +144,5 @@ export const routes: IRoutes = [
     path: '/folder',
     auth: false,
     lazyComponent: lazy(() => import(`src/page/ApplicationLoad`)),
-  },
-  {
-    path: '/fileDisk',
-    auth: true,
-    lazyComponent: lazy(() => import(`src/page/FileDisk`)),
-  },
+  }
 ];
