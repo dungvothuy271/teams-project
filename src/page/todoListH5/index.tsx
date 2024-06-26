@@ -4,7 +4,7 @@ import { getToken } from 'src/utils/cookie';
 import styles from './index.less';
 import { message } from 'antd';
 import todoH5Png from 'src/assets/icons/todoH5.png';
-import { isMobileOnly } from 'react-device-detect';
+import { isMobileOnly, isMobile } from 'react-device-detect';
 import classNames from 'classnames';
 
 const getTokenUrl = (url: string, isEncode?: boolean) => {
@@ -64,7 +64,9 @@ const TodoListH5 = () => {
     window.location.href = item.other_platform_link + token;
   };
   return (
-    <div className={styles.todoListH5}>
+    <div
+      className={classNames(styles.todoListH5, !isMobile ? styles.pcWrapper : styles.mobileWrapper)}
+    >
       {contextHolder}
       <div className={classNames(styles.wrapperView, !isMobileOnly && styles.pcView)}>
         <div className={styles.topView}>
