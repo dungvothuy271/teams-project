@@ -4,8 +4,17 @@ import { getToken } from 'src/utils/cookie';
 import styles from './index.less';
 import { message } from 'antd';
 import todoH5Png from 'src/assets/icons/todoH5.png';
+import { isMobileOnly } from 'react-device-detect';
+import classNames from 'classnames';
 
-const TodoListH5=()=> { 
+const getTokenUrl = (url: string, isEncode?: boolean) => {
+  const token = localStorage.getItem('token') || '{}';
+  return `${url}${url.includes('?') ? '' : '?'}${
+    !isEncode && url.endsWith('logintoken=') ? token : window.encodeURIComponent(token)
+  }`;
+};
+
+const TodoListH5 = () => {
   const [messageApi, contextHolder] = message.useMessage();
   const [todoList, setTodoList] = useState([]);
 
@@ -20,8 +29,8 @@ const TodoListH5=()=> {
   const initialApp = async () => {
     try {
       const res: any = await get('/todoList/menu/list');
-      console.log('res:',res);
-      if (res.code === 0 &&  res.data && res.data.length > 0 ) {
+      console.log('res:', res);
+      if (res.code === 0 && res.data && res.data.length > 0) {
         setTodoList(res.data);
       }
     } catch (err) {
@@ -29,7 +38,20 @@ const TodoListH5=()=> {
     }
   };
   const handleClick = (item: any) => {
-    const { other_platform_link } = item;
+    const { other_platform_link, homepage_url } = item;
+    if (!isMobileOnly) {
+      if (!homepage_url) {
+        messageApi.open({
+          type: 'error',
+          content: 'homepage_url is null',
+        });
+        console.error('homepage_url is null');
+        return;
+      }
+      window.location.href = getTokenUrl(homepage_url);
+
+      return;
+    }
     if (!other_platform_link) {
       messageApi.open({
         type: 'error',
@@ -44,17 +66,21 @@ const TodoListH5=()=> {
   return (
     <div className={styles.todoListH5}>
       {contextHolder}
-      <div className={styles.topView}>
-        {todoList.map((item) => (
-          <div className={styles.tdItem} key={item.menu_id} onClick={() => handleClick(item)}>
-            <div className={styles.tdItemContent}>
-              <div className={styles.tdItemImg}>
-                <img className={styles.todoH5Png} src={item.avatar} alt={item.name} />
+      <div className={classNames(styles.wrapperView, !isMobileOnly && styles.pcView)}>
+        <div className={styles.topView}>
+          {todoList.map((item) => (
+            <div className={styles.tdItem} key={item.menu_id} onClick={() => handleClick(item)}>
+              <div className={styles.tdItemContent}>
+                <div className={styles.tdItemImg}>
+                  <img className={styles.todoH5Png} src={item.avatar} alt={item.display_name} />
+                </div>
+                <div className={styles.tdItemTitle} title={item.name}>
+                  {item.display_name}
+                </div>
               </div>
-              <div className={styles.tdItemTitle} title={item.name}>{item.name}</div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
