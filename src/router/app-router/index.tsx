@@ -22,6 +22,11 @@ export const routes: IRoutes = [
     lazyComponent: lazy(() => import(`src/page/TodoList`)),
   },
   {
+    path: '/insertTodoList/:name',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/TodoList/Insert`)),
+  },
+  {
     path: '/todoListH5',
     auth: false,
     lazyComponent: lazy(() => import(`src/page/todoListH5`)),
@@ -144,5 +149,5 @@ export const routes: IRoutes = [
     path: '/folder',
     auth: false,
     lazyComponent: lazy(() => import(`src/page/ApplicationLoad`)),
-  }
+  },
 ];

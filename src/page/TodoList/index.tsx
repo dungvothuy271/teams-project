@@ -7,7 +7,7 @@ import {
   changeCurrentTab,
   changeCurrentMenu,
   updateUserInfo,
-  changeGlobalLoading
+  changeGlobalLoading,
 } from 'src/features/global/globalSlice';
 import { get } from 'src/utils/http';
 import { Spin, Dropdown, Empty } from 'antd';
@@ -16,7 +16,7 @@ import { removeToken } from 'src/utils/cookie';
 import { sdkConfig, wxworkLogin, uniteLogin, onGetLoginParams } from 'src/login/config';
 import { openAuth, backFetchQuery } from 'oauth-teams-ts/lib';
 import useMediaQuery from 'use-media-antd-query';
-import { getMenuList } from 'src/API/todoList';
+import { getMenuList, getToDoListNum } from 'src/API/todoList';
 
 import TodoTable from './components/TodoTable';
 
@@ -100,16 +100,32 @@ const TodoList = () => {
     }
   };
 
+  const [numList, setNumList] = useState<number[]>([]);
+  const getNum = async (list: { name: string }[]) => {
+    if (!list.length) {
+      setNumList([]);
+      return;
+    }
+    try {
+      const res = await Promise.allSettled(list.map(({ name }) => getToDoListNum(name)));
+      setNumList(
+        res.map((item) => (item.status === 'fulfilled' ? item.value?.data?.todo_num || 0 : 0)),
+      );
+    } catch {}
+  };
+
   const queryMenu = async (value: string) => {
     try {
+      getNum([]);
       const res: any = await getMenuList(value);
       const menus = res.data.map((item) => ({
-        label: item.name,
-        id: `tab${value}_${item.menu_id}`,
-        key: item.menu_id.toString(),
+        label: item.display_name,
+        id: `tab${value}_${item.name}`,
+        key: item.name.toString(),
         todo_num: item.todo_num,
         link: item.other_platform_link,
       }));
+      if (value === '1') getNum(res.data || []);
       dispatch(changeCurrentMenu(menus[0]));
       setMenus(menus);
       setCurrentMenuKey(menus[0].key);
@@ -148,7 +164,7 @@ const TodoList = () => {
 
   const toggleMenuOpen = () => {
     setMenuOpen(!menuOpen);
-  }
+  };
 
   const logout = () => {
     dispatch(updateUserInfo(null));
@@ -224,7 +240,7 @@ const TodoList = () => {
                     onClick={onClickMenu(item, currentMenuKey)}
                   >
                     <span className={styles.label}>{item.label}</span>
-                    <span className={styles.num}>{item.todo_num}</span>
+                    <span className={styles.num}>{numList?.[index]}</span>
                   </li>
                 ))}
               </ul>
@@ -235,7 +251,12 @@ const TodoList = () => {
       );
     } else {
       return (
-        <div className={classNames(styles.slider, { [styles.pcMenu]: !isMobile, [styles.menuHide]: !menuOpen })}>
+        <div
+          className={classNames(styles.slider, {
+            [styles.pcMenu]: !isMobile,
+            [styles.menuHide]: !menuOpen,
+          })}
+        >
           <ul className={styles.tabs}>
             {tabs.map((tab) => (
               <li key={tab.value} onClick={() => changeTab(tab.value)}>
@@ -245,19 +266,22 @@ const TodoList = () => {
           </ul>
           <div className={styles.menusWrapper}>
             <ul>
-              {menus.map((item) => (
+              {menus.map((item, index) => (
                 <li
                   key={item.key}
                   className={item.key === currentMenuKey ? styles.active : null}
                   onClick={onClickMenu(item, currentMenuKey)}
                 >
                   <span className={styles.label}>{item.label}</span>
-                  <span className={styles.num}>{item.todo_num}</span>
+                  <span className={styles.num}>{numList[index]}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className={classNames(styles.foldButton, {[styles.hide]: !menuOpen})} onClick={toggleMenuOpen}>
+          <div
+            className={classNames(styles.foldButton, { [styles.hide]: !menuOpen })}
+            onClick={toggleMenuOpen}
+          >
             <img src={arrow_left} />
           </div>
         </div>

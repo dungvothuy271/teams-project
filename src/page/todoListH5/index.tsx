@@ -6,6 +6,7 @@ import { message } from 'antd';
 import todoH5Png from 'src/assets/icons/todoH5.png';
 import { isMobileOnly, isMobile } from 'react-device-detect';
 import classNames from 'classnames';
+import { getToDoListNum } from 'src/API/todoList';
 
 const getTokenUrl = (url: string, isEncode?: boolean) => {
   const token = localStorage.getItem('token') || '{}';
@@ -26,12 +27,24 @@ const TodoListH5 = () => {
     initialApp();
   }, []);
 
+  const [numList, setNumList] = useState<number[]>([]);
+  const getNum = async (list: { name: string }[]) => {
+    if (!list.length) return;
+    try {
+      const res = await Promise.allSettled(list.map(({ name }) => getToDoListNum(name)));
+      setNumList(
+        res.map((item) => (item.status === 'fulfilled' ? item.value?.data?.todo_num || 0 : 0)),
+      );
+    } catch {}
+  };
+
   const initialApp = async () => {
     try {
       const res: any = await get('/todoList/menu/list');
-      console.log('res:', res);
+      // console.log('res:', res);
       if (res.code === 0 && res.data && res.data.length > 0) {
         setTodoList(res.data);
+        getNum(res.data || []);
       }
     } catch (err) {
       console.log(err);
@@ -70,10 +83,11 @@ const TodoListH5 = () => {
       {contextHolder}
       <div className={classNames(styles.wrapperView, !isMobileOnly && styles.pcView)}>
         <div className={styles.topView}>
-          {todoList.map((item) => (
+          {todoList.map((item, index) => (
             <div className={styles.tdItem} key={item.menu_id} onClick={() => handleClick(item)}>
               <div className={styles.tdItemContent}>
                 <div className={styles.tdItemImg}>
+                  {!!numList[index] && <div className={styles.tdItemNum}>{numList[index]}</div>}
                   <img className={styles.todoH5Png} src={item.avatar} alt={item.display_name} />
                 </div>
                 <div className={styles.tdItemTitle} title={item.name}>

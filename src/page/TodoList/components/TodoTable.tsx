@@ -31,10 +31,11 @@ const { Option } = Select;
 
 interface IProps {
   isMobile: boolean;
-  updatePageInfo: (menu_id: string, total: number) => void;
+  updatePageInfo?: (menu_id: string, total: number) => void;
+  isInsert?: boolean;
 }
 
-const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
+const TodoTable = ({ isMobile, updatePageInfo, isInsert }: IProps) => {
   const dispatch = useDispatch();
 
   const token = localStorage.getItem('token');
@@ -81,12 +82,12 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
   }, [currentMenu.id, type, status, keyword]);
 
   useEffect(() => {
-		window.addEventListener('resize', handleWindowResize);
-		return () => {
-			window.removeEventListener('resize', handleWindowResize);
-		};
+    window.addEventListener('resize', handleWindowResize);
+    return () => {
+      window.removeEventListener('resize', handleWindowResize);
+    };
   }, []);
-  
+
   const handleWindowResize = () => {
     if (isMobile) {
       return;
@@ -94,7 +95,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     setTypeModalVisible(false);
     setStatusModalVisible(false);
     setSearchModalVisible(false);
-  }
+  };
 
   const initData = async () => {
     const typeRes = await getTypeList(currentMenu.key, currentTab);
@@ -115,10 +116,10 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     contentRef.current.scrollTo(0, 0); // 回滚到列表顶部
     const params = {
       is_completed: currentTab,
-      menu_id: currentMenu.key,
+      name: currentMenu.key,
       type,
       status,
-      name: keyword,
+      key: keyword,
       page: 1,
       num: pageSize,
     };
@@ -127,7 +128,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       setList(res.data.res);
       setPageInfo(res.data.index);
       setHasMore(res.data.res.length === pageSize);
-      updatePageInfo(params.menu_id, res.data.index.total);
+      updatePageInfo?.(params.name, res.data.index.total);
       setPageNum(1);
     } catch (err) {
       console.log(err);
@@ -144,10 +145,10 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }
     const params = {
       is_completed: currentTab,
-      menu_id: currentMenu.key,
+      name: currentMenu.key,
       type,
       status,
-      name: keyword,
+      key: keyword,
       page: page + 1,
       num: pageSize,
     };
@@ -196,7 +197,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             width: isMobile ? '240px' : 'auto',
             marginTop: isMobile ? '160px' : '60px',
             marginLeft: 'auto',
-            marginRight: 'auto'
+            marginRight: 'auto',
           },
         });
       }
@@ -217,10 +218,10 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     contentRef.current.scrollTo(0, 0);
     const params = {
       is_completed: currentTab,
-      menu_id: currentMenu.key,
+      name: currentMenu.key,
       type,
       status,
-      name: keyword,
+      key: keyword,
       page: pageNumber,
       num: pageSize,
     };
@@ -229,7 +230,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       setList(res.data.res);
       setPageInfo(res.data.index);
       setHasMore(res.data.res.length === pageSize);
-      updatePageInfo(params.menu_id, res.data.index.total);
+      updatePageInfo(params.name, res.data.index.total);
       setPageNum(pageNumber);
       setPageSize(pageSize);
     } catch (err) {
@@ -243,28 +244,30 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     if (isMobile) {
       return (
         <div className={styles.headerMobile}>
-          <div className={styles.title}>
-            <h1>{currentMenu.label}</h1>
-            {currentMenu.link && (
-              <Button
-                className={styles.todoBtn}
-                type="primary"
-                ghost
-                icon={
-                  <img
-                    src={currentMenu.key === '1' ? jump_icon : jump_icon02}
-                    width={16}
-                    height={16}
-                    alt="jump"
-                  />
-                }
-                disabled={!currentMenu.link}
-                onClick={handleClickTodoBtn}
-              >
-                去处理
-              </Button>
-            )}
-          </div>
+          {!isInsert && (
+            <div className={styles.title}>
+              <h1>{currentMenu.label}</h1>
+              {currentMenu.link && (
+                <Button
+                  className={styles.todoBtn}
+                  type="primary"
+                  ghost
+                  icon={
+                    <img
+                      src={currentMenu.key === '1' ? jump_icon : jump_icon02}
+                      width={16}
+                      height={16}
+                      alt="jump"
+                    />
+                  }
+                  disabled={!currentMenu.link}
+                  onClick={handleClickTodoBtn}
+                >
+                  去处理
+                </Button>
+              )}
+            </div>
+          )}
           <ul>
             <li onClick={() => setTypeModalVisible(true)}>
               <label>类型</label>
@@ -276,11 +279,12 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
               <span>{status}</span>
               <img src={arrow_down} className={statusModalVisible ? styles.open : null} />
             </li>
-            <li className={classNames(styles.searchBtn, {[styles.active]: Boolean(searchModalVisible || keyword)})}>
-              <Button
-                type="link"
-                onClick={() => setSearchModalVisible(!searchModalVisible)}
-              >
+            <li
+              className={classNames(styles.searchBtn, {
+                [styles.active]: Boolean(searchModalVisible || keyword),
+              })}
+            >
+              <Button type="link" onClick={() => setSearchModalVisible(!searchModalVisible)}>
                 <img src={Boolean(searchModalVisible || keyword) ? search_icon04 : search_icon02} />
                 <span>{keyword || '查询'}</span>
               </Button>
@@ -290,7 +294,9 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
             <img src={arrow_left} />
             <Search placeholder="" onChange={onChangeKeyword} enterButton="搜索" />
           </div> */}
-          <div className={classNames(styles.inputWrapper, { [styles.visible]: searchModalVisible })}>
+          <div
+            className={classNames(styles.inputWrapper, { [styles.visible]: searchModalVisible })}
+          >
             <Form form={form} colon={false}>
               <Form.Item name="keyword" initialValue="">
                 <Input
@@ -311,12 +317,16 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
       );
     }
     return (
-      <div className={styles.header}>
+      <div className={classNames(styles.header, isInsert && styles['header-insert'])}>
         <Row>
-          <Col xs={24} sm={24} md={24} lg={8} xl={8}><h1>{currentMenu.label}</h1></Col>
-          <Col xs={24} sm={24} md={24} lg={16} xl={16}>
+          {!isInsert && (
+            <Col xs={24} sm={24} md={24} lg={8} xl={8}>
+              <h1>{currentMenu.label}</h1>
+            </Col>
+          )}
+          <Col xs={24} sm={24} md={24} lg={isInsert ? 24 : 16} xl={isInsert ? 24 : 16}>
             <Form form={form} colon={false}>
-              <ul className={styles.params}>
+              <ul className={classNames(styles.params, isInsert && styles['insert-params'])}>
                 <li>
                   <Form.Item name="type" label="类型" initialValue="全部">
                     <Select
@@ -358,9 +368,15 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
                     >
                       {statusOptions.map((item, index) => {
                         return (
-                          <Option value={item.value} label={item.label} key={`${item.value}_${index}`}>
+                          <Option
+                            value={item.value}
+                            label={item.label}
+                            key={`${item.value}_${index}`}
+                          >
                             <span>{item.label}</span>
-                            {item.value === status && <CheckOutlined style={{ color: '#007AEB' }} />}
+                            {item.value === status && (
+                              <CheckOutlined style={{ color: '#007AEB' }} />
+                            )}
                           </Option>
                         );
                       })}
@@ -368,18 +384,18 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
                   </Form.Item>
                 </li>
                 <li>
-                    <Form.Item name="keyword" initialValue="">
-                      <Input
-                        ref={inputRef}
-                        style={{ width: 208 }}
-                        allowClear
-                        prefix={<img src={search_icon} width={16} height={16} alt="search" />}
-                        placeholder="搜索"
-                        autoComplete="off"
-                        onChange={onChangeKeyword}
-                        // onPressEnter={queryTodoList}
-                      />
-                    </Form.Item>
+                  <Form.Item name="keyword" initialValue="">
+                    <Input
+                      ref={inputRef}
+                      style={{ width: 208 }}
+                      allowClear
+                      prefix={<img src={search_icon} width={16} height={16} alt="search" />}
+                      placeholder="搜索"
+                      autoComplete="off"
+                      onChange={onChangeKeyword}
+                      // onPressEnter={queryTodoList}
+                    />
+                  </Form.Item>
                 </li>
                 {currentMenu.link && (
                   <li className={styles.todoBtn}>
@@ -444,18 +460,16 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
     }
     return (
       <div className={styles.footer}>
-        {
-          Boolean(list.length) && (
-            <Pagination
-              showTotal={() => `共${pageInfo.total}项`}
-              showSizeChanger
-              showQuickJumper
-              current={pageNum}
-              total={pageInfo.total}
-              onChange={onChangePage}
-            />
-          )
-        }
+        {Boolean(list.length) && (
+          <Pagination
+            showTotal={() => `共${pageInfo.total}项`}
+            showSizeChanger
+            showQuickJumper
+            current={pageNum}
+            total={pageInfo.total}
+            onChange={onChangePage}
+          />
+        )}
       </div>
     );
   };
@@ -468,7 +482,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
         })}
       >
         <div
-          className={styles.statusBar}
+          className={classNames(styles.statusBar, isInsert && styles['statusBar-insert'])}
           onClick={() => {
             setTypeModalVisible(false);
           }}
@@ -505,7 +519,7 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
         })}
       >
         <div
-          className={styles.statusBar}
+          className={classNames(styles.statusBar, isInsert && styles['statusBar-insert'])}
           onClick={() => {
             setStatusModalVisible(false);
           }}
@@ -536,9 +550,9 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
 
   const renderSearchModal = () => {
     return (
-      <div className={classNames(styles.searchModal, {[styles.visible]: searchModalVisible})}>
+      <div className={classNames(styles.searchModal, { [styles.visible]: searchModalVisible })}>
         <div
-          className={styles.statusBar}
+          className={classNames(styles.statusBar, isInsert && styles['statusBar-insert'])}
           onClick={() => {
             setSearchModalVisible(false);
           }}
@@ -567,39 +581,51 @@ const TodoTable = ({ isMobile, updatePageInfo }: IProps) => {
           }}
         ></div>
       </div>
-    )
-  }
+    );
+  };
 
   return (
     <div className={styles.container}>
       {renderHeader()}
       <div className={styles.content} ref={contentRef}>
         {isMobile ? (
-        <InfiniteScroll
-          className={styles.scrollList}
-          pageStart={0}
-          initialLoad={false}
-          useWindow={false}
-          loadMore={loadMore}
-          hasMore={hasMore}
-        >
-          {renderTable()}
-        </InfiniteScroll>
-      ) : (
-        renderTable()
-      )}
+          <InfiniteScroll
+            className={styles.scrollList}
+            pageStart={0}
+            initialLoad={false}
+            useWindow={false}
+            loadMore={loadMore}
+            hasMore={hasMore}
+          >
+            {renderTable()}
+          </InfiniteScroll>
+        ) : (
+          renderTable()
+        )}
       </div>
       {renderFooter()}
       {renderTypeOptionsModal()}
       {renderStatusOptionsModal()}
       {contextHolder}
-      <div className={classNames(styles.messageWrapper, {[styles.show]: messageVisible, [styles.mobile]: isMobile})}>
+      <div
+        className={classNames(styles.messageWrapper, {
+          [styles.show]: messageVisible,
+          [styles.mobile]: isMobile,
+        })}
+      >
         <p className={styles.p1}>
           <img src={warning_icon} width={16} height={16} />
           <span>请点击此处「去处理」按钮，查看详情</span>
         </p>
         <p className={styles.p2}>
-          <Button type="primary" size="small" onClick={() => setMessageVisible(false)} style={{width: 88, height: 28}}>我知道了</Button>
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => setMessageVisible(false)}
+            style={{ width: 88, height: 28 }}
+          >
+            我知道了
+          </Button>
         </p>
       </div>
     </div>

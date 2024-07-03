@@ -13,10 +13,12 @@
     z-index: -1;
     padding: 16px;
     opacity: 0;
-    background: #FFFFFF;
-    box-shadow: 0px 8px 8px 0px rgba(0, 0, 0, 0.1),0px 0px 24px 0px rgba(0, 0, 0, 0.15);
+    background: #ffffff;
+    box-shadow:
+      0px 8px 8px 0px rgba(0, 0, 0, 0.1),
+      0px 0px 24px 0px rgba(0, 0, 0, 0.15);
 
-    transition: all .3s;
+    transition: all 0.3s;
     .p1 {
       display: flex;
       align-items: center;
@@ -130,7 +132,7 @@
       }
       &.active {
         span {
-          color: #007AEB;
+          color: #007aeb;
         }
       }
     }
@@ -138,7 +140,7 @@
     .inputWrapper {
       padding: 0 16px;
       height: 0;
-      transition: height .3s;
+      transition: height 0.3s;
       overflow: hidden;
       &.visible {
         padding: 0 16px 16px;
@@ -158,6 +160,9 @@
     // display: flex;
     // align-items: center;
     // justify-content: space-between;
+    &.header-insert {
+      height: auto;
+    }
 
     :global {
       .ant-form-item {
@@ -200,10 +205,13 @@
       .todoBtn {
         position: relative;
       }
-     
     }
 
     .params {
+      &.insert-params {
+        justify-content: start !important;
+        margin: 0;
+      }
       flex: 1;
     }
   }
@@ -361,6 +369,10 @@
     .statusBar {
       height: calc(constant(safe-area-inset-top) + 156px);
       height: calc(env(safe-area-inset-top) + 156px);
+      &.statusBar-insert {
+        height: calc(constant(safe-area-inset-top) + 92px);
+        height: calc(env(safe-area-inset-top) + 92px);
+      }
     }
     .wrapper {
       display: flex;
@@ -394,7 +406,6 @@
     }
   }
 
-
   .searchModal {
     display: flex;
     flex-direction: column;
@@ -418,6 +429,10 @@
     .statusBar {
       height: calc(constant(safe-area-inset-top) + 156px);
       height: calc(env(safe-area-inset-top) + 156px);
+      &.statusBar-insert {
+        height: calc(constant(safe-area-inset-top) + 92px);
+        height: calc(env(safe-area-inset-top) + 92px);
+      }
     }
     .inputWrapper {
       padding: 0 16px 16px;
@@ -457,8 +472,8 @@
         }
         .ant-btn-primary:disabled {
           color: #fff;
-          background-color: #99C9F7;
-          border-color: #99C9F7;
+          background-color: #99c9f7;
+          border-color: #99c9f7;
         }
       }
     }

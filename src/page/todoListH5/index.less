@@ -11,16 +11,27 @@ body {
 .todoListH5 {
   &.pcWrapper {
     height: 100vh;
+    .topView {
+      column-gap: 8px;
+      row-gap: 10px;
+    }
   }
   &.mobileWrapper {
     height: 100dvh;
+    .topView {
+      column-gap: 0;
+      row-gap: 0;
+    }
+    .tdItem {
+      width: 25%;
+    }
   }
   background-color: #f9f9fa;
   .wrapperView {
     background-color: #fff;
     min-height: 100%;
     &.pcView {
-      max-width: 400px;
+      // max-width: 400px;
       margin: 0 auto;
     }
   }
@@ -31,11 +42,11 @@ body {
     padding: 24px 16px;
 
     .tdItem {
-      width: 25%;
+      // width: 25%;
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 20px;
+      // margin-bottom: 20px;
       .tdItemContent {
         display: flex;
         justify-content: center;
@@ -46,17 +57,31 @@ body {
         .tdItemImg {
           width: 48px;
           height: 48px;
-          border-radius: 6px;
+          // border-radius: 6px;
           //background: linear-gradient(134deg, #5665F9 -56%, #564AF7 107%);
           display: flex;
           justify-content: center;
           align-items: center;
           margin-bottom: 8px;
-          overflow: hidden;
+          position: relative;
+          .tdItemNum {
+            position: absolute;
+            background-color: #eb4100;
+            font-size: 12px;
+            line-height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            color: #fff;
+            right: 0;
+            top: 0;
+            transform: translate(50%, -50%);
+          }
           .todoH5Png {
             width: 100%;
             height: 100%;
             display: block;
+            border-radius: 6px;
+            overflow: hidden;
           }
         }
         .tdItemTitle {
