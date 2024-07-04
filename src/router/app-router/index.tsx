@@ -24,7 +24,7 @@ export const routes: IRoutes = [
   {
     path: '/insertTodoList/:name',
     auth: false,
-    lazyComponent: lazy(() => import(`src/page/TodoList/Insert`)),
+    lazyComponent: lazy(() => import(`src/page/BidTodoList`)),
   },
   {
     path: '/bidTodoList/:name',

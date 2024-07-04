@@ -34,7 +34,16 @@ export const getStatusList = (name?: string): Promise<{ data?: string[] }> => {
 export const getTodoList = (
   params: ISearchParams,
 ): Promise<{
-  data?: { index?: { total: number; page: number; num: number }; res?: Record<string, any>[] };
+  data?: {
+    index?: { total: number; page: number; num: number };
+    res?: {
+      mEMO: string;
+      bOETYPENAME: string;
+      bOEEMPLOYEENAME: string;
+      bOESTATUS: string;
+      date: string;
+    }[];
+  };
 }> => {
   return get('/todoList/search/list', params);
 };
