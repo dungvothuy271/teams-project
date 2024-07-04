@@ -26,6 +26,7 @@ import menu_icon02 from 'src/assets/icons/menu_icon02.png';
 import arrow_left from 'src/assets/icons/arrow_left.png';
 import styles from './index.less';
 import classNames from 'classnames';
+import { isMobileOnly } from 'react-device-detect';
 
 const hideHeaderArray = ['/attendance/approval'];
 
@@ -123,7 +124,7 @@ const TodoList = () => {
         id: `tab${value}_${item.name}`,
         key: item.name.toString(),
         todo_num: item.todo_num,
-        link: item.other_platform_link,
+        link: isMobileOnly ? item.homepage_url : item.other_platform_link,
       }));
       if (value === '1') getNum(res.data || []);
       dispatch(changeCurrentMenu(menus[0]));

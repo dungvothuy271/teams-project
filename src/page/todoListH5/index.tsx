@@ -15,7 +15,7 @@ import { getToDoListNum } from 'src/API/todoList';
 //   }`;
 // };
 
-const getTokenUrl = (url: string) => {
+export const getTokenUrl = (url: string) => {
   const urlData = new URL(url);
   // console.log(urlData);
   const token = localStorage.getItem('token') || '{}';
@@ -84,7 +84,7 @@ const TodoListH5 = () => {
       return;
     }
     // const token = getToken();
-    window.location.href = item.other_platform_link;
+    window.location.href = getTokenUrl(item.other_platform_link);
   };
   return (
     <div

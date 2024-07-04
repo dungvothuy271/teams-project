@@ -26,6 +26,7 @@ import close_icon from 'src/assets/icons/close.png';
 import warning_icon from 'src/assets/icons/warning_icon.png';
 import empty_img from 'src/assets/image/none.png';
 import classNames from 'classnames';
+import { getTokenUrl } from 'src/page/todoListH5';
 
 const { Option } = Select;
 
@@ -206,10 +207,12 @@ const TodoTable = ({ isMobile, updatePageInfo, isInsert }: IProps) => {
   );
 
   const handleClickTodoBtn = () => {
-    let url = currentMenu.link;
-    if (url.includes('logintoken')) {
-      url += encodeURIComponent(token);
-    }
+    // let url = currentMenu.link;
+    // if (url.includes('logintoken')) {
+    //   url += encodeURIComponent(token);
+    // }
+    // window.open(url);
+    const url = getTokenUrl(currentMenu.link);
     window.open(url);
   };
 
