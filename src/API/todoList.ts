@@ -2,10 +2,10 @@ import { get, post } from 'src/utils/http';
 
 interface ISearchParams {
   is_completed?: string;
-  menu_id?: string;
+  name?: string;
   type?: string;
   status?: string;
-  name?: string;
+  key?: string;
   page?: number;
   num?: number;
 }
@@ -21,16 +21,20 @@ export const getToDoListNum = (name?: string) => {
 };
 
 // 获取系统类型
-export const getTypeList = (name?: string, is_completed?: string) => {
+export const getTypeList = (name?: string, is_completed?: string): Promise<{ data?: string[] }> => {
   return get('/todoList/type/list', { name, is_completed });
 };
 
 // 获取待办状态
-export const getStatusList = (name?: string) => {
+export const getStatusList = (name?: string): Promise<{ data?: string[] }> => {
   return get('/todoList/status/list', { name });
 };
 
 // 获取待办列表
-export const getTodoList = (params: ISearchParams) => {
+export const getTodoList = (
+  params: ISearchParams,
+): Promise<{
+  data?: { index?: { total: number; page: number; num: number }; res?: Record<string, any>[] };
+}> => {
   return get('/todoList/search/list', params);
 };

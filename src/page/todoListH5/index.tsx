@@ -8,11 +8,20 @@ import { isMobileOnly, isMobile } from 'react-device-detect';
 import classNames from 'classnames';
 import { getToDoListNum } from 'src/API/todoList';
 
-const getTokenUrl = (url: string, isEncode?: boolean) => {
+// const getTokenUrl = (url: string, isEncode?: boolean) => {
+//   const token = localStorage.getItem('token') || '{}';
+//   return `${url}${url.includes('?') ? '' : '?'}${
+//     !isEncode && url.endsWith('logintoken=') ? token : window.encodeURIComponent(token)
+//   }`;
+// };
+
+const getTokenUrl = (url: string) => {
+  const urlData = new URL(url);
+  // console.log(urlData);
   const token = localStorage.getItem('token') || '{}';
-  return `${url}${url.includes('?') ? '' : '?'}${
-    !isEncode && url.endsWith('logintoken=') ? token : window.encodeURIComponent(token)
-  }`;
+  const isEncode = !urlData.host.includes('osisbim.com');
+  urlData.searchParams.append('logintoken', isEncode ? global.encodeURIComponent(token) : token);
+  return urlData.href;
 };
 
 const TodoListH5 = () => {
@@ -58,9 +67,10 @@ const TodoListH5 = () => {
           type: 'error',
           content: 'homepage_url is null',
         });
-        console.error('homepage_url is null');
+        // console.error('homepage_url is null');
         return;
       }
+      // console.log(getTokenUrl(homepage_url));
       window.location.href = getTokenUrl(homepage_url);
 
       return;
@@ -73,8 +83,8 @@ const TodoListH5 = () => {
       console.error('other_platform_link is null');
       return;
     }
-    const token = getToken();
-    window.location.href = item.other_platform_link + token;
+    // const token = getToken();
+    window.location.href = item.other_platform_link;
   };
   return (
     <div
@@ -84,13 +94,13 @@ const TodoListH5 = () => {
       <div className={classNames(styles.wrapperView, !isMobileOnly && styles.pcView)}>
         <div className={styles.topView}>
           {todoList.map((item, index) => (
-            <div className={styles.tdItem} key={item.menu_id} onClick={() => handleClick(item)}>
+            <div className={styles.tdItem} key={item.name} onClick={() => handleClick(item)}>
               <div className={styles.tdItemContent}>
                 <div className={styles.tdItemImg}>
                   {!!numList[index] && <div className={styles.tdItemNum}>{numList[index]}</div>}
                   <img className={styles.todoH5Png} src={item.avatar} alt={item.display_name} />
                 </div>
-                <div className={styles.tdItemTitle} title={item.name}>
+                <div className={styles.tdItemTitle} title={item.display_name}>
                   {item.display_name}
                 </div>
               </div>
