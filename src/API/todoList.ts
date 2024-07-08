@@ -1,4 +1,4 @@
-import { get, post } from 'src/utils/http';
+import { get } from 'src/utils/http';
 
 interface ISearchParams {
   is_completed?: string;
@@ -46,4 +46,16 @@ export const getTodoList = (
   };
 }> => {
   return get('/todoList/search/list', params);
+};
+
+// 获取待办列表
+export const getApplication = (params: {
+  app_name: string;
+}): Promise<{
+  data?: {
+    name: string;
+    display_name: string;
+  };
+}> => {
+  return get('/roleData/application/get', params);
 };

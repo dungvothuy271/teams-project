@@ -1,7 +1,13 @@
 import React, { forwardRef, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useReactive, useRequest, useScroll, useSize } from 'ahooks';
-import { getTodoList, getToDoListNum, getTypeList, getStatusList } from 'src/API/todoList';
+import { useReactive, useRequest, useSize } from 'ahooks';
+import {
+  getTodoList,
+  getToDoListNum,
+  getTypeList,
+  getStatusList,
+  getApplication,
+} from 'src/API/todoList';
 import {
   Button,
   ConfigProvider,
@@ -99,7 +105,7 @@ const BidTodoListContent = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const size = useSize(wrapperRef);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const scrollData = useScroll(scrollRef);
+  // const scrollData = useScroll(scrollRef);
 
   // useEffect(() => {
   //   // console.log(scrollData?.top, size?.height, loading);
@@ -265,6 +271,10 @@ const UserInfoMenu: React.FC = () => {
 };
 
 function BidTodoList() {
+  const params = useParams();
+  const { data } = useRequest(() => getApplication({ app_name: params.name }), {
+    refreshDeps: [params.name],
+  });
   return (
     <ConfigProvider
       theme={{
@@ -301,7 +311,9 @@ function BidTodoList() {
                 alt=""
                 className="block h-8 w-8"
               />
-              <div className="text-[16px] font-medium leading-[24px] text-black">招投标系统</div>
+              <div className="text-[16px] font-medium leading-[24px] text-black">
+                {data?.data?.display_name || '系统名'}
+              </div>
             </div>
             <UserInfoMenu></UserInfoMenu>
           </div>
