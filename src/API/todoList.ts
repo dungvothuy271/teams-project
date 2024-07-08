@@ -55,6 +55,7 @@ export const getApplication = (params: {
   data?: {
     name: string;
     display_name: string;
+    logo: string;
   };
 }> => {
   return get('/roleData/application/get', params);

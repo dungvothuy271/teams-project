@@ -307,7 +307,9 @@ function BidTodoList() {
           <div className="flex h-[56px] flex-none items-center justify-between px-[24px]">
             <div className="flex items-center gap-[8px]">
               <img
-                src={`${process.env.REACT_APP_FILEPATH}/icon/logo/bid_logo_64.png`}
+                src={
+                  data?.data?.logo || `${process.env.REACT_APP_FILEPATH}/icon/logo/bid_logo_64.png`
+                }
                 alt=""
                 className="block h-8 w-8"
               />
