@@ -237,7 +237,7 @@ const Day = () => {
   const formatSubmitData = (data) => {
     const date = getDateWithHms(currentNetworkTime.current);
     const endDay = dayjs(dateRange[1]).endOf('day');
-    console.log(date, "datedatedatedatedate")
+    console.log(date, "datedatedatedatedate", data)
     return data.map((item) => {
       return {
         location: item.location.data,
@@ -252,8 +252,9 @@ const Day = () => {
         outernumber: Number(item.outernumber.data.data || 0),
         module: item.module.data.data,
         create_at: date,
-        startAt: dayjs(dateRange[0]).format('YYYY-MM-DD HH:mm:ss'),
-        endAt: endDay.format('YYYY-MM-DD HH:mm:ss'),
+        startAt: data.startAt || dayjs(dateRange[0]).format('YYYY-MM-DD HH:mm:ss'),
+        endAt: data.endAt || endDay.format('YYYY-MM-DD HH:mm:ss'),
+        category: data.category || '周报'
       };
     });
   };
@@ -412,6 +413,9 @@ const Day = () => {
         })
         const singleItem = transferTable(variableColumns, item);
         console.log(item, "initOptionsinitOptionsinitOptions", _data, '----', singleItem, variableColumns)
+        singleItem.startAt = item.startAt
+        singleItem.endAt = item.endAt
+        singleItem.category = item.category
         // return {
         //   ...item,
         //   selectOptions: {
