@@ -1,0 +1,111 @@
+html,
+body {
+  height: 100%;
+}
+
+#root,
+.App {
+  height: 100%;
+}
+
+.todoListH5 {
+  &.pcWrapper {
+    height: 100vh;
+    .topView {
+      column-gap: 8px;
+      row-gap: 10px;
+    }
+  }
+  &.mobileWrapper {
+    height: 100dvh;
+    .topView {
+      column-gap: 0;
+      row-gap: 0;
+    }
+    .tdItem {
+      width: 25%;
+    }
+  }
+  background-color: #f9f9fa;
+  .wrapperView {
+    background-color: #fff;
+    min-height: 100%;
+    &.pcView {
+      // max-width: 400px;
+      margin: 0 auto;
+    }
+  }
+
+  .topView {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 24px 16px;
+
+    .tdItem {
+      // width: 25%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      // margin-bottom: 20px;
+      .tdItemContent {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        padding: 8px;
+        cursor: pointer;
+        .tdItemImg {
+          width: 48px;
+          height: 48px;
+          // border-radius: 6px;
+          //background: linear-gradient(134deg, #5665F9 -56%, #564AF7 107%);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          margin-bottom: 8px;
+          position: relative;
+          .tdItemNum {
+            position: absolute;
+            background-color: #eb4100;
+            font-size: 12px;
+            line-height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            color: #fff;
+            right: 0;
+            top: 0;
+            transform: translate(50%, -50%);
+          }
+          .todoH5Png {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 6px;
+            overflow: hidden;
+          }
+        }
+        .tdItemTitle {
+          font-size: 14px;
+          width: 72px;
+          height: 40px;
+          text-align: center;
+          text-overflow: -o-ellipsis-lastline;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          line-clamp: 2;
+          -webkit-box-orient: vertical;
+        }
+      }
+      .tdItemContent:hover {
+        border-radius: 8px;
+        background-color: #cccccc;
+      }
+      .tdItemContent:active {
+        border-radius: 8px;
+        background-color: #cccccc;
+      }
+    }
+  }
+}

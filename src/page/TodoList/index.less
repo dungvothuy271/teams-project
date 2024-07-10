@@ -141,7 +141,7 @@
     width: 16px;
     height: 40px;
     border-radius: 0 4px 4px 0;
-    border: 1px solid #E5E5E5;
+    border: 1px solid #e5e5e5;
     border-left: none;
     box-shadow: 0px 4px 8px 0px rgba(214, 218, 224, 0.3);
     position: absolute;
@@ -153,7 +153,7 @@
     img {
       width: 16px;
       height: 16px;
-      transition: all .3s;
+      transition: all 0.3s;
     }
     &.hide img {
       transform: rotate(180deg);
@@ -167,7 +167,7 @@
     padding: 16px 8px;
     background: #f9f9fa;
     border-radius: 0px 8px 0px 0px;
-    transition: all .3s;
+    transition: all 0.3s;
   }
   &.menuHide {
     width: 0;
@@ -343,6 +343,32 @@
 
     .ant-menu-submenu-selected > .ant-menu-submenu-title {
       color: #000;
+    }
+  }
+}
+
+.insert {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  &.insert-mobile {
+    :global {
+      .ant-tabs-nav {
+        padding-left: 16px;
+      }
+    }
+  }
+  .insert-tabs {
+    flex: none;
+  }
+  .insert-content {
+    flex: auto;
+    overflow: hidden;
+  }
+  :global {
+    .ant-tabs-nav {
+      padding-left: 36px;
     }
   }
 }

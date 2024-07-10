@@ -643,7 +643,7 @@ const ProjectInformation: React.FC<Props> = (props) => {
       }}
     >
       <Helmet>
-        <title>待办管理</title>
+        <title>公规院</title>
       </Helmet>
       {/* <Spin spinning={loading}> */}
         <Layout style={{ width: '100%', height: '100%', position: 'relative' }}>
