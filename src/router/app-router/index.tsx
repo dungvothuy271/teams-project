@@ -83,7 +83,11 @@ export const routes: IRoutes = [
       },
     ],
   },
-
+  {
+    path: '/worklog',
+    auth: false,
+    lazyComponent: lazy(() => import(`src/page/Worklog`)),
+  },
   {
     key: 'cooperate',
     auth: false,
