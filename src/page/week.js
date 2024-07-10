@@ -252,9 +252,9 @@ const Day = () => {
         outernumber: Number(item.outernumber.data.data || 0),
         module: item.module.data.data,
         create_at: date,
-        startAt: data.startAt || dayjs(dateRange[0]).format('YYYY-MM-DD HH:mm:ss'),
-        endAt: data.endAt || endDay.format('YYYY-MM-DD HH:mm:ss'),
-        category: data.category || '周报'
+        startAt: item.startAt || dayjs(dateRange[0]).format('YYYY-MM-DD HH:mm:ss'),
+        endAt: item.endAt || endDay.format('YYYY-MM-DD HH:mm:ss'),
+        category: item.category || '周报'
       };
     });
   };
