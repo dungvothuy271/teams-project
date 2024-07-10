@@ -14,6 +14,7 @@ import {
   validateData,
 } from '../utils';
 import { useRowData, useSubscribe } from '../hooks';
+import React from 'react';
 import { transferTable, mergeObject } from '../utils/help';
 
 let initOptions = null
