@@ -66,6 +66,7 @@ const Day = () => {
           }
         })
         const singleItem = transferTable(variableColumns, item);
+        singleItem.create_at = item.create_at
         console.log(item, "initOptionsinitOptionsinitOptions", _data, '----', singleItem, variableColumns)
         // return {
         //   ...item,
@@ -327,7 +328,7 @@ const Day = () => {
         taskid: item.taskid ? Number(item.taskid.data.data) : null,
         innernumber: item.innernumber ? Number(item.innernumber.data.data || 0) : null,
         // outernumber: 0,
-        create_at: startAt,
+        create_at: item.create_at || null,
         startAt: startAt,
         endAt: startAt,
       };
@@ -354,13 +355,13 @@ const Day = () => {
     })
 
     const submitData = {
-      create_at: startAtList,
+      // create_at: startAtList,
       group_id,
       is_today: day,
       list: postList,
       startAt: startAtList,
       endAt: startAtList,
-      time_period: startAtList,
+      // time_period: startAtList,
       type: '日报',
     };
     try {

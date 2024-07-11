@@ -251,7 +251,7 @@ const Day = () => {
         innernumber: Number(item.innernumber.data.data || 0),
         outernumber: Number(item.outernumber.data.data || 0),
         module: item.module.data.data,
-        create_at: date,
+        create_at: item.create_at || null,
         startAt: item.startAt || dayjs(dateRange[0]).format('YYYY-MM-DD HH:mm:ss'),
         endAt: item.endAt || endDay.format('YYYY-MM-DD HH:mm:ss'),
         category: item.category || '周报'
@@ -270,13 +270,13 @@ const Day = () => {
 
     // const endAt = dayjs().endOf('week').add(1, 'day').format('YYYY-MM-DD');
     const submitData = {
-      create_at: createAt,
+      // create_at: createAt,
       group_id,
       is_today: 1,
       list: formatSubmitData(data),
       startAt: dateRange[0],
       endAt: dateRange[1],
-      time_period: timePeriod,
+      // time_period: timePeriod,
       type: '周报',
     };
     try {
@@ -416,6 +416,7 @@ const Day = () => {
         singleItem.startAt = item.startAt
         singleItem.endAt = item.endAt
         singleItem.category = item.category
+        singleItem.create_at = item.create_at
         // return {
         //   ...item,
         //   selectOptions: {
