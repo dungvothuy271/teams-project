@@ -119,6 +119,13 @@ const Day = () => {
     variableColumns = getColumns(initOptions)
 
     const resData = res.data.sourceData;
+    if (!isCopy) {
+      resData.map((item) => {
+        if (item.create_at) {
+          item.create_at_preview = item.create_at
+        }
+      })
+    }
     if (resData.length === 0) {
       if (isCopy || !isCurrentWeek) {
         return [];
@@ -183,6 +190,7 @@ const Day = () => {
         const lastIndex = selectRows[selectRows.length - 1];
         const rowsData = selectRows.map((itemIndex) => {
           const newCopyObj = { ...data[itemIndex] }
+          newCopyObj.create_at_preview = null
           if (newCopyObj.create_at) {
             newCopyObj.create_at.copyData = createAt
             newCopyObj.create_at.data = createAt
@@ -416,7 +424,7 @@ const Day = () => {
         singleItem.startAt = item.startAt
         singleItem.endAt = item.endAt
         singleItem.category = item.category
-        singleItem.create_at_preview = item.create_at
+        singleItem.create_at_preview = item.create_at_preview
         // return {
         //   ...item,
         //   selectOptions: {
