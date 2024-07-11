@@ -66,7 +66,6 @@ const Day = () => {
           }
         })
         const singleItem = transferTable(variableColumns, item);
-        singleItem.create_at = item.create_at
         console.log(item, "initOptionsinitOptionsinitOptions", _data, '----', singleItem, variableColumns)
         // return {
         //   ...item,
@@ -185,6 +184,13 @@ const Day = () => {
     // )
     const createAt = await getNetWorkTime();
     const resData = res.data.sourceData;
+    if (!isCopy) {
+      resData.map((item) => {
+        if (item.create_at) {
+          item.create_at_preview = item.create_at
+        }
+      })
+    }
     if (resData.length === 0) {
       if (isCopy) {
         return [];
@@ -259,6 +265,7 @@ const Day = () => {
         const rowsData = selectRows.map((itemIndex) => {
           let deepCopy = _.cloneDeep(data[itemIndex]);
           const newCopyObj = { ...deepCopy, create_at: createAt }
+          newCopyObj.create_at_preview = null
           delete newCopyObj.module
           delete newCopyObj.location
           delete newCopyObj.outernumber
@@ -312,6 +319,7 @@ const Day = () => {
 
   const formatSubmitData = (data, startAt) => {
     // const date = getDateWithHms(day === DayEnum.today ? '' : dayjs().subtract(1, 'day'));
+    console.log(data,'datadatadata')
     return data.map((item, key) => {
       if (changeDay) {
         delete item.uuid
@@ -328,7 +336,7 @@ const Day = () => {
         taskid: item.taskid ? Number(item.taskid.data.data) : null,
         innernumber: item.innernumber ? Number(item.innernumber.data.data || 0) : null,
         // outernumber: 0,
-        create_at: item.create_at || null,
+        create_at: initFetchData[key]?.create_at_preview || null,
         startAt: startAt,
         endAt: startAt,
       };
