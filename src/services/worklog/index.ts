@@ -2,7 +2,7 @@
 /* eslint-disable */
 import { request } from 'src/utils/http';
 
-/** 首页工时 POST /teams/task/worklog/show/incalendar */
+/** 首页工时 POST /statistics/task/worklog/show/incalendar */
 export async function postWorklogShowInCalendar(
   body: API.postWorklogShowInCalendarParams,
   options?: { [key: string]: any },
@@ -11,7 +11,7 @@ export async function postWorklogShowInCalendar(
     API.ResponseModel & {
       data?: API.ResponsePageModel & { res?: API.postWorklogShowInCalendarModel[] };
     }
-  >('/teams/task/worklog/show/incalendar', {
+  >('/statistics/task/worklog/show/incalendar', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
