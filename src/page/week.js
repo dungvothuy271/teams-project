@@ -251,7 +251,7 @@ const Day = () => {
         innernumber: Number(item.innernumber.data.data || 0),
         outernumber: Number(item.outernumber.data.data || 0),
         module: item.module.data.data,
-        create_at: item.create_at || null,
+        create_at: item.create_at_preview || null,
         startAt: item.startAt || dayjs(dateRange[0]).format('YYYY-MM-DD HH:mm:ss'),
         endAt: item.endAt || endDay.format('YYYY-MM-DD HH:mm:ss'),
         category: item.category || '周报'
@@ -416,7 +416,7 @@ const Day = () => {
         singleItem.startAt = item.startAt
         singleItem.endAt = item.endAt
         singleItem.category = item.category
-        singleItem.create_at = item.create_at
+        singleItem.create_at_preview = item.create_at
         // return {
         //   ...item,
         //   selectOptions: {
