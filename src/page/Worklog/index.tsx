@@ -22,7 +22,7 @@ function WorkLog() {
       postWorklogShowInCalendar({
         all,
         page: pageRef.current,
-        num: 6,
+        num: 20,
         ...params,
         // time_period: dayjs(params?.time_period || time_period).format('YYYY年M月第wo'),
         beginAt: dayjs(params?.time_period || time_period)
