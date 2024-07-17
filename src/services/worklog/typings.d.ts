@@ -1,42 +1,22 @@
 declare namespace API {
   type postWorklogShowInCalendarParams = {
     all?: boolean;
-    time_period: string;
+    // time_period: string;
+    beginAt: string;
+    endAt: string;
+    page?: number;
+    num?: number;
   };
   type postWorklogShowInCalendarModel = {
-    /**
-     * 头像，头像
-     */
     avatar: string;
-    carduuid: string;
-    /**
-     * 内容，内容
-     */
+    busi_date: string;
     content: string;
-    groupid: number;
-    /**
-     * 工时数，工时数
-     */
-    inquantity: number;
-    /**
-     * 单位，单位
-     */
-    inunit: string;
-    ismessage: number;
-    location: string;
-    /**
-     * 姓名，姓名
-     */
-    name: string;
-    outquantity: number;
-    outunit: string;
-    project_taskid: number;
-    projectcode: string;
-    taskname: string;
-    /**
-     * 时间，时间
-     */
-    time_period: string;
-    userid: number;
+    project_code: string;
+    project_name: string;
+    real_name: string;
+    task_id: number;
+    user_id: number;
+    work_category: string;
+    work_hour: number;
   };
 }
