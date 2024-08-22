@@ -1,4 +1,4 @@
-import { useRequest } from 'ahooks';
+import { useBoolean, useRequest, useSize } from 'ahooks';
 import { App } from 'antd';
 import dayjs from 'dayjs';
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
@@ -19,6 +19,9 @@ export const CheckContext = createContext<{
   statusList: API.postBoardPersonalModel['boardStatuslist'];
   chosenData?: Partial<API.postBoardCardAllByUserModel>;
   setChosenData: (item: Partial<API.postBoardCardAllByUserModel>) => void;
+  isMobile: boolean;
+  drawerOpen: boolean;
+  changeDrawerOpen: (open: boolean) => void;
 } | null>(null);
 
 const useCheckList = (cbk: (list: API.postBoardCardAllByUserModel[]) => void) => {
@@ -58,6 +61,14 @@ export const CheckProvider = (props: { children: ReactNode }) => {
       setChosenData(list.find((item) => item.id === chosenData.id) || {});
     }
   });
+  const [drawerOpen, { set: changeDrawerOpen }] = useBoolean(false);
+
+  useEffect(() => {
+    if (!chosenData.id) {
+      changeDrawerOpen(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosenData.id]);
 
   const sortEndedAt = (endedAt?: string) => {
     if (!endedAt) return {};
@@ -112,9 +123,27 @@ export const CheckProvider = (props: { children: ReactNode }) => {
     },
   );
 
+  const size = useSize(document.querySelector('body'));
+  const [isMobile, { set: setIsMobile }] = useBoolean(false);
+  useEffect(() => {
+    setIsMobile(size.width < 640);
+  }, [setIsMobile, size.width]);
+
   return (
     <CheckContext.Provider
-      value={{ add, update, loading, list, statusList, deleteItem, setChosenData, chosenData }}
+      value={{
+        add,
+        update,
+        loading,
+        list,
+        statusList,
+        deleteItem,
+        setChosenData,
+        chosenData,
+        isMobile,
+        drawerOpen,
+        changeDrawerOpen,
+      }}
     >
       {props.children}
     </CheckContext.Provider>

@@ -15,7 +15,7 @@ import { Button } from '@nextui-org/react';
 import { AllIconType } from '@ggyteams/teams-icon/dist/component/Icon/iconType';
 import styles from './index.less';
 import { CheckContext, CheckProvider, useCheckUpdateAction, useInputChange } from './context';
-import { CommonPopover, CommonPopoverRef, VirtualScrollList } from './components';
+import { CommonDrawer, CommonPopover, CommonPopoverRef, VirtualScrollList } from './components';
 import { StandardProps } from 'ahooks/lib/useControllableValue';
 import { postBoardUserList, postProjectList } from 'src/services/checkList';
 
@@ -354,7 +354,7 @@ function CheckItemPopover({
   const onHide = () => {
     commonPopoverRef.current.hide();
   };
-  const { statusList, deleteItem, update } = useContext(CheckContext);
+  const { statusList, deleteItem, update, isMobile } = useContext(CheckContext);
   const [spinning, setSpinning] = useState<boolean>(false);
   const onDelete = async () => {
     setSpinning(true);
@@ -386,7 +386,7 @@ function CheckItemPopover({
   return (
     <CommonPopover
       ref={commonPopoverRef}
-      props={{ trigger: ['contextMenu'], placement: 'rightBottom' }}
+      props={{ trigger: ['contextMenu'], placement: isMobile ? 'bottom' : 'rightBottom' }}
       content={
         <DatePickerPopover
           ref={datePopoverRef}
@@ -537,7 +537,7 @@ function CheckItem({
 }
 
 function CheckShowList({ list }: { list: API.postBoardCardAllByUserModel[] }) {
-  const { setChosenData, chosenData } = useContext(CheckContext);
+  const { setChosenData, chosenData, changeDrawerOpen } = useContext(CheckContext);
   return (
     <>
       {list.map((item) => (
@@ -546,6 +546,7 @@ function CheckShowList({ list }: { list: API.postBoardCardAllByUserModel[] }) {
           key={item.id}
           onChose={() => {
             setChosenData(item);
+            changeDrawerOpen(true);
           }}
           isChosen={item.id === chosenData.id}
         ></CheckItem>
@@ -737,6 +738,7 @@ function AddCheckInput() {
                 setData({ endedAt });
               }}
             ></DatePickerPopoverMain>
+
             <PrioritySelect
               value={data.priority}
               onChange={(v) => {
@@ -926,7 +928,7 @@ function ChosenUser() {
 }
 
 function CheckDetail() {
-  const { chosenData } = useContext(CheckContext);
+  const { chosenData, isMobile, changeDrawerOpen } = useContext(CheckContext);
   const { onUpdate } = useCheckUpdateAction(chosenData);
 
   const { value: title, onChange: onChangeTitle } = useInputChange(chosenData.title);
@@ -937,8 +939,18 @@ function CheckDetail() {
   if (!chosenData?.id) return <></>;
   return (
     <div className="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white px-4 pb-2">
-      <div className="flex flex-none items-center justify-between py-3">
-        <div className="flex items-center gap-x-3">
+      <div className="flex flex-none items-center justify-between gap-x-2 py-3">
+        {isMobile && (
+          <div
+            className="flex h-4 flex-none cursor-pointer items-center"
+            onClick={() => {
+              changeDrawerOpen(false);
+            }}
+          >
+            <Icon type="CommonLeft" className="text-[#595959]" style={{ fontSize: 16 }}></Icon>
+          </div>
+        )}
+        <div className="flex flex-auto items-center gap-x-3">
           <StatusIcon {...chosenData}></StatusIcon>
           <div className="h-4 w-[1px] bg-[#D8D8D8]"></div>
 
@@ -949,12 +961,14 @@ function CheckDetail() {
             }}
           ></DatePickerPopoverMain>
         </div>
-        <PrioritySelect
-          value={chosenData.priority}
-          onChange={(priority) => {
-            onUpdate({ priority, id: chosenData.id });
-          }}
-        ></PrioritySelect>
+        <div className="flex flex-none items-center">
+          <PrioritySelect
+            value={chosenData.priority}
+            onChange={(priority) => {
+              onUpdate({ priority, id: chosenData.id });
+            }}
+          ></PrioritySelect>
+        </div>
       </div>
       <div className="flex-none">
         <Input.TextArea
@@ -1007,17 +1021,38 @@ function CheckDetail() {
   );
 }
 
+function CheckDetailWrapper({ children }: { children: ReactNode }) {
+  const { isMobile, drawerOpen } = useContext(CheckContext);
+  if (!isMobile) return <div className="flex h-full flex-auto overflow-hidden ">{children}</div>;
+  return (
+    <CommonDrawer
+      drawerProps={{
+        open: drawerOpen,
+        width: '100%',
+      }}
+    >
+      {children}
+    </CommonDrawer>
+  );
+}
+
 function CheckListProviderContent() {
-  const { loading, list, statusList } = useContext(CheckContext);
+  const { loading, list, statusList, isMobile } = useContext(CheckContext);
   return (
     <Spin spinning={loading}>
       <div
         className={twMerge(
-          ' flex  h-screen w-screen justify-between gap-x-2 bg-[#F9F9FA]',
+          '   h-screen w-screen  gap-x-2 bg-[#F9F9FA]',
+          isMobile ? '' : 'flex justify-between',
           styles['check-list'],
         )}
       >
-        <div className="relative flex h-full max-w-[323px] flex-none flex-col overflow-hidden rounded-lg bg-white py-1">
+        <div
+          className={twMerge(
+            'relative flex h-full  flex-none flex-col overflow-hidden rounded-lg bg-white py-1',
+            isMobile ? 'w-full' : 'w-[323px]',
+          )}
+        >
           <div className="flex-none px-3">
             <StatusHeader isAll title={'所有'}></StatusHeader>
             <AddCheckInput></AddCheckInput>
@@ -1030,9 +1065,12 @@ function CheckListProviderContent() {
             ></StatusItem>
           </div>
         </div>
-        <div className="flex h-full flex-auto overflow-hidden ">
+        <CheckDetailWrapper>
           <CheckDetail></CheckDetail>
-        </div>
+        </CheckDetailWrapper>
+        {/* <div className="flex h-full flex-auto overflow-hidden ">
+         
+        </div> */}
       </div>
     </Spin>
   );

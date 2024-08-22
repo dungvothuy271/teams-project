@@ -1,4 +1,4 @@
-import { Popover, PopoverProps, Spin, Input } from 'antd';
+import { Popover, PopoverProps, Spin, Input, Drawer, DrawerProps } from 'antd';
 import React, { forwardRef, Key, ReactNode, useImperativeHandle, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import VirtualList, { ListProps } from 'rc-virtual-list';
@@ -112,3 +112,25 @@ export function VirtualScrollList<
     </Spin>
   );
 }
+
+export const CommonDrawer = ({
+  children,
+  drawerProps,
+}: {
+  children: ReactNode;
+  drawerProps?: DrawerProps;
+}) => {
+  return (
+    <Drawer
+      title={null}
+      footer={null}
+      closable={false}
+      classNames={{
+        body: '!p-0',
+      }}
+      {...drawerProps}
+    >
+      <div className="h-full  overflow-hidden">{children}</div>
+    </Drawer>
+  );
+};

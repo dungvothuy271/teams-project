@@ -19,7 +19,7 @@ export const routes: IRoutes = [
   {
     path: '/checkList',
     auth: false,
-    lazyComponent: lazy(() => import(`src/page/CheckList`)),
+    lazyComponent: lazy(() => import(/* webpackChunkName:"checkList" */ `src/page/CheckList`)),
   },
   {
     path: '/todoList',
