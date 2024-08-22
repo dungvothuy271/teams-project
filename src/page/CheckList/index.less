@@ -1,0 +1,66 @@
+.check-list {
+  .priority-1 {
+    @apply text-P1-light hover:text-P1;
+  }
+  .priority-2 {
+    @apply text-P2-light hover:text-P2;
+  }
+  .priority-3 {
+    @apply text-P3-light hover:text-P3;
+  }
+  .priority-4 {
+    @apply text-P4-light hover:text-P4;
+  }
+  .priority-done {
+    @apply hover:text-done text-done-light;
+  }
+}
+.check-calendar-select {
+  :global {
+    .ant-picker-panel {
+      border-top: 0;
+    }
+    .ant-picker-body {
+      padding: 4px 0 !important;
+    }
+    .ant-picker-content {
+      th {
+        color: #cacaca;
+        height: 30px;
+        padding-bottom: 6px !important;
+      }
+      td {
+        height: 24px;
+      }
+    }
+  }
+}
+
+.priority-1 {
+  @apply text-P1-light hover:text-P1;
+}
+.priority-2 {
+  @apply text-P2-light hover:text-P2;
+}
+.priority-3 {
+  @apply text-P3-light hover:text-P3;
+}
+.priority-4 {
+  @apply text-P4-light hover:text-P4;
+}
+.priority-done {
+  @apply hover:text-done text-done-light;
+}
+
+.priority-1-btn {
+  @apply bg-P1-bg text-P1 hover:bg-P1-bgHover active:bg-P1-bgActive;
+}
+.priority-2-btn {
+  @apply bg-P2-bg text-P2 hover:bg-P2-bgHover active:bg-P2-bgActive;
+}
+.priority-3-btn {
+  @apply bg-P3-bg text-P3 hover:bg-P3-bgHover active:bg-P3-bgActive;
+}
+.priority-4-btn {
+  @apply bg-P4-bg text-P4 hover:bg-P4-bgHover active:bg-P4-bgActive;
+}

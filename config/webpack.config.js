@@ -402,7 +402,6 @@ module.exports = function (webpackEnv) {
                   options: {
                     prettier: false,
                     svgo: false,
-                    babel: false,
                     svgoConfig: {
                       plugins: [{ removeViewBox: false }],
                     },

@@ -1,0 +1,114 @@
+import { Popover, PopoverProps, Spin, Input } from 'antd';
+import React, { forwardRef, Key, ReactNode, useImperativeHandle, useState } from 'react';
+import { twMerge } from 'tailwind-merge';
+import VirtualList, { ListProps } from 'rc-virtual-list';
+import { useRequest } from 'ahooks';
+
+export type CommonPopoverRef = {
+  show: () => void;
+  hide: () => void;
+  toggle: () => void;
+};
+export const CommonPopover = forwardRef<
+  CommonPopoverRef,
+  {
+    width?: number;
+    content: ReactNode;
+    props?: Pick<PopoverProps, 'trigger' | 'placement' | 'destroyTooltipOnHide'>;
+    render?: ({ open }: { open: boolean; setOpen: (open: boolean) => void }) => ReactNode;
+    children?: ReactNode;
+    classNames?: { content?: string };
+  }
+>(({ width, content, children, props, render, classNames }, ref) => {
+  const [open, setOpen] = useState<boolean>(false);
+  useImperativeHandle(ref, () => {
+    return {
+      show: () => {
+        setOpen(true);
+      },
+      hide: () => {
+        setOpen(false);
+      },
+      toggle: () => {
+        setOpen((pre) => !pre);
+      },
+    };
+  });
+  return (
+    <Popover
+      destroyTooltipOnHide
+      overlayInnerStyle={{ padding: 0, borderRadius: 4, width: width || 220 }}
+      arrow={false}
+      content={<div className={twMerge('py-1', classNames?.content)}>{content}</div>}
+      open={open}
+      onOpenChange={setOpen}
+      {...props}
+    >
+      {children || render?.({ open, setOpen })}
+    </Popover>
+  );
+});
+
+export function VirtualScrollList<
+  T extends object,
+  P extends { page: number; num: number; key: string },
+>({
+  getList,
+  itemKey,
+  children,
+  itemHeight,
+  height,
+  placeholder,
+  spinning,
+}: {
+  getList: (params: P) => Promise<
+    API.ResponseModel & {
+      data?: API.ResponsePageModel & { res: T[] };
+    }
+  >;
+  itemKey: keyof T;
+  placeholder: string;
+  spinning?: boolean;
+} & Pick<ListProps<T>, 'children' | 'itemHeight' | 'height'>) {
+  const [list, setList] = useState<T[]>([]);
+  const [params, setParams] = useState<P>({ key: '', num: 10, page: 1 } as P);
+  const { loading, run } = useRequest(getList, {
+    // manual: true,
+    defaultParams: [params],
+    onSuccess: (res, [p]) => {
+      setList((pre) => {
+        if (p.page === 1) return res?.data?.res || [];
+        return [...pre, ...(res?.data?.res || [])];
+      });
+      setParams(p);
+    },
+  });
+  const onScroll = (e: React.UIEvent<HTMLElement, UIEvent>) => {
+    if (Math.abs(e.currentTarget.scrollHeight - e.currentTarget.scrollTop - height) <= 16) {
+      run({ ...params, page: params.page + 1 });
+    }
+  };
+  return (
+    <Spin spinning={spinning || loading}>
+      <div className="border-0 !border-b border-solid border-[#E5E5E5]">
+        <Input
+          variant="borderless"
+          placeholder={placeholder}
+          classNames={{ input: 'px-3 py-2 text-sm leading-5' }}
+          onBlur={(e) => {
+            run({ ...params, key: e.currentTarget.value || '', page: 1 });
+          }}
+        ></Input>
+      </div>
+      <VirtualList<T>
+        data={list}
+        itemKey={(item) => item[itemKey] as Key}
+        virtual
+        children={children}
+        height={height}
+        itemHeight={itemHeight}
+        onScroll={onScroll}
+      ></VirtualList>
+    </Spin>
+  );
+}

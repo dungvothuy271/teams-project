@@ -1,0 +1,1058 @@
+import { useBoolean, useControllableValue, useSetState } from 'ahooks';
+import React, {
+  forwardRef,
+  ReactNode,
+  useContext,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+import { Icon } from '@ggyteams/teams-icon';
+import { twMerge } from 'tailwind-merge';
+import dayjs, { Dayjs } from 'dayjs';
+import { App, Calendar, ConfigProvider, Input, PopoverProps, Spin, Tooltip } from 'antd';
+import { Button } from '@nextui-org/react';
+import { AllIconType } from '@ggyteams/teams-icon/dist/component/Icon/iconType';
+import styles from './index.less';
+import { CheckContext, CheckProvider, useCheckUpdateAction, useInputChange } from './context';
+import { CommonPopover, CommonPopoverRef, VirtualScrollList } from './components';
+import { StandardProps } from 'ahooks/lib/useControllableValue';
+import { postBoardUserList, postProjectList } from 'src/services/checkList';
+
+function StatusIcon({
+  priority,
+  // isDone,
+  id,
+  statusName,
+}: Partial<API.postBoardCardAllByUserModel>) {
+  const isDone = statusName === '已解决';
+  const { update } = useContext(CheckContext);
+  const [loading, { setTrue, setFalse }] = useBoolean(false);
+  const onUpdateStatus = async () => {
+    setTrue();
+    try {
+      await update({ id, statusName: isDone ? '重新打开' : '已解决' });
+    } catch {
+    } finally {
+      setFalse();
+    }
+  };
+
+  return (
+    <Spin spinning={loading}>
+      <div
+        className="flex cursor-pointer items-center"
+        onClick={(e) => {
+          e.stopPropagation();
+          onUpdateStatus();
+        }}
+      >
+        <Icon
+          type={isDone ? 'ListChecked' : 'ListUncheck'}
+          className={twMerge(
+            ` flex-none`,
+            isDone ? styles[`priority-done`] : styles[`priority-${priority}`],
+          )}
+          style={{ fontSize: 16 }}
+        ></Icon>
+      </div>
+    </Spin>
+  );
+}
+
+function CommonIconButton({
+  onClick,
+  type,
+  iconClass,
+  fontSize = 16,
+  className,
+  plus,
+  // loading,
+}: {
+  onClick?: () => void;
+  type: AllIconType;
+  iconClass?: string;
+  fontSize?: number;
+  className?: string;
+  plus?: ReactNode;
+  loading?: boolean;
+}) {
+  return (
+    <Button
+      variant="light"
+      className={twMerge(
+        'min-w-auto h-6 w-6 items-center rounded px-1 py-1 text-center outline-0 hover:bg-[#E5E5E5] active:bg-[#CCCCCC]',
+        !!plus && 'h-auto w-auto',
+        className,
+      )}
+      onPress={onClick}
+    >
+      <Icon
+        type={type}
+        style={{ fontSize: fontSize || 16 }}
+        className={twMerge('text-[#595959]', iconClass)}
+      ></Icon>
+      {plus}
+    </Button>
+  );
+}
+
+type CommonIconButtonProps = Parameters<typeof CommonIconButton>[number];
+
+function TooltipText({ text, children }: { text: string; children: ReactNode }) {
+  return (
+    <Tooltip title={text} arrow={false} trigger={'hover'}>
+      <div>{children}</div>
+    </Tooltip>
+  );
+}
+
+type TooltipTextProps = Parameters<typeof TooltipText>[number];
+
+function IconTooltip({
+  text,
+  button,
+  baseButton,
+}: {
+  text: string;
+  baseButton?: Omit<CommonIconButtonProps, 'type'>;
+  button: CommonIconButtonProps;
+}) {
+  return (
+    <TooltipText text={text}>
+      <CommonIconButton {...baseButton} {...button}></CommonIconButton>
+    </TooltipText>
+  );
+}
+
+type IconTooltipProps = Parameters<typeof IconTooltip>[number];
+
+function IconTooltipList({ list }: { list: IconTooltipProps[] }) {
+  return (
+    <div className="flex flex-nowrap justify-between py-2">
+      {list.map((item) => (
+        <IconTooltip
+          key={item.button.type}
+          baseButton={{ fontSize: 24, className: 'px-1 py-1 h-8 w-8' }}
+          {...item}
+        ></IconTooltip>
+      ))}
+    </div>
+  );
+}
+
+const priorityList = [1, 2, 3, 4];
+function PriorityIcon({
+  value,
+  text,
+  onClick,
+}: {
+  value: number;
+  text?: string;
+  onClick?: (item: { value: number; text?: string }) => void;
+}) {
+  return (
+    <Button
+      className={twMerge(
+        'min-w-auto h-6 rounded-sm px-1 py-0.5 text-sm outline-none',
+        styles[`priority-${value}-btn`],
+      )}
+      onPress={() => {
+        onClick?.({ value, text });
+      }}
+    >
+      {text || ` P${value}`}
+    </Button>
+  );
+}
+
+function CalendarSelect({
+  onHide,
+  manual,
+  ...props
+}: Partial<StandardProps<Dayjs | undefined>> & { onHide: () => void; manual?: boolean }) {
+  const [state, setState] = useControllableValue<Dayjs | undefined>(props);
+  const onChangeDate = (date: Dayjs) => {
+    setState(date);
+    onHide();
+  };
+  const [value, setValue] = useState<Dayjs>(
+    props.defaultValue ? dayjs(props.defaultValue) : dayjs(),
+  );
+  return (
+    <>
+      <Calendar
+        defaultValue={state}
+        onChange={(date) => {
+          setValue(date);
+        }}
+        fullscreen={false}
+        rootClassName={styles['check-calendar-select']}
+        headerRender={({ value, type, onTypeChange, onChange }) => (
+          <>
+            <div className=" text-xs leading-[40px] text-[#7F7F7F]">截止时间</div>
+            {!manual && (
+              <IconTooltipList
+                list={[
+                  {
+                    text: '今天',
+                    button: {
+                      type: 'ListDay',
+                      onClick: () => {
+                        onChangeDate(dayjs());
+                      },
+                    },
+                  },
+                  {
+                    text: '明天',
+                    button: {
+                      type: 'ListTomorrow',
+                      onClick: () => {
+                        onChangeDate(dayjs().add(1, 'day'));
+                      },
+                    },
+                  },
+                  {
+                    text: '下周',
+                    button: {
+                      type: 'ListWeek',
+                      onClick: () => {
+                        onChangeDate(dayjs().add(7, 'day'));
+                      },
+                    },
+                  },
+                  {
+                    text: '下月',
+                    button: {
+                      type: 'ListMonth',
+                      onClick: () => {
+                        onChangeDate(dayjs().add(30, 'day'));
+                      },
+                    },
+                  },
+                ]}
+              ></IconTooltipList>
+            )}
+            <div className="flex flex-nowrap items-center justify-between py-2">
+              <div className="flex gap-x-1">
+                <CommonIconButton
+                  type="CommonRightDouble"
+                  iconClass="rotate-180"
+                  onClick={() => {
+                    const now = value.clone().subtract(1, 'year');
+                    onChange(now);
+                  }}
+                ></CommonIconButton>
+                <CommonIconButton
+                  type="CommonRight"
+                  iconClass="rotate-180"
+                  onClick={() => {
+                    const now = value.clone().subtract(1, 'month');
+                    onChange(now);
+                  }}
+                ></CommonIconButton>
+              </div>
+              <div className="text-sm font-medium text-black">{dayjs(value).format('YYYY-MM')}</div>
+              <div className="flex gap-x-1">
+                <CommonIconButton
+                  type="CommonRight"
+                  onClick={() => {
+                    const now = value.clone().add(1, 'month');
+                    onChange(now);
+                  }}
+                ></CommonIconButton>
+                <CommonIconButton
+                  type="CommonRightDouble"
+                  onClick={() => {
+                    const now = value.clone().add(1, 'year');
+                    onChange(now);
+                  }}
+                ></CommonIconButton>
+              </div>
+            </div>
+          </>
+        )}
+      ></Calendar>
+      <div className="flex justify-stretch gap-x-2 pb-4 pt-2">
+        <Button
+          variant="bordered"
+          className="h-8 w-full rounded border-1 border-solid border-[#A6A6A6] text-sm"
+          onPress={() => {
+            setState(undefined);
+            onHide();
+          }}
+        >
+          清除
+        </Button>
+        <Button
+          className="h-8 w-full rounded bg-[#007AEB] text-sm text-white"
+          onPress={() => {
+            onChangeDate(value);
+          }}
+        >
+          确定
+        </Button>
+      </div>
+    </>
+  );
+}
+
+const DatePickerPopover = forwardRef<
+  CommonPopoverRef,
+  {
+    children: ReactNode;
+    manual?: boolean;
+    props?: Pick<PopoverProps, 'trigger' | 'placement'>;
+  } & Partial<StandardProps<Dayjs | undefined>>
+>(({ children, onChange, value, manual, props }, ref) => {
+  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  const onHide = () => {
+    commonPopoverRef.current.hide();
+  };
+
+  useImperativeHandle(ref, () => ({
+    show: () => {
+      commonPopoverRef.current.show();
+    },
+    hide: () => {
+      commonPopoverRef.current.hide();
+    },
+    toggle: () => {
+      commonPopoverRef.current.toggle();
+    },
+  }));
+
+  return (
+    <CommonPopover
+      ref={commonPopoverRef}
+      classNames={{ content: 'py-0' }}
+      width={272}
+      content={
+        <div className="px-4">
+          <CalendarSelect
+            defaultValue={value}
+            onChange={(v) => {
+              onChange?.(v);
+            }}
+            onHide={onHide}
+            manual={manual}
+          ></CalendarSelect>
+        </div>
+      }
+      props={props || { trigger: ['click'] }}
+    >
+      {children}
+    </CommonPopover>
+  );
+});
+function CheckItemPopover({
+  children,
+  uuid,
+  id,
+}: { children: ReactNode } & Partial<API.postBoardCardAllByUserModel>) {
+  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  const onHide = () => {
+    commonPopoverRef.current.hide();
+  };
+  const { statusList, deleteItem, update } = useContext(CheckContext);
+  const [spinning, setSpinning] = useState<boolean>(false);
+  const onDelete = async () => {
+    setSpinning(true);
+    try {
+      await deleteItem({ uuid });
+    } catch {
+    } finally {
+      setSpinning(false);
+      onHide();
+    }
+  };
+
+  const onUpdate = async (changeData: Partial<API.postBoardCardUpdateParams>) => {
+    setSpinning(true);
+    try {
+      await update({ id, ...changeData });
+    } catch {
+    } finally {
+      setSpinning(false);
+      onHide();
+    }
+  };
+  const onChangeDate = (date: Dayjs) => {
+    onUpdate({ endedAt: date.format('YYYY-MM-DD') });
+  };
+
+  const datePopoverRef = useRef<CommonPopoverRef>(null);
+
+  return (
+    <CommonPopover
+      ref={commonPopoverRef}
+      props={{ trigger: ['contextMenu'], placement: 'rightBottom' }}
+      content={
+        <DatePickerPopover
+          ref={datePopoverRef}
+          props={{ placement: 'rightTop', trigger: [] }}
+          onChange={(e) => {
+            if (e) onChangeDate(e);
+          }}
+        >
+          <div className="py-1">
+            <Spin spinning={spinning}>
+              <div className="px-3">
+                <div className=" text-xs leading-[36px] text-[#7F7F7F]">截止时间</div>
+
+                <IconTooltipList
+                  list={[
+                    {
+                      text: '今天',
+                      button: {
+                        type: 'ListDay',
+                        onClick: () => {
+                          onChangeDate(dayjs());
+                        },
+                      },
+                    },
+                    {
+                      text: '明天',
+                      button: {
+                        type: 'ListTomorrow',
+                        onClick: () => {
+                          onChangeDate(dayjs().add(1, 'day'));
+                        },
+                      },
+                    },
+                    {
+                      text: '下周',
+                      button: {
+                        type: 'ListWeek',
+                        onClick: () => {
+                          onChangeDate(dayjs().add(7, 'day'));
+                        },
+                      },
+                    },
+                    {
+                      text: '自定义',
+                      button: {
+                        type: 'ListSystem',
+                        onClick: () => {
+                          datePopoverRef.current.toggle();
+                          // onChangeDate(dayjs().add(30, 'day'));
+                        },
+                      },
+                    },
+                  ]}
+                ></IconTooltipList>
+                <div className=" text-xs leading-[36px] text-[#7F7F7F]">设置状态</div>
+                <div className="flex items-center justify-between py-1.5">
+                  {statusList.map((item) => (
+                    <TooltipText text={item.title} key={item.id}>
+                      <PriorityIcon
+                        value={4}
+                        key={item.id}
+                        text={item.title[0]}
+                        onClick={() => {
+                          onUpdate({ statusName: item.title });
+                        }}
+                      ></PriorityIcon>
+                    </TooltipText>
+                  ))}
+                </div>
+                <div className=" text-xs leading-[36px] text-[#7F7F7F]">优先级</div>
+                <div className="flex items-center justify-between py-1.5">
+                  {priorityList.map((item) => (
+                    <TooltipText text={`P${item}`} key={item}>
+                      <PriorityIcon
+                        value={item}
+                        key={item}
+                        onClick={() => {
+                          onUpdate({ priority: item });
+                        }}
+                      ></PriorityIcon>
+                    </TooltipText>
+                  ))}
+                </div>
+              </div>
+              <div
+                className="group flex cursor-pointer items-center gap-x-2 border-0 !border-t border-solid border-[#E5E5E5] px-3 py-2 text-[#000000] hover:text-[#007AEB]"
+                onClick={onDelete}
+              >
+                <Icon
+                  type="CommonDelete"
+                  style={{ fontSize: 16 }}
+                  className="text-[#595959] group-hover:text-[#007AEB]"
+                ></Icon>
+                <div className="select-none text-sm text-inherit">删除</div>
+              </div>
+            </Spin>
+          </div>
+        </DatePickerPopover>
+      }
+      classNames={{ content: 'py-0' }}
+    >
+      {children}
+    </CommonPopover>
+  );
+}
+function CheckItem({
+  onChose,
+  isChosen,
+  ...item
+}: API.postBoardCardAllByUserModel & {
+  onChose: () => void;
+  isChosen: boolean;
+}) {
+  const { priority, title, endedAt, statusName, id } = item;
+  const isDone = statusName === '已解决';
+
+  return (
+    <CheckItemPopover {...item}>
+      <div
+        onClick={onChose}
+        className={twMerge(
+          'relative flex w-full cursor-pointer items-center justify-between gap-x-2 overflow-hidden rounded px-4 py-2.5 transition-colors hover:bg-primary-bg',
+          isChosen && 'bg-primary-bg',
+        )}
+      >
+        <div className="flex flex-auto items-center gap-x-2 overflow-hidden">
+          <StatusIcon priority={priority} statusName={statusName} id={id}></StatusIcon>
+          <div
+            className={twMerge('flex-auto truncate text-sm', isDone && 'text-[#7F7F7F]')}
+            title={title}
+          >
+            {title}
+          </div>
+        </div>
+        {endedAt && (
+          <div
+            className={twMerge(
+              'flex-none text-xs leading-[18px] text-primary',
+              isDone && 'text-[#7F7F7F]',
+            )}
+          >
+            {dayjs(endedAt).format('MM-DD')}
+          </div>
+        )}
+      </div>
+    </CheckItemPopover>
+  );
+}
+
+function CheckShowList({ list }: { list: API.postBoardCardAllByUserModel[] }) {
+  const { setChosenData, chosenData } = useContext(CheckContext);
+  return (
+    <>
+      {list.map((item) => (
+        <CheckItem
+          {...item}
+          key={item.id}
+          onChose={() => {
+            setChosenData(item);
+          }}
+          isChosen={item.id === chosenData.id}
+        ></CheckItem>
+      ))}
+    </>
+  );
+}
+
+function StatusHeader({
+  title,
+  isAll,
+  className,
+}: Partial<
+  API.postBoardPersonalModel['boardStatuslist'][number] & { isAll?: boolean; className: string }
+>) {
+  return (
+    <div
+      className={twMerge(
+        'flex cursor-pointer items-center justify-between',
+        isAll ? 'py-2' : 'px-2 py-2.5',
+        className,
+      )}
+    >
+      <div className="flex flex-nowrap items-center gap-x-2">
+        <Icon type="CommonDownTriangle" style={{ fontSize: 16 }} className="text-[#595959]"></Icon>
+        <div className={twMerge('text-sm text-black', isAll && 'font-medium')}>{title}</div>
+      </div>
+      {isAll && <CommonIconButton type="CommonSetting"></CommonIconButton>}
+    </div>
+  );
+}
+
+function StatusItem({
+  status,
+  list,
+  isAll,
+  classNames,
+}: {
+  status: API.postBoardPersonalModel['boardStatuslist'][number];
+  list: API.postBoardCardAllByUserModel[];
+  isAll?: boolean;
+  classNames?: { header?: string; wrapper?: string };
+}) {
+  return (
+    <div>
+      <StatusHeader {...status} isAll={isAll} className={classNames?.header}></StatusHeader>
+      <div className={twMerge(classNames?.wrapper)}>
+        <CheckShowList list={list}></CheckShowList>
+      </div>
+    </div>
+  );
+}
+
+function StatusList({
+  statusList,
+  list,
+}: {
+  statusList: API.postBoardPersonalModel['boardStatuslist'];
+  list: API.postBoardCardAllByUserModel[];
+}) {
+  return (
+    <>
+      {statusList.map((status) => (
+        <StatusItem
+          key={status.id}
+          status={status}
+          list={list.filter((item) => item.statusName === status.title)}
+        ></StatusItem>
+      ))}
+    </>
+  );
+}
+
+function PrioritySelect({ value, onChange }: { value?: number; onChange: (v: number) => void }) {
+  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  const onChose = (v: number) => {
+    onChange(v);
+    commonPopoverRef.current.hide();
+  };
+  return (
+    <CommonPopover
+      ref={commonPopoverRef}
+      props={{ trigger: ['hover'], placement: 'bottomRight' }}
+      width={110}
+      content={
+        <div className="">
+          {priorityList.map((item) => (
+            <div
+              key={item}
+              className="flex cursor-pointer items-center justify-between gap-x-2 px-3 py-2"
+              onClick={() => {
+                onChose(item);
+              }}
+            >
+              <div className="flex items-center gap-x-2">
+                <Icon
+                  type="ListFireShow"
+                  className={twMerge(styles[`priority-${item}`])}
+                  style={{ fontSize: 16 }}
+                ></Icon>
+                <div className="text-sm text-black">P{item}</div>
+              </div>
+              <div className="flex-none">
+                {item === value && (
+                  <Icon
+                    type="CommonCheck"
+                    style={{ fontSize: 24 }}
+                    className="text-[#007AEB]"
+                  ></Icon>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      }
+    >
+      <div>
+        {value ? (
+          <PriorityIcon value={value}></PriorityIcon>
+        ) : (
+          <CommonIconButton type="ListFireBlank" iconClass="text-[#646464]"></CommonIconButton>
+        )}
+      </div>
+    </CommonPopover>
+  );
+}
+
+function DatePickerPopoverMain({
+  date,
+  onChange,
+}: {
+  date?: string;
+  onChange: (date: string) => void;
+}) {
+  return (
+    <DatePickerPopover
+      value={date ? dayjs(date) : dayjs()}
+      onChange={(v) => {
+        onChange(!v ? '' : v.format('YYYY-MM-DD'));
+      }}
+    >
+      <CommonIconButton
+        type="CommonDate"
+        iconClass={twMerge('text-[#646464]', !!date && 'text-[#007AEB] ')}
+        className={twMerge(
+          !!date &&
+            'flex h-auto w-auto items-center px-2 py-0.5 hover:bg-[#CCE4FB] active:bg-[#99C9F7]',
+        )}
+        plus={
+          !!date && <div className="text-sm text-[#007AEB]">{dayjs(date).format('YYYY-MM-DD')}</div>
+        }
+      ></CommonIconButton>
+    </DatePickerPopover>
+  );
+}
+
+function AddCheckInput() {
+  const { add } = useContext(CheckContext);
+  const [data, setData] = useSetState<{ title?: string; endedAt?: string; priority?: number }>({});
+  const [loading, { setTrue, setFalse }] = useBoolean(false);
+
+  const onAdd = async () => {
+    if (!data.title) return;
+    setTrue();
+    try {
+      await add({ ...data });
+    } catch {
+    } finally {
+      setData({ title: undefined, endedAt: undefined, priority: undefined });
+      setFalse();
+    }
+  };
+  return (
+    <Spin spinning={loading}>
+      <Input
+        variant="filled"
+        placeholder="添加待办，回车创建"
+        prefix={<Icon type="CommonAdd" style={{ fontSize: 16 }} className="text-[#AEAEAE]"></Icon>}
+        classNames={{
+          input: 'text-sm text-black',
+          prefix: 'h-4 !mr-0',
+        }}
+        rootClassName="pr-2 pl-0 py-2 rounded flex items-center gap-x-2 mb-1"
+        suffix={
+          <div className="flex items-center gap-x-2">
+            <DatePickerPopoverMain
+              date={data.endedAt}
+              onChange={(endedAt) => {
+                setData({ endedAt });
+              }}
+            ></DatePickerPopoverMain>
+            <PrioritySelect
+              value={data.priority}
+              onChange={(v) => {
+                setData({ priority: v });
+              }}
+            ></PrioritySelect>
+            {/* <CommonIconButton type="ListFireBlank" iconClass="text-[#646464]"></CommonIconButton> */}
+          </div>
+        }
+        value={data.title}
+        onChange={(e) => {
+          setData({ title: e.currentTarget.value });
+        }}
+        onPressEnter={onAdd}
+      ></Input>
+    </Spin>
+  );
+}
+
+function ChosenProject() {
+  const { chosenData } = useContext(CheckContext);
+  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  const { onUpdate, spinning } = useCheckUpdateAction(chosenData, () => {
+    commonPopoverRef.current.hide();
+  });
+  return (
+    <CommonPopover
+      props={{ trigger: ['click'], placement: 'topLeft', destroyTooltipOnHide: false }}
+      ref={commonPopoverRef}
+      content={
+        <VirtualScrollList
+          spinning={spinning}
+          getList={postProjectList}
+          itemKey="project_taskid"
+          placeholder="搜索项目"
+          itemHeight={36}
+          height={36 * 4}
+        >
+          {({ project_taskid, project_name }) => (
+            <div
+              className="flex h-9 cursor-pointer items-center justify-between gap-x-2 px-3"
+              key={project_taskid}
+              onClick={() => {
+                if (project_taskid === chosenData.project_taskid) {
+                  commonPopoverRef.current.hide();
+                  return;
+                }
+                onUpdate({ project_taskid });
+              }}
+            >
+              <div className="flex-auto truncate text-sm text-black" title={project_name}>
+                {project_name}
+              </div>
+              {chosenData.project_taskid === project_taskid && (
+                <Icon type="CommonCheck" className="text-[#007AEB]" style={{ fontSize: 24 }}></Icon>
+              )}
+            </div>
+          )}
+        </VirtualScrollList>
+      }
+    >
+      <CommonIconButton
+        type={'ListProject'}
+        className="h-6  px-2 py-0"
+        plus={
+          <div
+            className={twMerge('text-sm text-[#A6A6A6]', !!chosenData.project_name && 'text-black')}
+          >
+            {chosenData.project_name || '选择所属项目'}
+          </div>
+        }
+      ></CommonIconButton>
+    </CommonPopover>
+  );
+}
+
+function UserList({ onChangeUser }: { onChangeUser: (id: number) => void }) {
+  const { chosenData } = useContext(CheckContext);
+  const list = chosenData.accept_users_info?.filter((item) => !!item.userid) || [];
+  if (!list?.length) return <div className="text-sm text-[#A6A6A6]">选择执行人</div>;
+  return (
+    <div className="flex  flex-nowrap items-center gap-x-1">
+      {list.map((item) => (
+        <div
+          className="flex flex-nowrap items-center gap-x-1 rounded-sm bg-[#E5E5E5] px-1"
+          key={item.userid}
+        >
+          <div className="text-nowrap text-xs leading-[18px]">{item.name}</div>
+          <div
+            className="flex h-4 items-center rounded-sm hover:bg-[#CCCCCC]"
+            onClick={(e) => {
+              e.stopPropagation();
+              onChangeUser(item.userid);
+            }}
+          >
+            <Icon
+              type="CommonCloseSmall"
+              className="text-[#646464]"
+              style={{ fontSize: 16 }}
+            ></Icon>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ChosenUser() {
+  const { chosenData } = useContext(CheckContext);
+  const chosenList = chosenData.accept_users?.split(',') || [];
+
+  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  const { onUpdate, spinning } = useCheckUpdateAction(chosenData, () => {
+    // commonPopoverRef.current.hide();
+  });
+
+  const onUpdateUser = (user_id: number) => {
+    const id = String(user_id);
+    if (chosenList.includes(id)) {
+      onUpdate({
+        accept_users: chosenList
+          .filter((item) => item !== id)
+          .filter((item) => !!item)
+          .join(','),
+      });
+    } else {
+      onUpdate({ accept_users: [...chosenList, id].filter((item) => !!item).join(',') });
+    }
+  };
+
+  return (
+    <CommonPopover
+      props={{ trigger: ['click'], placement: 'topLeft', destroyTooltipOnHide: false }}
+      ref={commonPopoverRef}
+      content={
+        <VirtualScrollList
+          getList={postBoardUserList}
+          itemKey="user_id"
+          placeholder="搜索人员"
+          itemHeight={36}
+          height={36 * 4}
+          spinning={spinning}
+        >
+          {({ user_id, name, avatar }) => {
+            return (
+              <div
+                className="flex h-9 cursor-pointer items-center justify-between gap-x-2 px-3"
+                key={user_id}
+                onClick={() => {
+                  onUpdateUser(user_id);
+                }}
+              >
+                <img
+                  src={`${process.env.REACT_APP_FILEPATH}${avatar}`}
+                  className="block h-4 w-4 flex-none rounded-sm"
+                  alt=""
+                ></img>
+                <div className="flex-auto truncate text-sm text-black">{name}</div>
+                {chosenList.includes(String(user_id!)) && (
+                  <Icon
+                    type="CommonCheck"
+                    className="text-[#007AEB]"
+                    style={{ fontSize: 24 }}
+                  ></Icon>
+                )}
+              </div>
+            );
+          }}
+        </VirtualScrollList>
+      }
+    >
+      <CommonIconButton
+        type={'ListUser'}
+        className="h-6 w-full justify-start px-2 py-0"
+        plus={
+          <UserList
+            onChangeUser={(id) => {
+              commonPopoverRef.current.hide();
+              onUpdateUser(id);
+            }}
+          ></UserList>
+        }
+        loading={spinning}
+      ></CommonIconButton>
+    </CommonPopover>
+  );
+}
+
+function CheckDetail() {
+  const { chosenData } = useContext(CheckContext);
+  const { onUpdate } = useCheckUpdateAction(chosenData);
+
+  const { value: title, onChange: onChangeTitle } = useInputChange(chosenData.title);
+  const { value: description, onChange: onChangeDescription } = useInputChange(
+    chosenData.description,
+  );
+
+  if (!chosenData?.id) return <></>;
+  return (
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white px-4 pb-2">
+      <div className="flex flex-none items-center justify-between py-3">
+        <div className="flex items-center gap-x-3">
+          <StatusIcon {...chosenData}></StatusIcon>
+          <div className="h-4 w-[1px] bg-[#D8D8D8]"></div>
+
+          <DatePickerPopoverMain
+            date={chosenData.endedAt}
+            onChange={(endedAt) => {
+              onUpdate({ endedAt, id: chosenData.id });
+            }}
+          ></DatePickerPopoverMain>
+        </div>
+        <PrioritySelect
+          value={chosenData.priority}
+          onChange={(priority) => {
+            onUpdate({ priority, id: chosenData.id });
+          }}
+        ></PrioritySelect>
+      </div>
+      <div className="flex-none">
+        <Input.TextArea
+          variant={'borderless'}
+          value={title}
+          autoSize={{ maxRows: 2 }}
+          classNames={{
+            textarea: 'p-0 text-base text-black font-medium !leading-6 !min-h-6 rounded-none',
+          }}
+          onChange={(e) => {
+            onChangeTitle(e.currentTarget.value);
+          }}
+          placeholder="请输入待办标题"
+          status={!title ? 'error' : ''}
+          onBlur={() => {
+            if (!title || title === chosenData.title) return;
+            onUpdate({ id: chosenData.id, title });
+          }}
+        ></Input.TextArea>
+      </div>
+
+      <div className="flex-auto pt-2">
+        <Input.TextArea
+          variant={'borderless'}
+          value={description}
+          classNames={{
+            textarea: 'p-0 text-sm text-black  !leading-[18px] !min-h-6  rounded-none',
+          }}
+          onChange={(e) => {
+            onChangeDescription(e.currentTarget.value);
+          }}
+          placeholder="请输入待办内容"
+          status={!description ? 'error' : ''}
+          onBlur={() => {
+            if (!description || description === chosenData.description) return;
+            onUpdate({ id: chosenData.id, description });
+          }}
+          style={{ height: '100%', resize: 'none' }}
+        ></Input.TextArea>
+      </div>
+      <div className="flex w-full flex-none items-center gap-x-4 overflow-hidden pt-3">
+        <div className="flex-none">
+          <ChosenProject></ChosenProject>
+        </div>
+        <div className="flex-auto overflow-hidden">
+          <ChosenUser></ChosenUser>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CheckListProviderContent() {
+  const { loading, list, statusList } = useContext(CheckContext);
+  return (
+    <Spin spinning={loading}>
+      <div
+        className={twMerge(
+          ' flex  h-screen w-screen justify-between gap-x-2 bg-[#F9F9FA]',
+          styles['check-list'],
+        )}
+      >
+        <div className="relative flex h-full max-w-[323px] flex-none flex-col overflow-hidden rounded-lg bg-white py-1">
+          <div className="flex-none px-3">
+            <StatusHeader isAll title={'所有'}></StatusHeader>
+            <AddCheckInput></AddCheckInput>
+          </div>
+          <div className="flex-auto overflow-y-auto px-3">
+            <CheckShowList list={list}></CheckShowList>
+            <StatusItem
+              status={statusList.find((item) => item.title === '已解决')}
+              list={list.filter((item) => item.statusName === '已解决')}
+            ></StatusItem>
+          </div>
+        </div>
+        <div className="flex h-full flex-auto overflow-hidden ">
+          <CheckDetail></CheckDetail>
+        </div>
+      </div>
+    </Spin>
+  );
+}
+
+function CheckList() {
+  return (
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: '#007AEB',
+        },
+      }}
+    >
+      <App>
+        <CheckProvider>
+          <CheckListProviderContent></CheckListProviderContent>
+        </CheckProvider>
+      </App>
+    </ConfigProvider>
+  );
+}
+export default CheckList;
