@@ -311,26 +311,27 @@ const DatePickerPopover = forwardRef<
     isHideSelect?: boolean;
   } & Partial<StandardProps<Dayjs | undefined>>
 >(({ children, onChange, value, manual, props, isHideSelect }, ref) => {
-  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  const datePopoverRef = useRef<CommonPopoverRef>(null);
+  console.log({datePopoverRef})
   const onHide = () => {
-    commonPopoverRef.current.hide();
+    datePopoverRef.current.hide();
   };
 
   useImperativeHandle(ref, () => ({
     show: () => {
-      commonPopoverRef.current.show();
+      datePopoverRef.current.show();
     },
     hide: () => {
-      commonPopoverRef.current.hide();
+      datePopoverRef.current.hide();
     },
     toggle: () => {
-      commonPopoverRef.current.toggle();
+      datePopoverRef.current.toggle();
     },
   }));
 
   return (
     <CommonPopover
-      ref={commonPopoverRef}
+      ref={datePopoverRef}
       classNames={{ content: 'py-0' }}
       width={272}
       content={
