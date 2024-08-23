@@ -73,18 +73,22 @@ export function VirtualScrollList<
 } & Pick<ListProps<T>, 'children' | 'itemHeight' | 'height'>) {
   const [list, setList] = useState<T[]>([]);
   const [params, setParams] = useState<P>({ key: '', num: 10, page: 1 } as P);
+  const [isDone, setIsDone] = useState<boolean>(false)
   const { loading, run } = useRequest(getList, {
     // manual: true,
     defaultParams: [params],
     onSuccess: (res, [p]) => {
+      const nList = res?.data?.res || []
       setList((pre) => {
-        if (p.page === 1) return res?.data?.res || [];
-        return [...pre, ...(res?.data?.res || [])];
+        if (p.page === 1) return nList?.filter(item => !!item[itemKey]) || [];
+        return [...pre, ...(nList?.filter(item => !!item[itemKey]) || [])];
       });
+      setIsDone(nList.length < p.num)
       setParams(p);
     },
   });
   const onScroll = (e: React.UIEvent<HTMLElement, UIEvent>) => {
+    if (isDone) return
     if (Math.abs(e.currentTarget.scrollHeight - e.currentTarget.scrollTop - height) <= 16) {
       run({ ...params, page: params.page + 1 });
     }
