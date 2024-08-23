@@ -12,11 +12,17 @@
     @apply text-P4-light hover:text-P4;
   }
   .priority-done {
-    @apply hover:text-done text-done-light;
+    @apply text-done-light hover:text-done;
   }
 }
 .check-calendar-select {
   :global {
+    .ant-picker-cell {
+      color: #cacaca;
+      &.ant-picker-cell-in-view {
+        color: black;
+      }
+    }
     .ant-picker-panel {
       border-top: 0;
     }
@@ -49,7 +55,7 @@
   @apply text-P4-light hover:text-P4;
 }
 .priority-done {
-  @apply hover:text-done text-done-light;
+  @apply text-done-light hover:text-done;
 }
 
 .priority-1-btn {

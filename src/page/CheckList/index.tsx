@@ -81,7 +81,7 @@ function CommonIconButton({
     <Button
       variant="light"
       className={twMerge(
-        'min-w-auto h-6 w-6 items-center rounded px-1 py-1 text-center outline-0 hover:bg-[#E5E5E5] active:bg-[#CCCCCC]',
+        'min-w-fit h-6 w-6 items-center rounded px-1 py-1 text-center outline-0 hover:bg-[#E5E5E5] active:bg-[#CCCCCC]',
         !!plus && 'h-auto w-auto',
         className,
       )}
@@ -154,7 +154,7 @@ function PriorityIcon({
   return (
     <Button
       className={twMerge(
-        'min-w-auto h-6 rounded-sm px-1 py-0.5 text-sm outline-none',
+        'min-w-fit h-6 rounded-sm px-1 py-0.5 text-sm outline-none',
         styles[`priority-${value}-btn`],
       )}
       onPress={() => {
@@ -169,8 +169,13 @@ function PriorityIcon({
 function CalendarSelect({
   onHide,
   manual,
+  isHideSelect,
   ...props
-}: Partial<StandardProps<Dayjs | undefined>> & { onHide: () => void; manual?: boolean }) {
+}: Partial<StandardProps<Dayjs | undefined>> & {
+  onHide: () => void;
+  manual?: boolean;
+  isHideSelect?: boolean;
+}) {
   const [state, setState] = useControllableValue<Dayjs | undefined>(props);
   const onChangeDate = (date: Dayjs) => {
     setState(date);
@@ -276,7 +281,7 @@ function CalendarSelect({
       <div className="flex justify-stretch gap-x-2 pb-4 pt-2">
         <Button
           variant="bordered"
-          className="h-8 w-full rounded border-1 border-solid border-[#A6A6A6] text-sm"
+          className="min-w-fit h-8 w-full rounded border-1 border-solid border-[#A6A6A6] text-sm"
           onPress={() => {
             setState(undefined);
             onHide();
@@ -285,7 +290,7 @@ function CalendarSelect({
           清除
         </Button>
         <Button
-          className="h-8 w-full rounded bg-[#007AEB] text-sm text-white"
+          className="min-w-fit h-8 w-full rounded bg-[#007AEB] text-sm text-white"
           onPress={() => {
             onChangeDate(value);
           }}
@@ -303,8 +308,9 @@ const DatePickerPopover = forwardRef<
     children: ReactNode;
     manual?: boolean;
     props?: Pick<PopoverProps, 'trigger' | 'placement'>;
+    isHideSelect?: boolean;
   } & Partial<StandardProps<Dayjs | undefined>>
->(({ children, onChange, value, manual, props }, ref) => {
+>(({ children, onChange, value, manual, props, isHideSelect }, ref) => {
   const commonPopoverRef = useRef<CommonPopoverRef>(null);
   const onHide = () => {
     commonPopoverRef.current.hide();
@@ -336,6 +342,7 @@ const DatePickerPopover = forwardRef<
             }}
             onHide={onHide}
             manual={manual}
+            isHideSelect={isHideSelect}
           ></CalendarSelect>
         </div>
       }
@@ -391,9 +398,11 @@ function CheckItemPopover({
         <DatePickerPopover
           ref={datePopoverRef}
           props={{ placement: 'rightTop', trigger: [] }}
+          isHideSelect
           onChange={(e) => {
             if (e) onChangeDate(e);
           }}
+          manual
         >
           <div className="py-1">
             <Spin spinning={spinning}>
@@ -1022,8 +1031,20 @@ function CheckDetail() {
 }
 
 function CheckDetailWrapper({ children }: { children: ReactNode }) {
-  const { isMobile, drawerOpen } = useContext(CheckContext);
-  if (!isMobile) return <div className="flex h-full flex-auto overflow-hidden ">{children}</div>;
+  const { isMobile, drawerOpen, chosenData } = useContext(CheckContext);
+  if (!isMobile) {
+    if (!chosenData.id) {
+      return (
+        <div className="flex h-full flex-auto items-center justify-center overflow-hidden">
+          <div className="">
+            <Icon type="CommonEmotionBlankColor" style={{ fontSize: 120 }}></Icon>
+            <div className="text-sm text-[#7F7F7F]">请选择待办事项～</div>
+          </div>
+        </div>
+      );
+    }
+    return <div className="flex h-full flex-auto overflow-hidden ">{children}</div>;
+  }
   return (
     <CommonDrawer
       drawerProps={{
