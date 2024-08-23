@@ -51,7 +51,7 @@ declare namespace API {
     owner_user_name: string;
     priority: number;
     project_name: string;
-    project_taskid: string;
+    project_taskid: number;
     region_id: number;
     sequence: number;
     startedAt: string;
@@ -84,7 +84,8 @@ declare namespace API {
     group_id?: number;
     id: number;
     priority: number;
-    project_taskid?: string;
+    project_taskid?: number;
+    taskid?: number;
     sequence: number;
     startedAt: string;
     statusName: string;

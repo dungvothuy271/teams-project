@@ -1,7 +1,15 @@
 import { useBoolean, useRequest, useSize } from 'ahooks';
 import { App } from 'antd';
 import dayjs from 'dayjs';
-import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { isBoolean } from 'lodash';
+import React, {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import {
   postBoardCardAllByUser,
   postBoardCardCreate,
@@ -9,6 +17,35 @@ import {
   postBoardCardUpdate,
   postBoardPersonal,
 } from 'src/services/checkList';
+
+export const dateKeyJson = {
+  all: '所有',
+  today: '今天',
+  tomorrow: '明天',
+  week: '近七天',
+} as const;
+
+type IDateKey = keyof typeof dateKeyJson;
+export const dateSelectList = Object.entries(dateKeyJson) as [IDateKey, string][];
+
+const groupKeyJson = {
+  default: '默认',
+  status: '状态',
+} as const;
+
+type IGroupKey = keyof typeof groupKeyJson;
+export const groupSelectList = Object.entries(groupKeyJson) as [IGroupKey, string][];
+
+const sortKeyJson = {
+  default: '手动',
+  endedAt: '截止时间',
+  priority: '优先级',
+  updatedAt: '更新时间',
+  createdAt: '创建时间',
+} as const;
+
+type ISortKey = keyof typeof groupKeyJson;
+export const sortSelectList = Object.entries(sortKeyJson) as [ISortKey, string][];
 
 export const CheckContext = createContext<{
   add: typeof postBoardCardCreate;
@@ -22,6 +59,17 @@ export const CheckContext = createContext<{
   isMobile: boolean;
   drawerOpen: boolean;
   changeDrawerOpen: (open: boolean) => void;
+  hideTabList: string[];
+  onChangeHideTabList: (tab: string | boolean) => void;
+  toggleTabList: string[];
+  onChangeToggleTabList: (tab: string | boolean) => void;
+  sortKey: ISortKey;
+  dateKey: IDateKey;
+  groupKey: IGroupKey;
+  onChangeFilterKey: (
+    type: 'sort' | 'date' | 'group',
+    value: IDateKey | IGroupKey | ISortKey,
+  ) => void;
 } | null>(null);
 
 const useCheckList = (cbk: (list: API.postBoardCardAllByUserModel[]) => void) => {
@@ -46,6 +94,26 @@ const useCheckList = (cbk: (list: API.postBoardCardAllByUserModel[]) => void) =>
     run,
   };
 };
+
+// const sortFilterList = (
+//   list: API.postBoardCardAllByUserModel[],
+//   { dateKey, groupKey, sortKey }: { dateKey: IDateKey; groupKey: IGroupKey; sortKey: ISortKey },
+// ) => {
+//   if (!list.length) return [];
+//   let nList = list;
+
+//   if (dateKey !== 'all') {
+//     if (dateKey === 'today') {
+//       // nList = list.filter(item=>);
+//     }
+//   }
+// };
+
+// const useFilterList = () => {
+//   const [dateKey, setDateKey] = useState<IDateKey>('all');
+//   const [groupKey, setGroupKey] = useState<IGroupKey>('default');
+//   const [sortKey, setSortKey] = useState<ISortKey>('default');
+// };
 
 export const CheckProvider = (props: { children: ReactNode }) => {
   const { message } = App.useApp();
@@ -129,6 +197,73 @@ export const CheckProvider = (props: { children: ReactNode }) => {
     setIsMobile(size.width < 640);
   }, [setIsMobile, size.width]);
 
+  const [hideTabList, setHideTabList] = useState<string[]>([]);
+
+  const onChangeHideTabList = useCallback((tab: string | boolean) => {
+    setHideTabList((pre) => {
+      if (isBoolean(tab)) {
+        return [];
+      }
+      if (pre.includes(tab)) {
+        return pre.filter((item) => item !== tab);
+      }
+      return [...pre, tab];
+    });
+  }, []);
+
+  const [toggleTabList, setToggleTabList] = useState<string[]>([]);
+
+  const onChangeToggleTabList = useCallback((tab: string | boolean) => {
+    setToggleTabList((pre) => {
+      if (isBoolean(tab)) {
+        return [];
+      }
+      if (pre.includes(tab)) {
+        return pre.filter((item) => item !== tab);
+      }
+      return [...pre, tab];
+    });
+  }, []);
+
+  const [dateKey, setDateKey] = useState<IDateKey>('all');
+  const [groupKey, setGroupKey] = useState<IGroupKey>('default');
+  const [sortKey, setSortKey] = useState<ISortKey>('default');
+
+  const onChangeFilterKey = useCallback(
+    (type: 'sort' | 'date' | 'group', value: IDateKey | IGroupKey | ISortKey) => {
+      if (type === 'sort') {
+        setSortKey(value as ISortKey);
+        return;
+      }
+      if (type === 'date') {
+        setDateKey(value as IDateKey);
+        return;
+      }
+      if (type === 'group') {
+        setGroupKey(value as IGroupKey);
+        return;
+      }
+    },
+    [],
+  );
+
+  const [showStatusList, setShowStatusList] = useState<
+    API.postBoardPersonalModel['boardStatuslist']
+  >([]);
+
+  useEffect(() => {
+    if (!toggleTabList?.length) {
+      setShowStatusList(statusList || []);
+      return;
+    }
+    setShowStatusList(statusList.filter((item) => !toggleTabList.includes(item.title)));
+  }, [statusList, toggleTabList]);
+
+  const [showList, setShowList] = useState<API.postBoardCardAllByUserModel[]>([]);
+  useEffect(() => {
+    // const dateList=dateKey==='all'?
+  }, [list, groupKey, dateKey]);
+
   return (
     <CheckContext.Provider
       value={{
@@ -136,13 +271,21 @@ export const CheckProvider = (props: { children: ReactNode }) => {
         update,
         loading,
         list,
-        statusList,
+        statusList: showStatusList,
         deleteItem,
         setChosenData,
         chosenData,
         isMobile,
         drawerOpen,
         changeDrawerOpen,
+        hideTabList,
+        onChangeHideTabList,
+        toggleTabList,
+        onChangeToggleTabList,
+        dateKey,
+        sortKey,
+        groupKey,
+        onChangeFilterKey,
       }}
     >
       {props.children}
