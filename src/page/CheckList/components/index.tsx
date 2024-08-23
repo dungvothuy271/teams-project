@@ -3,6 +3,7 @@ import React, { forwardRef, Key, ReactNode, useImperativeHandle, useState } from
 import { twMerge } from 'tailwind-merge';
 import VirtualList, { ListProps } from 'rc-virtual-list';
 import { useRequest } from 'ahooks';
+import { Icon } from '@ggyteams/teams-icon';
 
 export type CommonPopoverRef = {
   show: () => void;
@@ -132,5 +133,26 @@ export const CommonDrawer = ({
     >
       <div className="h-full  overflow-hidden">{children}</div>
     </Drawer>
+  );
+};
+
+export const CommonSelectLine = ({
+  children,
+  isChecked,
+}: {
+  children: ReactNode;
+  isChecked?: boolean;
+}) => {
+  return (
+    <div className="flex h-9 items-center justify-between gap-x-2 px-3">
+      <div className="flex-auto">{children}</div>
+      {isChecked && (
+        <Icon
+          type="CommonCheck"
+          style={{ fontSize: 24 }}
+          className="flex-none text-[#007AEB]"
+        ></Icon>
+      )}
+    </div>
   );
 };
