@@ -14,8 +14,23 @@ import { App, Calendar, ConfigProvider, Input, PopoverProps, Spin, Tooltip } fro
 import { Button } from '@nextui-org/react';
 import { AllIconType } from '@ggyteams/teams-icon/dist/component/Icon/iconType';
 import styles from './index.less';
-import { CheckContext, CheckProvider, useCheckUpdateAction, useInputChange } from './context';
-import { CommonDrawer, CommonPopover, CommonPopoverRef, VirtualScrollList } from './components';
+import {
+  CheckContext,
+  CheckProvider,
+  dateKeyJson,
+  dateSelectList,
+  groupSelectList,
+  sortSelectList,
+  useCheckUpdateAction,
+  useInputChange,
+} from './context';
+import {
+  CommonDrawer,
+  CommonPopover,
+  CommonPopoverRef,
+  CommonSelectLine,
+  VirtualScrollList,
+} from './components';
 import { StandardProps } from 'ahooks/lib/useControllableValue';
 import { postBoardUserList, postProjectList } from 'src/services/checkList';
 
@@ -81,7 +96,7 @@ function CommonIconButton({
     <Button
       variant="light"
       className={twMerge(
-        'min-w-fit h-6 w-6 items-center rounded px-1 py-1 text-center outline-0 hover:bg-[#E5E5E5] active:bg-[#CCCCCC]',
+        'h-6 w-6 min-w-fit items-center rounded px-1 py-1 text-center outline-0 hover:bg-[#E5E5E5] active:bg-[#CCCCCC]',
         !!plus && 'h-auto w-auto',
         className,
       )}
@@ -154,7 +169,7 @@ function PriorityIcon({
   return (
     <Button
       className={twMerge(
-        'min-w-fit h-6 rounded-sm px-1 py-0.5 text-sm outline-none',
+        'h-6 min-w-fit rounded-sm px-1 py-0.5 text-sm outline-none',
         styles[`priority-${value}-btn`],
       )}
       onPress={() => {
@@ -281,7 +296,7 @@ function CalendarSelect({
       <div className="flex justify-stretch gap-x-2 pb-4 pt-2">
         <Button
           variant="bordered"
-          className="min-w-fit h-8 w-full rounded border-1 border-solid border-[#A6A6A6] text-sm"
+          className="h-8 w-full min-w-fit rounded border-1 border-solid border-[#A6A6A6] text-sm"
           onPress={() => {
             setState(undefined);
             onHide();
@@ -290,7 +305,7 @@ function CalendarSelect({
           清除
         </Button>
         <Button
-          className="min-w-fit h-8 w-full rounded bg-[#007AEB] text-sm text-white"
+          className="h-8 w-full min-w-fit rounded bg-[#007AEB] text-sm text-white"
           onPress={() => {
             onChangeDate(value);
           }}
@@ -312,7 +327,7 @@ const DatePickerPopover = forwardRef<
   } & Partial<StandardProps<Dayjs | undefined>>
 >(({ children, onChange, value, manual, props, isHideSelect }, ref) => {
   const datePopoverRef = useRef<CommonPopoverRef>(null);
-  console.log({datePopoverRef})
+
   const onHide = () => {
     datePopoverRef.current.hide();
   };
@@ -408,7 +423,7 @@ function CheckItemPopover({
           <div className="py-1">
             <Spin spinning={spinning}>
               <div className="px-3">
-                <div className=" text-xs leading-[36px] text-[#7F7F7F]">截止时间</div>
+                <div className=" text-xs leading-[36px]  text-[#7F7F7F] ">截止时间</div>
 
                 <IconTooltipList
                   list={[
@@ -547,7 +562,18 @@ function CheckItem({
 }
 
 function CheckShowList({ list }: { list: API.postBoardCardAllByUserModel[] }) {
-  const { setChosenData, chosenData, changeDrawerOpen } = useContext(CheckContext);
+  const { setChosenData, chosenData, changeDrawerOpen, groupKey, statusList } =
+    useContext(CheckContext);
+  // console.log({ groupKey, statusList });
+  // if (groupKey === 'status') {
+  //   return (
+  //     <>
+  //       {statusList.map((item) => (
+  //         <StatusItem key={item.id} status={item}></StatusItem>
+  //       ))}
+  //     </>
+  //   );
+  // }
   return (
     <>
       {list.map((item) => (
@@ -565,13 +591,168 @@ function CheckShowList({ list }: { list: API.postBoardCardAllByUserModel[] }) {
   );
 }
 
+// const timeSelectList = [
+//   {
+//     name: '所有',
+//     key: 'all',
+//   },
+//   {
+//     name: '今天',
+//     key: 'today',
+//   },
+//   { name: '昨天', key: 'yesterday' },
+//   { name: '近七天', key: 'week' },
+// ];
+
+function TimeSelectPopover({ isAll, children }: { isAll?: boolean; children: ReactNode }) {
+  const { dateKey, onChangeFilterKey } = useContext(CheckContext);
+  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  if (!isAll) return children;
+  return (
+    <CommonPopover
+      props={{ trigger: ['click'], placement: 'bottomLeft' }}
+      width={120}
+      ref={commonPopoverRef}
+      content={
+        <>
+          {dateSelectList.map(([key, name]) => (
+            <CommonSelectLine
+              key={key}
+              isChecked={dateKey === key}
+              onChosen={() => {
+                onChangeFilterKey('date', key);
+                commonPopoverRef.current.hide();
+              }}
+            >
+              {name}
+            </CommonSelectLine>
+          ))}
+        </>
+      }
+    >
+      {children}
+    </CommonPopover>
+  );
+}
+
+function FilterSettingPopover({ children }: { children: ReactNode }) {
+  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  const { onChangeToggleTabList, onChangeFilterKey, sortKey, groupKey, toggleTabList } =
+    useContext(CheckContext);
+  const [showType, setShowType] = useState<'' | 'sort' | 'group'>('');
+  const onHide = () => {
+    setShowType('');
+    commonPopoverRef.current.hide();
+  };
+  return (
+    <CommonPopover
+      ref={commonPopoverRef}
+      props={{ trigger: ['click'], placement: 'bottomRight' }}
+      classNames={{ content: 'py-0' }}
+      width="fit-content"
+      content={
+        <div className="flex">
+          <div
+            className={twMerge(
+              'w-[136px] border-0 border-solid border-[#E5E5E5] py-1',
+              !!showType && '!border-r-1',
+            )}
+          >
+            <CommonSelectLine
+              onChosen={() => {
+                onChangeToggleTabList('已解决');
+                onHide();
+              }}
+              isChecked={toggleTabList.includes('已解决')}
+            >
+              隐藏已解决
+            </CommonSelectLine>
+            <CommonSelectLine
+              onChosen={() => {
+                setShowType('group');
+              }}
+              wrapperClassName={showType === 'group' && 'bg-[#CCE4FB]'}
+            >
+              <div className="flex items-center justify-between">
+                <div className="">分组</div>
+                <Icon
+                  type="CommonRight"
+                  style={{ fontSize: 16 }}
+                  className="flex-none text-[#595959]"
+                ></Icon>
+              </div>
+            </CommonSelectLine>
+            <CommonSelectLine
+              onChosen={() => {
+                setShowType('sort');
+              }}
+              wrapperClassName={showType === 'sort' && 'bg-[#CCE4FB]'}
+            >
+              <div className="flex items-center justify-between">
+                <div className="">排序</div>
+                <Icon
+                  type="CommonRight"
+                  style={{ fontSize: 16 }}
+                  className="flex-none text-[#595959]"
+                ></Icon>
+              </div>
+            </CommonSelectLine>
+          </div>
+          {showType === 'sort' && (
+            <div className="w-[136px] py-1">
+              {sortSelectList.map(([key, name]) => (
+                <CommonSelectLine
+                  onChosen={() => {
+                    onChangeFilterKey('sort', key);
+                    onHide();
+                  }}
+                  isChecked={sortKey === key}
+                  key={key}
+                >
+                  {name}
+                </CommonSelectLine>
+              ))}
+            </div>
+          )}
+          {showType === 'group' && (
+            <div className="w-[136px] py-1">
+              {groupSelectList.map(([key, name]) => (
+                <CommonSelectLine
+                  onChosen={() => {
+                    onChangeFilterKey('group', key);
+                    onHide();
+                  }}
+                  isChecked={groupKey === key}
+                  key={key}
+                >
+                  {name}
+                </CommonSelectLine>
+              ))}
+            </div>
+          )}
+        </div>
+      }
+    >
+      {children}
+    </CommonPopover>
+  );
+}
+
 function StatusHeader({
   title,
   isAll,
   className,
+  onClick,
+  isHide,
 }: Partial<
-  API.postBoardPersonalModel['boardStatuslist'][number] & { isAll?: boolean; className: string }
+  API.postBoardPersonalModel['boardStatuslist'][number] & {
+    isAll?: boolean;
+    className: string;
+    onClick: () => void;
+    isHide?: boolean;
+  }
 >) {
+  const { dateKey } = useContext(CheckContext);
   return (
     <div
       className={twMerge(
@@ -579,12 +760,26 @@ function StatusHeader({
         isAll ? 'py-2' : 'px-2 py-2.5',
         className,
       )}
+      onClick={onClick}
     >
-      <div className="flex flex-nowrap items-center gap-x-2">
-        <Icon type="CommonDownTriangle" style={{ fontSize: 16 }} className="text-[#595959]"></Icon>
-        <div className={twMerge('text-sm text-black', isAll && 'font-medium')}>{title}</div>
-      </div>
-      {isAll && <CommonIconButton type="CommonSetting"></CommonIconButton>}
+      <TimeSelectPopover isAll={isAll}>
+        <CommonIconButton
+          onClick={onClick}
+          className="py-0.5"
+          type="CommonDownTriangle"
+          iconClass={twMerge('text-[#595959] transition-transform', isHide && '-rotate-90')}
+          plus={
+            <div className={twMerge('text-sm text-black', isAll && 'font-medium')}>
+              {isAll ? dateKeyJson[dateKey] : title}
+            </div>
+          }
+        ></CommonIconButton>
+      </TimeSelectPopover>
+      {isAll && (
+        <FilterSettingPopover>
+          <CommonIconButton type="CommonSetting"></CommonIconButton>
+        </FilterSettingPopover>
+      )}
     </div>
   );
 }
@@ -600,23 +795,39 @@ function StatusItem({
   isAll?: boolean;
   classNames?: { header?: string; wrapper?: string };
 }) {
+  const { onChangeHideTabList, hideTabList } = useContext(CheckContext);
+  const onHeaderClick = () => {
+    if (isAll || !status?.title) return;
+    onChangeHideTabList(status.title);
+  };
+  const isHide = hideTabList.includes(status?.title);
+  if (!status?.title) return <></>;
+
   return (
     <div>
-      <StatusHeader {...status} isAll={isAll} className={classNames?.header}></StatusHeader>
-      <div className={twMerge(classNames?.wrapper)}>
+      <StatusHeader
+        {...status}
+        onClick={onHeaderClick}
+        isAll={isAll}
+        className={classNames?.header}
+        isHide={isHide}
+      ></StatusHeader>
+      <div
+        className={twMerge(
+          'transition-all',
+          classNames?.wrapper,
+          isHide ? 'overflow-hidden opacity-0' : 'opacity-1',
+        )}
+        style={{ maxHeight: isHide ? 0 : 40 * (list?.length || 1) }}
+      >
         <CheckShowList list={list}></CheckShowList>
       </div>
     </div>
   );
 }
 
-function StatusList({
-  statusList,
-  list,
-}: {
-  statusList: API.postBoardPersonalModel['boardStatuslist'];
-  list: API.postBoardCardAllByUserModel[];
-}) {
+function StatusShowList() {
+  const { statusList, list } = useContext(CheckContext);
   return (
     <>
       {statusList.map((status) => (
@@ -787,26 +998,34 @@ function ChosenProject() {
           itemHeight={36}
           height={36 * 4}
         >
-          {({ project_taskid, project_name }) => (
-            <div
-              className="flex h-9 cursor-pointer items-center justify-between gap-x-2 px-3"
-              key={project_taskid}
-              onClick={() => {
-                if (project_taskid === chosenData.project_taskid) {
-                  commonPopoverRef.current.hide();
-                  return;
-                }
-                onUpdate({ project_taskid });
-              }}
-            >
-              <div className="flex-auto truncate text-sm text-black" title={project_name}>
-                {project_name}
+          {({ project_taskid, project_name }) => {
+            const id = Number(project_taskid);
+            return (
+              <div
+                className="flex h-9 cursor-pointer items-center justify-between gap-x-2 px-3"
+                key={project_taskid}
+                onClick={() => {
+                  if (!id) return;
+                  if (id === chosenData.taskid) {
+                    commonPopoverRef.current.hide();
+                    return;
+                  }
+                  onUpdate({ taskid: id });
+                }}
+              >
+                <div className="flex-auto truncate text-sm text-black" title={project_name}>
+                  {project_name}
+                </div>
+                {chosenData.taskid === id && (
+                  <Icon
+                    type="CommonCheck"
+                    className="text-[#007AEB]"
+                    style={{ fontSize: 24 }}
+                  ></Icon>
+                )}
               </div>
-              {chosenData.project_taskid === project_taskid && (
-                <Icon type="CommonCheck" className="text-[#007AEB]" style={{ fontSize: 24 }}></Icon>
-              )}
-            </div>
-          )}
+            );
+          }}
         </VirtualScrollList>
       }
     >
@@ -1059,7 +1278,7 @@ function CheckDetailWrapper({ children }: { children: ReactNode }) {
 }
 
 function CheckListProviderContent() {
-  const { loading, list, statusList, isMobile } = useContext(CheckContext);
+  const { loading, list, statusList, isMobile, groupKey } = useContext(CheckContext);
   return (
     <Spin spinning={loading}>
       <div
@@ -1080,19 +1299,21 @@ function CheckListProviderContent() {
             <AddCheckInput></AddCheckInput>
           </div>
           <div className="flex-auto overflow-y-auto px-3">
-            <CheckShowList list={list}></CheckShowList>
-            <StatusItem
-              status={statusList.find((item) => item.title === '已解决')}
-              list={list.filter((item) => item.statusName === '已解决')}
-            ></StatusItem>
+            {groupKey === 'default' && (
+              <>
+                <CheckShowList list={list}></CheckShowList>
+                <StatusItem
+                  status={statusList.find((item) => item.title === '已解决')}
+                  list={list.filter((item) => item.statusName === '已解决')}
+                ></StatusItem>
+              </>
+            )}
+            {groupKey === 'status' && <StatusShowList></StatusShowList>}
           </div>
         </div>
         <CheckDetailWrapper>
           <CheckDetail></CheckDetail>
         </CheckDetailWrapper>
-        {/* <div className="flex h-full flex-auto overflow-hidden ">
-         
-        </div> */}
       </div>
     </Spin>
   );

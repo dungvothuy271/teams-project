@@ -13,7 +13,7 @@ export type CommonPopoverRef = {
 export const CommonPopover = forwardRef<
   CommonPopoverRef,
   {
-    width?: number;
+    width?: number | string;
     content: ReactNode;
     props?: Pick<PopoverProps, 'trigger' | 'placement' | 'destroyTooltipOnHide'>;
     render?: ({ open }: { open: boolean; setOpen: (open: boolean) => void }) => ReactNode;
@@ -73,22 +73,22 @@ export function VirtualScrollList<
 } & Pick<ListProps<T>, 'children' | 'itemHeight' | 'height'>) {
   const [list, setList] = useState<T[]>([]);
   const [params, setParams] = useState<P>({ key: '', num: 10, page: 1 } as P);
-  const [isDone, setIsDone] = useState<boolean>(false)
+  const [isDone, setIsDone] = useState<boolean>(false);
   const { loading, run } = useRequest(getList, {
     // manual: true,
     defaultParams: [params],
     onSuccess: (res, [p]) => {
-      const nList = res?.data?.res || []
+      const nList = res?.data?.res || [];
       setList((pre) => {
-        if (p.page === 1) return nList?.filter(item => !!item[itemKey]) || [];
-        return [...pre, ...(nList?.filter(item => !!item[itemKey]) || [])];
+        if (p.page === 1) return nList?.filter((item) => !!item[itemKey]) || [];
+        return [...pre, ...(nList?.filter((item) => !!item[itemKey]) || [])];
       });
-      setIsDone(nList.length < p.num)
+      setIsDone(nList.length < p.num);
       setParams(p);
     },
   });
   const onScroll = (e: React.UIEvent<HTMLElement, UIEvent>) => {
-    if (isDone) return
+    if (isDone) return;
     if (Math.abs(e.currentTarget.scrollHeight - e.currentTarget.scrollTop - height) <= 16) {
       run({ ...params, page: params.page + 1 });
     }
@@ -143,12 +143,22 @@ export const CommonDrawer = ({
 export const CommonSelectLine = ({
   children,
   isChecked,
+  onChosen,
+  wrapperClassName,
 }: {
   children: ReactNode;
   isChecked?: boolean;
+  onChosen?: () => void;
+  wrapperClassName?: string;
 }) => {
   return (
-    <div className="flex h-9 items-center justify-between gap-x-2 px-3">
+    <div
+      className={twMerge(
+        'flex h-9 cursor-pointer items-center justify-between gap-x-2 px-3 text-black hover:bg-[#CCE4FB]',
+        wrapperClassName,
+      )}
+      onClick={onChosen}
+    >
       <div className="flex-auto">{children}</div>
       {isChecked && (
         <Icon
