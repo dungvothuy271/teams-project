@@ -979,6 +979,13 @@ function AddCheckInput() {
   );
 }
 
+function sliceText(text: string, num: number) {
+  if (text.length > num) {
+    return `${text.slice(0, num)}...`;
+  }
+  return text;
+}
+
 function ChosenProject() {
   const { chosenData } = useContext(CheckContext);
   const commonPopoverRef = useRef<CommonPopoverRef>(null);
@@ -1036,7 +1043,7 @@ function ChosenProject() {
           <div
             className={twMerge('text-sm text-[#A6A6A6]', !!chosenData.project_name && 'text-black')}
           >
-            {chosenData.project_name || '选择所属项目'}
+            {sliceText(chosenData.project_name, 5) || '选择所属项目'}
           </div>
         }
       ></CommonIconButton>
