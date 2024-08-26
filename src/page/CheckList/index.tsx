@@ -117,8 +117,6 @@ function TooltipText({ text, children }: { text: string; children: ReactNode }) 
   );
 }
 
-type TooltipTextProps = Parameters<typeof TooltipText>[number];
-
 function IconTooltip({
   text,
   button,
@@ -203,7 +201,7 @@ function CalendarSelect({
         }}
         fullscreen={false}
         rootClassName={styles['check-calendar-select']}
-        headerRender={({ value, type, onTypeChange, onChange }) => (
+        headerRender={({ value, onChange }) => (
           <>
             <div className=" text-xs leading-[40px] text-[#7F7F7F]">截止时间</div>
             {!manual && (
@@ -292,7 +290,7 @@ function CalendarSelect({
         <Button
           variant="bordered"
           className="h-8 w-full min-w-fit rounded border-1 border-solid border-[#A6A6A6] text-sm"
-          onClick={(e) => {
+          onClick={() => {
             setState(undefined);
             onHide();
           }}
@@ -358,7 +356,7 @@ const CheckItemPopover = forwardRef<
   // };
 
   const { commonPopoverRef, onHide } = useCommonPopoverRef(ref);
-  const { statusList, deleteItem, update, isMobileLayout, isMobile } = useContext(CheckContext);
+  const { statusList, deleteItem, update, isMobileLayout } = useContext(CheckContext);
   const [spinning, setSpinning] = useState<boolean>(false);
   const onDelete = async () => {
     setSpinning(true);
@@ -569,18 +567,7 @@ function CheckItem({
 }
 
 function CheckShowList({ list }: { list: API.postBoardCardAllByUserModel[] }) {
-  const { setChosenData, chosenData, changeDrawerOpen, groupKey, statusList } =
-    useContext(CheckContext);
-  // console.log({ groupKey, statusList });
-  // if (groupKey === 'status') {
-  //   return (
-  //     <>
-  //       {statusList.map((item) => (
-  //         <StatusItem key={item.id} status={item}></StatusItem>
-  //       ))}
-  //     </>
-  //   );
-  // }
+  const { setChosenData, chosenData, changeDrawerOpen } = useContext(CheckContext);
   return (
     <>
       {list.map((item) => (
@@ -938,7 +925,7 @@ function AddCheckInput() {
     if (!data.title) return;
     setTrue();
     try {
-      await add({ ...data });
+      await add({ ...data, priority: data.priority || 4 });
       setData({ title: undefined, endedAt: undefined, priority: undefined });
     } catch {
     } finally {
