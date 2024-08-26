@@ -95,6 +95,8 @@ export const getShowListByDateOrSort = (
   }
 };
 
+export const statusShowTitleList = ['新建', '重新打开', '处理中', '延后处理', '已解决'];
+
 export const CheckContext = createContext<{
   add: typeof postBoardCardCreate;
   update: typeof postBoardCardUpdate;
@@ -122,24 +124,33 @@ export const CheckContext = createContext<{
 } | null>(null);
 
 const useCheckList = (cbk: (list: API.postBoardCardAllByUserModel[]) => void) => {
-  const { data, loading } = useRequest(postBoardPersonal);
+  const [statusList, setStatusList] = useState<API.postBoardPersonalModel['boardStatuslist']>([]);
+  const [board, setBoard] = useState<Partial<API.postBoardPersonalModel['board']>>({});
+  const { loading } = useRequest(postBoardPersonal, {
+    onSuccess: (data) => {
+      setBoard(data?.data?.board || {});
+      setStatusList(data?.data?.boardStatuslist || []);
+    },
+  });
+
+  const [list, setList] = useState<API.postBoardCardAllByUserModel[]>([]);
   const {
-    data: list,
+    // data: list,
     loading: listLoading,
     run,
   } = useRequest(() => postBoardCardAllByUser({ num: 100000 }), {
     // defaultParams: [{ num: 100000 }],
     onSuccess: (res) => {
+      setList(res?.data?.res || []);
       cbk(res?.data?.res || []);
     },
   });
   // console.log(data, list);
   return {
-    statusList: data?.data?.boardStatuslist || [],
-    data,
-    list: list?.data?.res || [],
+    statusList,
+    list,
     loading: loading || listLoading,
-    board: data?.data?.board,
+    board,
     run,
   };
 };
@@ -301,15 +312,21 @@ export const CheckProvider = (props: { children: ReactNode }) => {
   >([]);
 
   useEffect(() => {
+    // console.log({ toggleTabList });
+    const showList =
+      statusShowTitleList
+        .map((title) => statusList?.find?.((item) => item?.title === title))
+        .filter((item) => !!item) || [];
     if (!toggleTabList?.length) {
-      setShowStatusList(statusList || []);
+      setShowStatusList(showList || []);
       return;
     }
-    setShowStatusList(statusList.filter((item) => !toggleTabList.includes(item.title)));
+    setShowStatusList(showList.filter((item) => !toggleTabList.includes(item.title)));
   }, [statusList, toggleTabList]);
 
   const [showList, setShowList] = useState<API.postBoardCardAllByUserModel[]>([]);
   useEffect(() => {
+    console.log({ list });
     setShowList(
       getShowListByDateOrSort(getShowListByDateOrSort(list, 'date', dateKey), 'sort', sortKey),
     );
