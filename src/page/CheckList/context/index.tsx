@@ -22,16 +22,17 @@ import isBetween from 'dayjs/plugin/isBetween';
 
 dayjs.extend(isBetween);
 
-export const getTimeString = (date?: string) => {
-  if (!date) return '';
+export const getTimeString = (date?: string, showBeforeToday?: boolean): [string, boolean] => {
+  if (!date) return ['', false];
   const [cD, nD] = [dayjs(date), dayjs()];
   if (cD.isSame(nD, 'day')) {
-    return '今天';
+    return ['今天', false];
   }
+  const isBeforeToday = cD.isBefore(nD, 'day');
   if (cD.isBefore(nD, 'year')) {
-    return cD.format('YY/MM/DD');
+    return [cD.format('YY/MM/DD'), isBeforeToday];
   }
-  return cD.format('MM/DD');
+  return [cD.format('MM/DD'), isBeforeToday];
 };
 
 export const dateKeyJson = {

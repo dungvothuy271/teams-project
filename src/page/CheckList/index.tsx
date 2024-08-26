@@ -511,23 +511,13 @@ function CheckItem({
   onChose: () => void;
   isChosen: boolean;
 }) {
-  const { isMobile } = useContext(CheckContext);
+  // const { isMobile } = useContext(CheckContext);
   const { priority, title, endedAt, statusName, id } = item;
   const isDone = statusName === '已解决';
   const commonPopoverRef = useRef<CommonPopoverRef>(null);
 
   const ref = useRef<HTMLDivElement>(null);
-  // useLongPress(
-  //   () => {
-  //     // if (isMobile) commonPopoverRef.current.show();
-  //   },
-  //   ref,
-  //   {
-  //     onClick: () => {
-  //       onChose();
-  //     },
-  //   },
-  // );
+  const [date, isBeforeToday] = getTimeString(endedAt);
 
   return (
     <CheckItemPopover {...item} ref={commonPopoverRef}>
@@ -556,9 +546,10 @@ function CheckItem({
             className={twMerge(
               'flex-none text-xs leading-[18px] text-primary',
               isDone && 'text-[#7F7F7F]',
+              isBeforeToday && 'text-[#EB4100]',
             )}
           >
-            {getTimeString(endedAt)}
+            {date}
           </div>
         )}
       </div>
@@ -896,6 +887,7 @@ function DatePickerPopoverMain({
   date?: string;
   onChange: (date: string) => void;
 }) {
+  const [dateString, isBeforeToday] = getTimeString(date);
   return (
     <DatePickerPopover
       value={date ? dayjs(date) : dayjs()}
@@ -905,12 +897,22 @@ function DatePickerPopoverMain({
     >
       <CommonIconButton
         type="CommonDate"
-        iconClass={twMerge('text-[#646464]', !!date && 'text-[#007AEB] ')}
-        className={twMerge(
-          !!date &&
-            'flex h-auto w-auto items-center px-2 py-0.5 hover:bg-[#CCE4FB] active:bg-[#99C9F7]',
+        iconClass={twMerge(
+          'text-[#646464]',
+          !!date && 'text-[#007AEB] ',
+          isBeforeToday && 'text-[#EB4100]',
         )}
-        plus={!!date && <div className="text-sm text-[#007AEB]">{getTimeString(date)}</div>}
+        className={twMerge(
+          !!dateString && 'flex h-auto w-auto items-center px-2 py-0.5 ',
+          !!dateString && !isBeforeToday && 'hover:!bg-[#CCE4FB] active:!bg-[#99C9F7]',
+        )}
+        plus={
+          !!date && (
+            <div className={twMerge('text-sm text-[#007AEB]', isBeforeToday && 'text-[#EB4100]')}>
+              {dateString}
+            </div>
+          )
+        }
       ></CommonIconButton>
     </DatePickerPopover>
   );
@@ -1254,7 +1256,7 @@ function CheckDetailWrapper({ children }: { children: ReactNode }) {
   if (!isMobileLayout) {
     if (!chosenData.id) {
       return (
-        <div className="flex h-full flex-auto items-center justify-center overflow-hidden">
+        <div className="flex h-full flex-auto items-center justify-center overflow-hidden rounded-lg">
           <div className="">
             <Icon type="CommonEmotionBlankColor" style={{ fontSize: 120 }}></Icon>
             <div className="text-sm text-[#7F7F7F]">请选择待办事项～</div>
@@ -1262,7 +1264,7 @@ function CheckDetailWrapper({ children }: { children: ReactNode }) {
         </div>
       );
     }
-    return <div className="flex h-full flex-auto overflow-hidden ">{children}</div>;
+    return <div className="flex h-full flex-auto overflow-hidden rounded-lg">{children}</div>;
   }
   return (
     <CommonDrawer
@@ -1284,13 +1286,13 @@ function CheckListProviderContent() {
       <div
         className={twMerge(
           '   h-screen w-screen gap-x-2  overflow-hidden bg-[#F9F9FA]',
-          isMobileLayout ? '' : 'flex justify-between',
+          isMobileLayout ? '' : 'mx-auto flex  justify-between  p-2',
           styles['check-list'],
         )}
       >
         <div
           className={twMerge(
-            'relative  h-full  flex-none overflow-hidden   rounded-lg bg-white py-1',
+            'relative  h-full  flex-none overflow-hidden    rounded-lg bg-white py-1',
             isMobileLayout ? 'w-full' : 'w-[323px]',
           )}
         >
@@ -1308,7 +1310,9 @@ function CheckListProviderContent() {
             <div className="h-full w-full overflow-auto px-3">
               {groupKey === 'default' && (
                 <>
-                  <CheckShowList list={list}></CheckShowList>
+                  <CheckShowList
+                    list={list.filter((item) => item.statusName !== '已解决')}
+                  ></CheckShowList>
                   <StatusItem
                     status={statusList.find((item) => item.title === '已解决')}
                     list={list.filter((item) => item.statusName === '已解决')}

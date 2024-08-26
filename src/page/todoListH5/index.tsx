@@ -34,6 +34,7 @@ const TodoListH5 = () => {
     let app = root.childNodes[0] as HTMLElement;
     app.style.height = '100%';
     initialApp();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [numList, setNumList] = useState<number[]>([]);
