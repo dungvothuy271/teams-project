@@ -1,12 +1,5 @@
 import { useBoolean, useControllableValue, useSetState } from 'ahooks';
-import React, {
-  forwardRef,
-  ReactNode,
-  useContext,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
+import React, { forwardRef, ReactNode, useContext, useRef, useState } from 'react';
 import { Icon } from '@ggyteams/teams-icon';
 import { twMerge } from 'tailwind-merge';
 import dayjs, { Dayjs } from 'dayjs';
@@ -19,6 +12,7 @@ import {
   CheckProvider,
   dateKeyJson,
   dateSelectList,
+  getTimeString,
   groupSelectList,
   sortSelectList,
   useCheckUpdateAction,
@@ -29,6 +23,7 @@ import {
   CommonPopover,
   CommonPopoverRef,
   CommonSelectLine,
+  useCommonPopoverRef,
   VirtualScrollList,
 } from './components';
 import { StandardProps } from 'ahooks/lib/useControllableValue';
@@ -297,7 +292,7 @@ function CalendarSelect({
         <Button
           variant="bordered"
           className="h-8 w-full min-w-fit rounded border-1 border-solid border-[#A6A6A6] text-sm"
-          onPress={() => {
+          onClick={(e) => {
             setState(undefined);
             onHide();
           }}
@@ -306,7 +301,7 @@ function CalendarSelect({
         </Button>
         <Button
           className="h-8 w-full min-w-fit rounded bg-[#007AEB] text-sm text-white"
-          onPress={() => {
+          onClick={() => {
             onChangeDate(value);
           }}
         >
@@ -322,27 +317,11 @@ const DatePickerPopover = forwardRef<
   {
     children: ReactNode;
     manual?: boolean;
-    props?: Pick<PopoverProps, 'trigger' | 'placement'>;
+    props?: Pick<PopoverProps, 'trigger' | 'placement' | 'destroyTooltipOnHide'>;
     isHideSelect?: boolean;
   } & Partial<StandardProps<Dayjs | undefined>>
 >(({ children, onChange, value, manual, props, isHideSelect }, ref) => {
-  const datePopoverRef = useRef<CommonPopoverRef>(null);
-
-  const onHide = () => {
-    datePopoverRef.current.hide();
-  };
-
-  useImperativeHandle(ref, () => ({
-    show: () => {
-      datePopoverRef.current.show();
-    },
-    hide: () => {
-      datePopoverRef.current.hide();
-    },
-    toggle: () => {
-      datePopoverRef.current.toggle();
-    },
-  }));
+  const { commonPopoverRef: datePopoverRef, onHide } = useCommonPopoverRef(ref);
 
   return (
     <CommonPopover
@@ -368,25 +347,27 @@ const DatePickerPopover = forwardRef<
     </CommonPopover>
   );
 });
-function CheckItemPopover({
-  children,
-  uuid,
-  id,
-}: { children: ReactNode } & Partial<API.postBoardCardAllByUserModel>) {
-  const commonPopoverRef = useRef<CommonPopoverRef>(null);
-  const onHide = () => {
-    commonPopoverRef.current.hide();
-  };
-  const { statusList, deleteItem, update, isMobile } = useContext(CheckContext);
+
+const CheckItemPopover = forwardRef<
+  CommonPopoverRef,
+  { children: ReactNode } & Partial<API.postBoardCardAllByUserModel>
+>(({ children, uuid, id }, ref) => {
+  // const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  // const onHide = () => {
+  //   commonPopoverRef.current.hide();
+  // };
+
+  const { commonPopoverRef, onHide } = useCommonPopoverRef(ref);
+  const { statusList, deleteItem, update, isMobileLayout, isMobile } = useContext(CheckContext);
   const [spinning, setSpinning] = useState<boolean>(false);
   const onDelete = async () => {
     setSpinning(true);
     try {
       await deleteItem({ uuid });
+      onHide();
     } catch {
     } finally {
       setSpinning(false);
-      onHide();
     }
   };
 
@@ -394,10 +375,10 @@ function CheckItemPopover({
     setSpinning(true);
     try {
       await update({ id, ...changeData });
+      onHide();
     } catch {
     } finally {
       setSpinning(false);
-      onHide();
     }
   };
   const onChangeDate = (date: Dayjs) => {
@@ -409,11 +390,18 @@ function CheckItemPopover({
   return (
     <CommonPopover
       ref={commonPopoverRef}
-      props={{ trigger: ['contextMenu'], placement: isMobile ? 'bottom' : 'rightBottom' }}
+      props={{
+        trigger: ['contextMenu'],
+        placement: isMobileLayout ? 'bottom' : 'rightBottom',
+      }}
       content={
         <DatePickerPopover
           ref={datePopoverRef}
-          props={{ placement: 'rightTop', trigger: [] }}
+          props={{
+            placement: isMobileLayout ? 'bottom' : 'rightTop',
+            trigger: [],
+            destroyTooltipOnHide: false,
+          }}
           isHideSelect
           onChange={(e) => {
             if (e) onChangeDate(e);
@@ -516,7 +504,7 @@ function CheckItemPopover({
       {children}
     </CommonPopover>
   );
-}
+});
 function CheckItem({
   onChose,
   isChosen,
@@ -525,12 +513,28 @@ function CheckItem({
   onChose: () => void;
   isChosen: boolean;
 }) {
+  const { isMobile } = useContext(CheckContext);
   const { priority, title, endedAt, statusName, id } = item;
   const isDone = statusName === '已解决';
+  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+
+  const ref = useRef<HTMLDivElement>(null);
+  // useLongPress(
+  //   () => {
+  //     // if (isMobile) commonPopoverRef.current.show();
+  //   },
+  //   ref,
+  //   {
+  //     onClick: () => {
+  //       onChose();
+  //     },
+  //   },
+  // );
 
   return (
-    <CheckItemPopover {...item}>
+    <CheckItemPopover {...item} ref={commonPopoverRef}>
       <div
+        ref={ref}
         onClick={onChose}
         className={twMerge(
           'relative flex w-full cursor-pointer items-center justify-between gap-x-2 overflow-hidden rounded px-4 py-2.5 transition-colors hover:bg-primary-bg',
@@ -540,7 +544,10 @@ function CheckItem({
         <div className="flex flex-auto items-center gap-x-2 overflow-hidden">
           <StatusIcon priority={priority} statusName={statusName} id={id}></StatusIcon>
           <div
-            className={twMerge('flex-auto truncate text-sm', isDone && 'text-[#7F7F7F]')}
+            className={twMerge(
+              'flex-auto select-none truncate text-sm',
+              isDone && 'text-[#7F7F7F]',
+            )}
             title={title}
           >
             {title}
@@ -553,7 +560,7 @@ function CheckItem({
               isDone && 'text-[#7F7F7F]',
             )}
           >
-            {dayjs(endedAt).format('MM-DD')}
+            {getTimeString(endedAt)}
           </div>
         )}
       </div>
@@ -916,9 +923,7 @@ function DatePickerPopoverMain({
           !!date &&
             'flex h-auto w-auto items-center px-2 py-0.5 hover:bg-[#CCE4FB] active:bg-[#99C9F7]',
         )}
-        plus={
-          !!date && <div className="text-sm text-[#007AEB]">{dayjs(date).format('YYYY-MM-DD')}</div>
-        }
+        plus={!!date && <div className="text-sm text-[#007AEB]">{getTimeString(date)}</div>}
       ></CommonIconButton>
     </DatePickerPopover>
   );
@@ -934,9 +939,9 @@ function AddCheckInput() {
     setTrue();
     try {
       await add({ ...data });
+      setData({ title: undefined, endedAt: undefined, priority: undefined });
     } catch {
     } finally {
-      setData({ title: undefined, endedAt: undefined, priority: undefined });
       setFalse();
     }
   };
@@ -1164,7 +1169,7 @@ function ChosenUser() {
 }
 
 function CheckDetail() {
-  const { chosenData, isMobile, changeDrawerOpen } = useContext(CheckContext);
+  const { chosenData, isMobileLayout, changeDrawerOpen } = useContext(CheckContext);
   const { onUpdate } = useCheckUpdateAction(chosenData);
 
   const { value: title, onChange: onChangeTitle } = useInputChange(chosenData.title);
@@ -1176,7 +1181,7 @@ function CheckDetail() {
   return (
     <div className="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white px-4 pb-2">
       <div className="flex flex-none items-center justify-between gap-x-2 py-3">
-        {isMobile && (
+        {isMobileLayout && (
           <div
             className="flex h-4 flex-none cursor-pointer items-center"
             onClick={() => {
@@ -1258,8 +1263,8 @@ function CheckDetail() {
 }
 
 function CheckDetailWrapper({ children }: { children: ReactNode }) {
-  const { isMobile, drawerOpen, chosenData } = useContext(CheckContext);
-  if (!isMobile) {
+  const { isMobileLayout, drawerOpen, chosenData } = useContext(CheckContext);
+  if (!isMobileLayout) {
     if (!chosenData.id) {
       return (
         <div className="flex h-full flex-auto items-center justify-center overflow-hidden">
@@ -1277,6 +1282,7 @@ function CheckDetailWrapper({ children }: { children: ReactNode }) {
       drawerProps={{
         open: drawerOpen,
         width: '100%',
+        autoFocus: false,
       }}
     >
       {children}
@@ -1285,37 +1291,45 @@ function CheckDetailWrapper({ children }: { children: ReactNode }) {
 }
 
 function CheckListProviderContent() {
-  const { loading, list, statusList, isMobile, groupKey } = useContext(CheckContext);
+  const { loading, list, statusList, isMobileLayout, groupKey } = useContext(CheckContext);
   return (
     <Spin spinning={loading}>
       <div
         className={twMerge(
-          '   h-screen w-screen  gap-x-2 bg-[#F9F9FA]',
-          isMobile ? '' : 'flex justify-between',
+          '   h-screen w-screen gap-x-2  overflow-hidden bg-[#F9F9FA]',
+          isMobileLayout ? '' : 'flex justify-between',
           styles['check-list'],
         )}
       >
         <div
           className={twMerge(
-            'relative flex h-full  flex-none flex-col overflow-hidden rounded-lg bg-white py-1',
-            isMobile ? 'w-full' : 'w-[323px]',
+            'relative  h-full  flex-none overflow-hidden   rounded-lg bg-white py-1',
+            isMobileLayout ? 'w-full' : 'w-[323px]',
           )}
         >
-          <div className="flex-none px-3">
+          <div className="sticky top-0 z-10 bg-white px-3">
             <StatusHeader isAll title={'所有'}></StatusHeader>
             <AddCheckInput></AddCheckInput>
           </div>
-          <div className="flex-auto overflow-y-auto px-3">
-            {groupKey === 'default' && (
-              <>
-                <CheckShowList list={list}></CheckShowList>
-                <StatusItem
-                  status={statusList.find((item) => item.title === '已解决')}
-                  list={list.filter((item) => item.statusName === '已解决')}
-                ></StatusItem>
-              </>
-            )}
-            {groupKey === 'status' && <StatusShowList></StatusShowList>}
+          <div
+            className=""
+            onScroll={(e) => {
+              console.log(e);
+            }}
+            style={{ height: 'calc(100% - 82px)' }}
+          >
+            <div className="h-full w-full overflow-auto px-3">
+              {groupKey === 'default' && (
+                <>
+                  <CheckShowList list={list}></CheckShowList>
+                  <StatusItem
+                    status={statusList.find((item) => item.title === '已解决')}
+                    list={list.filter((item) => item.statusName === '已解决')}
+                  ></StatusItem>
+                </>
+              )}
+              {groupKey === 'status' && <StatusShowList></StatusShowList>}
+            </div>
           </div>
         </div>
         <CheckDetailWrapper>

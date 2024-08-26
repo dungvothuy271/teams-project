@@ -1,14 +1,43 @@
 import { Popover, PopoverProps, Spin, Input, Drawer, DrawerProps } from 'antd';
-import React, { forwardRef, Key, ReactNode, useImperativeHandle, useState } from 'react';
+import React, { forwardRef, Key, ReactNode, useImperativeHandle, useRef, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import VirtualList, { ListProps } from 'rc-virtual-list';
-import { useRequest } from 'ahooks';
+import { useDebounceFn, useRequest } from 'ahooks';
 import { Icon } from '@ggyteams/teams-icon';
 
 export type CommonPopoverRef = {
   show: () => void;
   hide: () => void;
   toggle: () => void;
+};
+
+export const useCommonPopoverRef = (ref: React.Ref<CommonPopoverRef>) => {
+  const commonPopoverRef = useRef<CommonPopoverRef>(null);
+
+  useImperativeHandle(ref, () => ({
+    show: () => {
+      commonPopoverRef.current.show();
+    },
+    hide: () => {
+      commonPopoverRef.current.hide();
+    },
+    toggle: () => {
+      commonPopoverRef.current.toggle();
+    },
+  }));
+
+  const onHide = () => {
+    commonPopoverRef.current.hide();
+  };
+
+  const onShow = () => {
+    commonPopoverRef.current.show();
+  };
+  const onToggle = () => {
+    commonPopoverRef.current.toggle();
+  };
+
+  return { onHide, onShow, onToggle, commonPopoverRef };
 };
 export const CommonPopover = forwardRef<
   CommonPopoverRef,
@@ -93,6 +122,15 @@ export function VirtualScrollList<
       run({ ...params, page: params.page + 1 });
     }
   };
+
+  const { run: onChangeValue } = useDebounceFn<React.ChangeEventHandler<HTMLInputElement>>(
+    (e) => {
+      run({ ...params, key: e.currentTarget.value || '', page: 1 });
+    },
+    {
+      wait: 500,
+    },
+  );
   return (
     <Spin spinning={spinning || loading}>
       <div className="border-0 !border-b border-solid border-[#E5E5E5]">
@@ -100,9 +138,7 @@ export function VirtualScrollList<
           variant="borderless"
           placeholder={placeholder}
           classNames={{ input: 'px-3 py-2 text-sm leading-5' }}
-          onBlur={(e) => {
-            run({ ...params, key: e.currentTarget.value || '', page: 1 });
-          }}
+          onChange={onChangeValue}
         ></Input>
       </div>
       <VirtualList<T>
@@ -134,6 +170,8 @@ export const CommonDrawer = ({
         body: '!p-0',
       }}
       {...drawerProps}
+      autoFocus={false}
+      // destroyOnClose
     >
       <div className="h-full  overflow-hidden">{children}</div>
     </Drawer>

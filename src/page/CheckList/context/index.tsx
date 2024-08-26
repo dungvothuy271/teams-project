@@ -1,7 +1,7 @@
 import { useBoolean, useRequest, useSize } from 'ahooks';
 import { App } from 'antd';
 import dayjs from 'dayjs';
-import { isBoolean } from 'lodash';
+import { isBoolean, orderBy } from 'lodash';
 import React, {
   createContext,
   ReactNode,
@@ -17,6 +17,22 @@ import {
   postBoardCardUpdate,
   postBoardPersonal,
 } from 'src/services/checkList';
+import { isMobile } from 'react-device-detect';
+import isBetween from 'dayjs/plugin/isBetween';
+
+dayjs.extend(isBetween);
+
+export const getTimeString = (date?: string) => {
+  if (!date) return '';
+  const [cD, nD] = [dayjs(date), dayjs()];
+  if (cD.isSame(nD, 'day')) {
+    return '今天';
+  }
+  if (cD.isBefore(nD, 'year')) {
+    return cD.format('YY/MM/DD');
+  }
+  return cD.format('MM/DD');
+};
 
 export const dateKeyJson = {
   all: '所有',
@@ -44,8 +60,40 @@ const sortKeyJson = {
   createdAt: '创建时间',
 } as const;
 
-type ISortKey = keyof typeof groupKeyJson;
+type ISortKey = keyof typeof sortKeyJson;
 export const sortSelectList = Object.entries(sortKeyJson) as [ISortKey, string][];
+
+export const getShowListByDateOrSort = (
+  list: API.postBoardCardAllByUserModel[],
+  type: 'date' | 'sort',
+  value: IDateKey | ISortKey,
+) => {
+  // let nList = list;
+  if (type === 'date') {
+    const key = value as IDateKey;
+    if (key === 'all') return list;
+    if (key === 'today')
+      return list.filter((item) =>
+        dayjs(item.endedAt).isBetween(dayjs(), dayjs().add(1, 'day'), 'day'),
+      );
+    if (key === 'tomorrow') {
+      return list.filter((item) =>
+        dayjs(item.endedAt).isBetween(dayjs().add(1, 'day'), dayjs().add(2, 'day'), 'day'),
+      );
+    }
+    if (key === 'week') {
+      return list.filter((item) =>
+        dayjs(item.endedAt).isBetween(dayjs(), dayjs().add(7, 'day'), 'day'),
+      );
+    }
+  }
+  if (type === 'sort') {
+    const key = value as ISortKey;
+    if (key === 'default') return list;
+    // console.log(key, list, orderBy(list, key, key === 'priority' ? 'asc' : 'desc'));
+    return orderBy(list, key, key === 'priority' ? 'asc' : 'desc');
+  }
+};
 
 export const CheckContext = createContext<{
   add: typeof postBoardCardCreate;
@@ -56,7 +104,7 @@ export const CheckContext = createContext<{
   statusList: API.postBoardPersonalModel['boardStatuslist'];
   chosenData?: Partial<API.postBoardCardAllByUserModel>;
   setChosenData: (item: Partial<API.postBoardCardAllByUserModel>) => void;
-  isMobile: boolean;
+  isMobileLayout: boolean;
   drawerOpen: boolean;
   changeDrawerOpen: (open: boolean) => void;
   hideTabList: string[];
@@ -70,6 +118,7 @@ export const CheckContext = createContext<{
     type: 'sort' | 'date' | 'group',
     value: IDateKey | IGroupKey | ISortKey,
   ) => void;
+  isMobile: boolean;
 } | null>(null);
 
 const useCheckList = (cbk: (list: API.postBoardCardAllByUserModel[]) => void) => {
@@ -192,7 +241,7 @@ export const CheckProvider = (props: { children: ReactNode }) => {
   );
 
   const size = useSize(document.querySelector('body'));
-  const [isMobile, { set: setIsMobile }] = useBoolean(false);
+  const [isMobileLayout, { set: setIsMobile }] = useBoolean(false);
   useEffect(() => {
     setIsMobile(size.width < 640);
   }, [setIsMobile, size.width]);
@@ -261,8 +310,10 @@ export const CheckProvider = (props: { children: ReactNode }) => {
 
   const [showList, setShowList] = useState<API.postBoardCardAllByUserModel[]>([]);
   useEffect(() => {
-    // const dateList=dateKey==='all'?
-  }, [list, groupKey, dateKey]);
+    setShowList(
+      getShowListByDateOrSort(getShowListByDateOrSort(list, 'date', dateKey), 'sort', sortKey),
+    );
+  }, [list, sortKey, dateKey]);
 
   return (
     <CheckContext.Provider
@@ -270,11 +321,12 @@ export const CheckProvider = (props: { children: ReactNode }) => {
         add,
         update,
         loading,
-        list,
+        list: showList,
         statusList: showStatusList,
         deleteItem,
         setChosenData,
         chosenData,
+        isMobileLayout,
         isMobile,
         drawerOpen,
         changeDrawerOpen,
