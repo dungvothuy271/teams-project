@@ -176,7 +176,7 @@ const useCheckList = (cbk: (list: API.postBoardCardAllByUserModel[]) => void) =>
     // data: list,
     loading: listLoading,
     run,
-  } = useRequest(() => postBoardCardAllByUser({ num: 100000 }), {
+  } = useRequest(() => postBoardCardAllByUser({ num: 100000, sort_by: 'sequence', sort: 'asc' }), {
     // defaultParams: [{ num: 100000 }],
     onSuccess: (res) => {
       setList(res?.data?.res || []);

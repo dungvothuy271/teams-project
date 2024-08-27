@@ -36,6 +36,7 @@ export function DraggableWrapper<T>({
   const onDragEnd: OnDragEndResponder = ({ destination, source }) => {
     if (!destination) return;
     if (destination.index === source.index) return;
+    console.log({ destination, source });
     onChange(list[source.index], list[destination.index], source.index, destination.index);
   };
   return (
