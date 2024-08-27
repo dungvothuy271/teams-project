@@ -23,11 +23,15 @@ import {
   CommonPopover,
   CommonPopoverRef,
   CommonSelectLine,
+  DraggableWrapper,
+  ResizePanelGroupWrapper,
+  ResizePanelWrapper,
   useCommonPopoverRef,
   VirtualScrollList,
 } from './components';
 import { StandardProps } from 'ahooks/lib/useControllableValue';
 import { postBoardUserList, postProjectList } from 'src/services/checkList';
+import { PanelResizeHandle } from 'react-resizable-panels';
 
 function StatusIcon({
   priority,
@@ -91,7 +95,7 @@ function CommonIconButton({
     <Button
       variant="light"
       className={twMerge(
-        'h-6 w-6 min-w-fit items-center rounded px-1 py-1 text-center outline-0 hover:bg-[#E5E5E5] active:bg-[#CCCCCC]',
+        'h-6 w-6 min-w-fit select-none items-center rounded px-1 py-1 text-center outline-0 hover:bg-[#E5E5E5] active:bg-[#CCCCCC]',
         !!plus && 'h-auto w-auto',
         className,
       )}
@@ -506,28 +510,22 @@ const CheckItemPopover = forwardRef<
 function CheckItem({
   onChose,
   isChosen,
+  isDragging,
+  draggable,
   ...item
 }: API.postBoardCardAllByUserModel & {
   onChose: () => void;
   isChosen: boolean;
+  isDragging?: boolean;
+  draggable?: boolean;
 }) {
-  const { isMobile } = useContext(CheckContext);
+  // const { isMobile } = useContext(CheckContext);
   const { priority, title, endedAt, statusName, id } = item;
   const isDone = statusName === '已解决';
   const commonPopoverRef = useRef<CommonPopoverRef>(null);
 
   const ref = useRef<HTMLDivElement>(null);
-  // useLongPress(
-  //   () => {
-  //     // if (isMobile) commonPopoverRef.current.show();
-  //   },
-  //   ref,
-  //   {
-  //     onClick: () => {
-  //       onChose();
-  //     },
-  //   },
-  // );
+  const [date, isBeforeToday] = getTimeString(endedAt);
 
   return (
     <CheckItemPopover {...item} ref={commonPopoverRef}>
@@ -535,10 +533,21 @@ function CheckItem({
         ref={ref}
         onClick={onChose}
         className={twMerge(
-          'relative flex w-full cursor-pointer items-center justify-between gap-x-2 overflow-hidden rounded px-4 py-2.5 transition-colors hover:bg-primary-bg',
+          'group/check relative flex w-full cursor-pointer items-center justify-between gap-x-2 overflow-hidden rounded px-4 py-2.5  transition-colors hover:bg-primary-bg',
           isChosen && 'bg-primary-bg',
+          draggable && 'hover:bg-[#F2F2F2]',
+          isDragging && 'bg-[#F2F2F2]',
         )}
       >
+        <div
+          className={twMerge(
+            'absolute left-1 top-4 flex opacity-0  transition-opacity',
+            draggable && 'group-hover/check:opacity-100',
+            isDragging && 'opacity-100',
+          )}
+        >
+          <Icon type="CommonDrag" style={{ fontSize: 8 }} className="text-[#595959]"></Icon>
+        </div>
         <div className="flex flex-auto items-center gap-x-2 overflow-hidden">
           <StatusIcon priority={priority} statusName={statusName} id={id}></StatusIcon>
           <div
@@ -554,11 +563,12 @@ function CheckItem({
         {endedAt && (
           <div
             className={twMerge(
-              'flex-none text-xs leading-[18px] text-primary',
+              'flex-none select-none text-xs leading-[18px] text-primary',
               isDone && 'text-[#7F7F7F]',
+              isBeforeToday && 'text-[#EB4100]',
             )}
           >
-            {getTimeString(endedAt)}
+            {date}
           </div>
         )}
       </div>
@@ -566,8 +576,50 @@ function CheckItem({
   );
 }
 
-function CheckShowList({ list }: { list: API.postBoardCardAllByUserModel[] }) {
-  const { setChosenData, chosenData, changeDrawerOpen } = useContext(CheckContext);
+function CheckShowList({
+  list,
+  // draggable,
+  status,
+}: {
+  list: API.postBoardCardAllByUserModel[];
+  // draggable?: boolean;
+  status?: API.postBoardPersonalModel['boardStatuslist'][number];
+}) {
+  const { setChosenData, chosenData, changeDrawerOpen, draggable } = useContext(CheckContext);
+  console.log(list, draggable);
+  const { onUpdate, spinning } = useCheckUpdateAction({});
+  if (!list?.length) return <></>;
+  if (draggable) {
+    return (
+      <Spin spinning={spinning}>
+        <DraggableWrapper
+          itemKey="id"
+          list={list}
+          render={(item, { isDragging }) => (
+            <CheckItem
+              {...item}
+              key={item.id}
+              onChose={() => {
+                setChosenData(item);
+                changeDrawerOpen(true);
+              }}
+              isChosen={item.id === chosenData.id}
+              isDragging={isDragging}
+              draggable
+            ></CheckItem>
+          )}
+          id={String(status!.id)}
+          onChange={(...[{ id }, { sequence }, , index]) => {
+            if (index === list.length - 1) {
+              onUpdate({ id, sequence: sequence + 1 });
+            } else {
+              onUpdate({ id, sequence });
+            }
+          }}
+        ></DraggableWrapper>
+      </Spin>
+    );
+  }
   return (
     <>
       {list.map((item) => (
@@ -751,7 +803,7 @@ function StatusHeader({
     <div
       className={twMerge(
         'flex cursor-pointer items-center justify-between',
-        isAll ? 'py-2' : 'px-2 py-2.5',
+        isAll ? 'py-2 ' : 'px-2 py-2.5',
         className,
       )}
       onClick={onClick}
@@ -763,7 +815,12 @@ function StatusHeader({
           type="CommonDownTriangle"
           iconClass={twMerge('text-[#595959] transition-transform', isHide && '-rotate-90')}
           plus={
-            <div className={twMerge('text-sm text-black', isAll && 'font-medium')}>
+            <div
+              className={twMerge(
+                'text-sm text-[#595959]',
+                isAll && 'text-base font-medium text-black ',
+              )}
+            >
               {isAll ? dateKeyJson[dateKey] : title}
             </div>
           }
@@ -814,7 +871,7 @@ function StatusItem({
         )}
         style={{ maxHeight: isHide ? 0 : 40 * (list?.length || 1) }}
       >
-        <CheckShowList list={list}></CheckShowList>
+        <CheckShowList list={list} status={status}></CheckShowList>
       </div>
     </div>
   );
@@ -896,6 +953,7 @@ function DatePickerPopoverMain({
   date?: string;
   onChange: (date: string) => void;
 }) {
+  const [dateString, isBeforeToday] = getTimeString(date);
   return (
     <DatePickerPopover
       value={date ? dayjs(date) : dayjs()}
@@ -905,12 +963,27 @@ function DatePickerPopoverMain({
     >
       <CommonIconButton
         type="CommonDate"
-        iconClass={twMerge('text-[#646464]', !!date && 'text-[#007AEB] ')}
-        className={twMerge(
-          !!date &&
-            'flex h-auto w-auto items-center px-2 py-0.5 hover:bg-[#CCE4FB] active:bg-[#99C9F7]',
+        iconClass={twMerge(
+          'text-[#646464]',
+          !!date && 'text-[#007AEB] ',
+          isBeforeToday && 'text-[#EB4100]',
         )}
-        plus={!!date && <div className="text-sm text-[#007AEB]">{getTimeString(date)}</div>}
+        className={twMerge(
+          !!dateString && 'flex h-auto w-auto items-center px-2 py-0.5 ',
+          !!dateString && !isBeforeToday && 'hover:!bg-[#CCE4FB] active:!bg-[#99C9F7]',
+        )}
+        plus={
+          !!date && (
+            <div
+              className={twMerge(
+                'select-none text-sm text-[#007AEB]',
+                isBeforeToday && 'text-[#EB4100]',
+              )}
+            >
+              {dateString}
+            </div>
+          )
+        }
       ></CommonIconButton>
     </DatePickerPopover>
   );
@@ -1012,7 +1085,10 @@ function ChosenProject() {
                   onUpdate({ taskid: id });
                 }}
               >
-                <div className="flex-auto truncate text-sm text-black" title={project_name}>
+                <div
+                  className="flex-auto select-none truncate text-sm text-black"
+                  title={project_name}
+                >
                   {project_name}
                 </div>
                 {chosenData.taskid === id && (
@@ -1076,15 +1152,15 @@ function UserList({ onChangeUser }: { onChangeUser: (id: number) => void }) {
 
 function ChosenUser() {
   const { chosenData } = useContext(CheckContext);
-  const chosenList = chosenData.accept_users?.split(',') || [];
+  const chosenList = chosenData.accept_users?.split(',')?.map((item) => Number(item)) || [];
 
   const commonPopoverRef = useRef<CommonPopoverRef>(null);
   const { onUpdate, spinning } = useCheckUpdateAction(chosenData, () => {
     // commonPopoverRef.current.hide();
   });
 
-  const onUpdateUser = (user_id: number) => {
-    const id = String(user_id);
+  const onUpdateUser = (id: number) => {
+    // const id = String(user_id);
     if (chosenList.includes(id)) {
       onUpdate({
         accept_users: chosenList
@@ -1097,9 +1173,11 @@ function ChosenUser() {
     }
   };
 
+  const canSelect = chosenList.length < 5;
+
   return (
     <CommonPopover
-      props={{ trigger: ['click'], placement: 'topLeft', destroyTooltipOnHide: false }}
+      props={{ trigger: ['click'], placement: 'top', destroyTooltipOnHide: false }}
       ref={commonPopoverRef}
       content={
         <VirtualScrollList
@@ -1109,23 +1187,37 @@ function ChosenUser() {
           itemHeight={36}
           height={36 * 4}
           spinning={spinning}
+          chosenList={
+            chosenData.accept_users_info?.map((item) => ({
+              avatar: item.avatar,
+              name: item.name,
+              user_id: item.userid,
+            })) || []
+          }
+          chosenKeyList={chosenList || []}
         >
           {({ user_id, name, avatar }) => {
+            const isSelected = chosenList.includes(user_id!);
+
             return (
               <div
-                className="flex h-9 cursor-pointer items-center justify-between gap-x-2 px-3"
+                className={twMerge(
+                  'flex h-9 cursor-pointer items-center justify-between gap-x-2 px-3',
+                  !isSelected && !canSelect && ' opacity-30',
+                )}
                 key={user_id}
                 onClick={() => {
+                  if (!isSelected && !canSelect) return;
                   onUpdateUser(user_id);
                 }}
               >
                 <img
                   src={`${process.env.REACT_APP_FILEPATH}${avatar}`}
-                  className="block h-4 w-4 flex-none rounded-sm"
+                  className="block h-4 w-4 flex-none select-none rounded-sm"
                   alt=""
                 ></img>
-                <div className="flex-auto truncate text-sm text-black">{name}</div>
-                {chosenList.includes(String(user_id!)) && (
+                <div className="flex-auto select-none truncate text-sm text-black">{name}</div>
+                {isSelected && (
                   <Icon
                     type="CommonCheck"
                     className="text-[#007AEB]"
@@ -1254,15 +1346,21 @@ function CheckDetailWrapper({ children }: { children: ReactNode }) {
   if (!isMobileLayout) {
     if (!chosenData.id) {
       return (
-        <div className="flex h-full flex-auto items-center justify-center overflow-hidden">
-          <div className="">
-            <Icon type="CommonEmotionBlankColor" style={{ fontSize: 120 }}></Icon>
-            <div className="text-sm text-[#7F7F7F]">请选择待办事项～</div>
+        <ResizePanelWrapper>
+          <div className="flex h-full flex-auto items-center justify-center overflow-hidden rounded-lg">
+            <div className="">
+              <Icon type="CommonEmotionBlankColor" style={{ fontSize: 120 }}></Icon>
+              <div className="text-sm text-[#7F7F7F]">请选择待办事项～</div>
+            </div>
           </div>
-        </div>
+        </ResizePanelWrapper>
       );
     }
-    return <div className="flex h-full flex-auto overflow-hidden ">{children}</div>;
+    return (
+      <ResizePanelWrapper>
+        <div className="flex h-full flex-auto overflow-hidden rounded-lg">{children}</div>
+      </ResizePanelWrapper>
+    );
   }
   return (
     <CommonDrawer
@@ -1278,50 +1376,53 @@ function CheckDetailWrapper({ children }: { children: ReactNode }) {
 }
 
 function CheckListProviderContent() {
-  const { loading, list, statusList, isMobileLayout, groupKey } = useContext(CheckContext);
+  const { loading, list, statusList, isMobileLayout, groupKey, width } = useContext(CheckContext);
   return (
     <Spin spinning={loading}>
-      <div
-        className={twMerge(
-          '   h-screen w-screen gap-x-2  overflow-hidden bg-[#F9F9FA]',
-          isMobileLayout ? '' : 'flex justify-between',
-          styles['check-list'],
-        )}
-      >
+      <div className={twMerge('   h-screen w-screen   bg-[#F9F9FA]', styles['check-list'])}>
         <div
           className={twMerge(
-            'relative  h-full  flex-none overflow-hidden   rounded-lg bg-white py-1',
-            isMobileLayout ? 'w-full' : 'w-[323px]',
+            'h-screen  overflow-hidden',
+            isMobileLayout ? 'w-screen' : 'mx-auto  max-w-[1009px]   gap-x-2  p-2',
           )}
         >
-          <div className="sticky top-0 z-10 bg-white px-3">
-            <StatusHeader isAll title={'所有'}></StatusHeader>
-            <AddCheckInput></AddCheckInput>
-          </div>
-          <div
-            className=""
-            onScroll={(e) => {
-              console.log(e);
-            }}
-            style={{ height: 'calc(100% - 82px)' }}
-          >
-            <div className="h-full w-full overflow-auto px-3">
-              {groupKey === 'default' && (
-                <>
-                  <CheckShowList list={list}></CheckShowList>
-                  <StatusItem
-                    status={statusList.find((item) => item.title === '已解决')}
-                    list={list.filter((item) => item.statusName === '已解决')}
-                  ></StatusItem>
-                </>
-              )}
-              {groupKey === 'status' && <StatusShowList></StatusShowList>}
-            </div>
-          </div>
+          <ResizePanelGroupWrapper noResizeAble={isMobileLayout}>
+            <ResizePanelWrapper noResizeAble={isMobileLayout} defaultSize={(323 / width) * 100}>
+              <div
+                className={twMerge(
+                  'relative flex  h-full w-full flex-none  flex-col overflow-hidden    rounded-lg bg-white py-1',
+                )}
+              >
+                <div className="flex-none bg-white px-3">
+                  <StatusHeader isAll title={'所有'}></StatusHeader>
+                  <AddCheckInput></AddCheckInput>
+                </div>
+                <div className="flex-auto overflow-hidden">
+                  <div className="h-full w-full overflow-auto px-3">
+                    {groupKey === 'default' && (
+                      <>
+                        <CheckShowList
+                          list={list.filter((item) => item.statusName !== '已解决')}
+                        ></CheckShowList>
+                        <StatusItem
+                          status={statusList.find((item) => item.title === '已解决')}
+                          list={list.filter((item) => item.statusName === '已解决')}
+                        ></StatusItem>
+                      </>
+                    )}
+                    {groupKey === 'status' && <StatusShowList></StatusShowList>}
+                  </div>
+                </div>
+              </div>
+            </ResizePanelWrapper>
+            {!isMobileLayout && (
+              <PanelResizeHandle className="w-2 rounded-lg data-[resize-handle-state=drag]:bg-[#F2F2F2] data-[resize-handle-state=hover]:bg-[#F2F2F2]" />
+            )}
+            <CheckDetailWrapper>
+              <CheckDetail></CheckDetail>
+            </CheckDetailWrapper>
+          </ResizePanelGroupWrapper>
         </div>
-        <CheckDetailWrapper>
-          <CheckDetail></CheckDetail>
-        </CheckDetailWrapper>
       </div>
     </Spin>
   );

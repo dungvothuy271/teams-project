@@ -19,19 +19,24 @@ import {
 } from 'src/services/checkList';
 import { isMobile } from 'react-device-detect';
 import isBetween from 'dayjs/plugin/isBetween';
+import { getLocalStorage, setLocalStorage } from 'src/utils/common';
 
 dayjs.extend(isBetween);
 
-export const getTimeString = (date?: string) => {
-  if (!date) return '';
+export const getTimeString = (date?: string, showBeforeToday?: boolean): [string, boolean] => {
+  if (!date) return ['', false];
   const [cD, nD] = [dayjs(date), dayjs()];
   if (cD.isSame(nD, 'day')) {
-    return '今天';
+    return ['今天', false];
   }
+  if (cD.isSame(nD.add(1, 'day'), 'day')) {
+    return ['明天', false];
+  }
+  const isBeforeToday = cD.isBefore(nD, 'day');
   if (cD.isBefore(nD, 'year')) {
-    return cD.format('YY/MM/DD');
+    return [cD.format('YY/MM/DD'), isBeforeToday];
   }
-  return cD.format('MM/DD');
+  return [cD.format('MM/DD'), isBeforeToday];
 };
 
 export const dateKeyJson = {
@@ -53,7 +58,7 @@ type IGroupKey = keyof typeof groupKeyJson;
 export const groupSelectList = Object.entries(groupKeyJson) as [IGroupKey, string][];
 
 const sortKeyJson = {
-  default: '手动',
+  sequence: '手动',
   endedAt: '截止时间',
   priority: '优先级',
   updatedAt: '更新时间',
@@ -62,6 +67,29 @@ const sortKeyJson = {
 
 type ISortKey = keyof typeof sortKeyJson;
 export const sortSelectList = Object.entries(sortKeyJson) as [ISortKey, string][];
+
+export const CheckLocalKey = `${process.env.NODE_ENV}-checkList`;
+
+let checkLocalSetting = getLocalStorage<{
+  date: IDateKey;
+  sort: ISortKey;
+  group: IGroupKey;
+  toggleTabList: string[];
+}>(CheckLocalKey, {
+  defaultValue: { date: 'all', sort: 'endedAt', group: 'default', toggleTabList: [] },
+});
+
+const onSaveCheckLocalSetting = (
+  changedValues: Partial<{
+    date: IDateKey;
+    sort: ISortKey;
+    group: IGroupKey;
+    toggleTabList: string[];
+  }>,
+) => {
+  Object.assign(checkLocalSetting, changedValues);
+  setLocalStorage(CheckLocalKey, checkLocalSetting);
+};
 
 export const getShowListByDateOrSort = (
   list: API.postBoardCardAllByUserModel[],
@@ -89,9 +117,17 @@ export const getShowListByDateOrSort = (
   }
   if (type === 'sort') {
     const key = value as ISortKey;
-    if (key === 'default') return list;
-    // console.log(key, list, orderBy(list, key, key === 'priority' ? 'asc' : 'desc'));
-    return orderBy(list, key, key === 'priority' ? 'asc' : 'desc');
+    if (key === 'endedAt') {
+      const [emptyList, dataList] = list.reduce(
+        (pre, item) => {
+          pre[!!item.endedAt ? 1 : 0].push(item);
+          return pre;
+        },
+        [[], []],
+      );
+      return [...orderBy(dataList, 'endedAt', 'desc'), ...emptyList];
+    }
+    return orderBy(list, key, ['priority', 'sequence'].includes(key) ? 'asc' : 'desc');
   }
 };
 
@@ -121,6 +157,8 @@ export const CheckContext = createContext<{
     value: IDateKey | IGroupKey | ISortKey,
   ) => void;
   isMobile: boolean;
+  width: number;
+  draggable: boolean;
 } | null>(null);
 
 const useCheckList = (cbk: (list: API.postBoardCardAllByUserModel[]) => void) => {
@@ -154,26 +192,6 @@ const useCheckList = (cbk: (list: API.postBoardCardAllByUserModel[]) => void) =>
     run,
   };
 };
-
-// const sortFilterList = (
-//   list: API.postBoardCardAllByUserModel[],
-//   { dateKey, groupKey, sortKey }: { dateKey: IDateKey; groupKey: IGroupKey; sortKey: ISortKey },
-// ) => {
-//   if (!list.length) return [];
-//   let nList = list;
-
-//   if (dateKey !== 'all') {
-//     if (dateKey === 'today') {
-//       nList = list.filter(item=>);
-//     }
-//   }
-// };
-
-// const useFilterList = () => {
-//   const [dateKey, setDateKey] = useState<IDateKey>('all');
-//   const [groupKey, setGroupKey] = useState<IGroupKey>('default');
-//   const [sortKey, setSortKey] = useState<ISortKey>('default');
-// };
 
 export const CheckProvider = (props: { children: ReactNode }) => {
   const { message } = App.useApp();
@@ -221,7 +239,7 @@ export const CheckProvider = (props: { children: ReactNode }) => {
     {
       manual: true,
       onSuccess: () => {
-        message.success('修改成功');
+        // message.success('修改成功');
         getList();
       },
       onError: () => {},
@@ -254,7 +272,9 @@ export const CheckProvider = (props: { children: ReactNode }) => {
   const size = useSize(document.querySelector('body'));
   const [isMobileLayout, { set: setIsMobile }] = useBoolean(false);
   useEffect(() => {
-    setIsMobile(size.width < 640);
+    setIsMobile(size.width < 670);
+    changeDrawerOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setIsMobile, size.width]);
 
   const [hideTabList, setHideTabList] = useState<string[]>([]);
@@ -271,26 +291,32 @@ export const CheckProvider = (props: { children: ReactNode }) => {
     });
   }, []);
 
-  const [toggleTabList, setToggleTabList] = useState<string[]>([]);
+  const [toggleTabList, setToggleTabList] = useState<string[]>(
+    checkLocalSetting.toggleTabList || [],
+  );
 
   const onChangeToggleTabList = useCallback((tab: string | boolean) => {
     setToggleTabList((pre) => {
+      let nList: string[] = [];
       if (isBoolean(tab)) {
-        return [];
+        nList = [];
+      } else if (pre.includes(tab)) {
+        nList = pre.filter((item) => item !== tab);
+      } else {
+        nList = [...pre, tab];
       }
-      if (pre.includes(tab)) {
-        return pre.filter((item) => item !== tab);
-      }
-      return [...pre, tab];
+      onSaveCheckLocalSetting({ toggleTabList: nList });
+      return nList;
     });
   }, []);
 
-  const [dateKey, setDateKey] = useState<IDateKey>('all');
-  const [groupKey, setGroupKey] = useState<IGroupKey>('default');
-  const [sortKey, setSortKey] = useState<ISortKey>('default');
+  const [dateKey, setDateKey] = useState<IDateKey>(checkLocalSetting.date);
+  const [groupKey, setGroupKey] = useState<IGroupKey>(checkLocalSetting.group);
+  const [sortKey, setSortKey] = useState<ISortKey>(checkLocalSetting.sort);
 
   const onChangeFilterKey = useCallback(
     (type: 'sort' | 'date' | 'group', value: IDateKey | IGroupKey | ISortKey) => {
+      onSaveCheckLocalSetting({ [type]: value });
       if (type === 'sort') {
         setSortKey(value as ISortKey);
         return;
@@ -325,12 +351,18 @@ export const CheckProvider = (props: { children: ReactNode }) => {
   }, [statusList, toggleTabList]);
 
   const [showList, setShowList] = useState<API.postBoardCardAllByUserModel[]>([]);
+
   useEffect(() => {
-    console.log({ list });
     setShowList(
       getShowListByDateOrSort(getShowListByDateOrSort(list, 'date', dateKey), 'sort', sortKey),
     );
   }, [list, sortKey, dateKey]);
+
+  const [draggable, setDraggable] = useState<boolean>(false);
+
+  useEffect(() => {
+    setDraggable(sortKey === 'sequence' && groupKey === 'status' && dateKey === 'all');
+  }, [sortKey, groupKey, dateKey]);
 
   return (
     <CheckContext.Provider
@@ -355,6 +387,8 @@ export const CheckProvider = (props: { children: ReactNode }) => {
         sortKey,
         groupKey,
         onChangeFilterKey,
+        width: size.width,
+        draggable,
       }}
     >
       {props.children}

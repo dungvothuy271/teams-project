@@ -1,9 +1,99 @@
 import { Popover, PopoverProps, Spin, Input, Drawer, DrawerProps } from 'antd';
-import React, { forwardRef, Key, ReactNode, useImperativeHandle, useRef, useState } from 'react';
+import React, {
+  forwardRef,
+  Key,
+  ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { twMerge } from 'tailwind-merge';
 import VirtualList, { ListProps } from 'rc-virtual-list';
 import { useDebounceFn, useRequest } from 'ahooks';
 import { Icon } from '@ggyteams/teams-icon';
+import { PanelGroup, Panel, type PanelProps } from 'react-resizable-panels';
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+  type OnDragEndResponder,
+} from 'react-beautiful-dnd';
+
+export function DraggableWrapper<T>({
+  list,
+  id,
+  itemKey,
+  render,
+  onChange,
+}: {
+  list: T[];
+  id: string;
+  itemKey: keyof T;
+  render: (item: T, option: { isDragging: boolean }) => ReactNode;
+  onChange?: (source: T, target: T, sourceIndex: number, targetIndex: number) => void;
+}) {
+  const onDragEnd: OnDragEndResponder = ({ destination, source }) => {
+    if (!destination) return;
+    if (destination.index === source.index) return;
+    onChange(list[source.index], list[destination.index], source.index, destination.index);
+  };
+  return (
+    <DragDropContext onDragEnd={onDragEnd}>
+      <Droppable droppableId={id}>
+        {(dropProvided) => (
+          <div ref={dropProvided.innerRef} {...dropProvided.droppableProps}>
+            {list.map((item, index) => (
+              <Draggable
+                key={item[itemKey] as Key}
+                draggableId={String(item[itemKey])}
+                index={index}
+              >
+                {(provided, snapshot) => (
+                  <div
+                    ref={provided.innerRef}
+                    {...provided.draggableProps}
+                    {...provided.dragHandleProps}
+                  >
+                    {render(item, { isDragging: snapshot.isDragging })}
+                  </div>
+                )}
+              </Draggable>
+            ))}
+            {dropProvided.placeholder}
+          </div>
+        )}
+      </Droppable>
+    </DragDropContext>
+  );
+}
+
+export function ResizePanelGroupWrapper({
+  children,
+  noResizeAble,
+}: {
+  children: ReactNode;
+  noResizeAble?: boolean;
+}) {
+  if (noResizeAble) return children;
+  return <PanelGroup direction="horizontal">{children}</PanelGroup>;
+}
+
+export function ResizePanelWrapper({
+  children,
+  noResizeAble,
+  ...props
+}: PanelProps & { children: ReactNode; noResizeAble?: boolean }) {
+  if (noResizeAble) return children;
+
+  return (
+    <Panel {...props} className="min-w-[323px] max-w-[645px]">
+      {children}
+    </Panel>
+  );
+}
+
+export const ResizableBoxWrapper = () => {};
 
 export type CommonPopoverRef = {
   show: () => void;
@@ -90,6 +180,8 @@ export function VirtualScrollList<
   height,
   placeholder,
   spinning,
+  chosenList = [],
+  chosenKeyList = [],
 }: {
   getList: (params: P) => Promise<
     API.ResponseModel & {
@@ -99,6 +191,8 @@ export function VirtualScrollList<
   itemKey: keyof T;
   placeholder: string;
   spinning?: boolean;
+  chosenList?: T[];
+  chosenKeyList?: T[keyof T][];
 } & Pick<ListProps<T>, 'children' | 'itemHeight' | 'height'>) {
   const [list, setList] = useState<T[]>([]);
   const [params, setParams] = useState<P>({ key: '', num: 10, page: 1 } as P);
@@ -107,12 +201,12 @@ export function VirtualScrollList<
     // manual: true,
     defaultParams: [params],
     onSuccess: (res, [p]) => {
-      const nList = res?.data?.res || [];
+      const nList = res?.data?.res?.filter((item) => !!item[itemKey]) || [];
       setList((pre) => {
-        if (p.page === 1) return nList?.filter((item) => !!item[itemKey]) || [];
-        return [...pre, ...(nList?.filter((item) => !!item[itemKey]) || [])];
+        if (p.page === 1) return nList || [];
+        return [...pre, ...(nList || [])];
       });
-      setIsDone(nList.length < p.num);
+      setIsDone(res?.data?.res?.length < p.num);
       setParams(p);
     },
   });
@@ -131,6 +225,20 @@ export function VirtualScrollList<
       wait: 500,
     },
   );
+
+  const [allList, setAllList] = useState<T[]>([]);
+  useEffect(() => {
+    // console.log({ chosenList, list });
+    if (!chosenList?.length) {
+      setAllList(list);
+      return;
+    }
+    setAllList([
+      ...chosenList,
+      ...list.filter((item) => !chosenList?.find?.((chosen) => chosen[itemKey] === item[itemKey])),
+    ]);
+  }, [chosenList, itemKey, list]);
+
   return (
     <Spin spinning={spinning || loading}>
       <div className="border-0 !border-b border-solid border-[#E5E5E5]">
@@ -142,7 +250,7 @@ export function VirtualScrollList<
         ></Input>
       </div>
       <VirtualList<T>
-        data={list}
+        data={allList}
         itemKey={(item) => item[itemKey] as Key}
         virtual
         children={children}
@@ -171,7 +279,7 @@ export const CommonDrawer = ({
       }}
       {...drawerProps}
       autoFocus={false}
-      // destroyOnClose
+      destroyOnClose
     >
       <div className="h-full  overflow-hidden">{children}</div>
     </Drawer>
