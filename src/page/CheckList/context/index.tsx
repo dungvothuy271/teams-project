@@ -76,7 +76,7 @@ let checkLocalSetting = getLocalStorage<{
   group: IGroupKey;
   toggleTabList: string[];
 }>(CheckLocalKey, {
-  defaultValue: { date: 'all', sort: 'endedAt', group: 'default', toggleTabList: [] },
+  defaultValue: { date: 'all', sort: 'createdAt', group: 'default', toggleTabList: [] },
 });
 
 const onSaveCheckLocalSetting = (
