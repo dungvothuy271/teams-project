@@ -218,5 +218,8 @@
     "plugins": [
       "@babel/plugin-syntax-jsx"
     ]
+  },
+  "resolutions": {
+    "strip-ansi": "6.0.0"
   }
 }
