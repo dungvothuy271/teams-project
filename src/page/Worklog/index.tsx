@@ -154,6 +154,14 @@ function WorkLog() {
               height={size?.height}
               onScroll={onScroll}
               ref={listRef}
+              styles={{
+                verticalScrollBar: {
+                  width: 6,
+                },
+                verticalScrollBarThumb: {
+                  backgroundColor: '#cacaca',
+                },
+              }}
             >
               {(item) => (
                 <div key={JSON.stringify(item)} className="px-4 pb-4 pt-1">
