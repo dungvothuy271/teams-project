@@ -1,5 +1,5 @@
-import { useBoolean, useControllableValue, useSetState } from 'ahooks';
-import React, { forwardRef, ReactNode, useContext, useRef, useState } from 'react';
+import { useBoolean, useControllableValue, useDebounce, useFocusWithin, useSetState } from 'ahooks';
+import React, { forwardRef, ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { Icon } from '@ggyteams/teams-icon';
 import { twMerge } from 'tailwind-merge';
 import dayjs, { Dayjs } from 'dayjs';
@@ -116,7 +116,7 @@ type CommonIconButtonProps = Parameters<typeof CommonIconButton>[number];
 function TooltipText({ text, children }: { text: string; children: ReactNode }) {
   return (
     <Tooltip title={text} arrow={false} trigger={'hover'}>
-      <div>{children}</div>
+      <div className="">{children}</div>
     </Tooltip>
   );
 }
@@ -319,16 +319,21 @@ const DatePickerPopover = forwardRef<
   {
     children: ReactNode;
     manual?: boolean;
-    props?: Pick<PopoverProps, 'trigger' | 'placement' | 'destroyTooltipOnHide'>;
+    props?: Pick<
+      PopoverProps,
+      'trigger' | 'placement' | 'destroyTooltipOnHide' | 'getPopupContainer'
+    >;
     isHideSelect?: boolean;
+    onOpenChange?: (open: boolean) => void;
   } & Partial<StandardProps<Dayjs | undefined>>
->(({ children, onChange, value, manual, props, isHideSelect }, ref) => {
+>(({ children, onChange, value, manual, props, isHideSelect, onOpenChange }, ref) => {
   const { commonPopoverRef: datePopoverRef, onHide } = useCommonPopoverRef(ref);
 
   return (
     <CommonPopover
       ref={datePopoverRef}
       classNames={{ content: 'py-0' }}
+      onOpenChange={onOpenChange}
       width={272}
       content={
         <div className="px-4">
@@ -394,7 +399,7 @@ const CheckItemPopover = forwardRef<
       ref={commonPopoverRef}
       props={{
         trigger: ['contextMenu'],
-        placement: isMobileLayout ? 'bottom' : 'rightBottom',
+        placement: isMobileLayout ? 'bottom' : 'bottom',
       }}
       content={
         <DatePickerPopover
@@ -461,7 +466,7 @@ const CheckItemPopover = forwardRef<
                   {statusList.map((item) => (
                     <TooltipText text={item.title} key={item.id}>
                       <PriorityIcon
-                        value={4}
+                        value={5}
                         key={item.id}
                         text={item.title[0]}
                         onClick={() => {
@@ -533,7 +538,7 @@ function CheckItem({
         ref={ref}
         onClick={onChose}
         className={twMerge(
-          'group/check relative flex w-full cursor-pointer items-center justify-between gap-x-2 overflow-hidden rounded px-4 py-2.5  transition-colors hover:bg-primary-bg',
+          'group/check relative flex w-full cursor-pointer items-center justify-between gap-x-2 overflow-hidden rounded px-4 py-2.5  transition-colors hover:bg-[#F2F2F2]',
           isChosen && 'bg-primary-bg',
           draggable && 'hover:bg-[#F2F2F2]',
           isDragging && 'bg-[#F2F2F2]',
@@ -697,7 +702,7 @@ function FilterSettingPopover({ children }: { children: ReactNode }) {
       classNames={{ content: 'py-0' }}
       width="fit-content"
       content={
-        <div className="flex">
+        <div className="flex transition-all">
           <div
             className={twMerge(
               'w-[136px] border-0 border-solid border-[#E5E5E5] py-1',
@@ -802,7 +807,7 @@ function StatusHeader({
   return (
     <div
       className={twMerge(
-        'flex cursor-pointer items-center justify-between',
+        'group/statusHeader flex cursor-pointer items-center justify-between',
         isAll ? 'py-2 ' : 'px-2 py-2.5',
         className,
       )}
@@ -811,9 +816,13 @@ function StatusHeader({
       <TimeSelectPopover isAll={isAll}>
         <CommonIconButton
           onClick={onClick}
-          className="py-0.5"
+          className={twMerge('py-0.5', !isAll && 'hover:!bg-white active:!bg-white')}
           type="CommonDownTriangle"
-          iconClass={twMerge('text-[#595959] transition-transform', isHide && '-rotate-90')}
+          iconClass={twMerge(
+            'text-[#595959] transition-transform',
+            isHide && '-rotate-90',
+            !isAll && 'group-hover/statusHeader:text-[#AEAEAE]',
+          )}
           plus={
             <div
               className={twMerge(
@@ -892,7 +901,15 @@ function StatusShowList() {
   );
 }
 
-function PrioritySelect({ value, onChange }: { value?: number; onChange: (v: number) => void }) {
+function PrioritySelect({
+  value,
+  onChange,
+  onOpenChange,
+}: {
+  value?: number;
+  onChange: (v: number) => void;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const commonPopoverRef = useRef<CommonPopoverRef>(null);
   const onChose = (v: number) => {
     onChange(v);
@@ -901,14 +918,18 @@ function PrioritySelect({ value, onChange }: { value?: number; onChange: (v: num
   return (
     <CommonPopover
       ref={commonPopoverRef}
-      props={{ trigger: ['hover'], placement: 'bottomRight' }}
+      onOpenChange={onOpenChange}
+      props={{
+        trigger: ['hover'],
+        placement: 'bottomRight',
+      }}
       width={110}
       content={
         <div className="">
           {priorityList.map((item) => (
             <div
               key={item}
-              className="flex cursor-pointer items-center justify-between gap-x-2 px-3 py-2"
+              className="flex cursor-pointer items-center justify-between gap-x-2 px-3 py-2 hover:bg-[#F2F2F2]"
               onClick={() => {
                 onChose(item);
               }}
@@ -949,9 +970,11 @@ function PrioritySelect({ value, onChange }: { value?: number; onChange: (v: num
 function DatePickerPopoverMain({
   date,
   onChange,
+  onOpenChange,
 }: {
   date?: string;
   onChange: (date: string) => void;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [dateString, isBeforeToday] = getTimeString(date);
   return (
@@ -960,6 +983,8 @@ function DatePickerPopoverMain({
       onChange={(v) => {
         onChange(!v ? '' : v.format('YYYY-MM-DD'));
       }}
+      props={{ trigger: ['click'] }}
+      onOpenChange={onOpenChange}
     >
       <CommonIconButton
         type="CommonDate"
@@ -1005,41 +1030,64 @@ function AddCheckInput() {
       setFalse();
     }
   };
-  return (
-    <Spin spinning={loading}>
-      <Input
-        variant="filled"
-        placeholder="添加待办，回车创建"
-        prefix={<Icon type="CommonAdd" style={{ fontSize: 16 }} className="text-[#AEAEAE]"></Icon>}
-        classNames={{
-          input: 'text-sm text-black',
-          prefix: 'h-4 !mr-0',
-        }}
-        rootClassName="pr-2 pl-0 py-2 rounded flex items-center gap-x-2 mb-1"
-        suffix={
-          <div className="flex items-center gap-x-2">
-            <DatePickerPopoverMain
-              date={data.endedAt}
-              onChange={(endedAt) => {
-                setData({ endedAt });
-              }}
-            ></DatePickerPopoverMain>
+  // const inputRef = useRef<InputRef>(null);
+  const inputWrapperRef = useRef<HTMLDivElement>(null);
 
-            <PrioritySelect
-              value={data.priority}
-              onChange={(v) => {
-                setData({ priority: v });
-              }}
-            ></PrioritySelect>
-            {/* <CommonIconButton type="ListFireBlank" iconClass="text-[#646464]"></CommonIconButton> */}
-          </div>
-        }
-        value={data.title}
-        onChange={(e) => {
-          setData({ title: e.currentTarget.value });
-        }}
-        onPressEnter={onAdd}
-      ></Input>
+  const [focused, setFocused] = useState<boolean>(false);
+
+  // console.log(inputRef.current);
+
+  const isFocusWithIn = useFocusWithin(inputWrapperRef);
+  console.log(isFocusWithIn);
+  const [dateOpen, setDateOpen] = useState<boolean>(false);
+  const [priorityOpen, setPriorityOpen] = useState<boolean>(false);
+  console.log({ isFocusWithIn, dateOpen, priorityOpen });
+
+  return (
+    <Spin spinning={loading} wrapperClassName={styles['add-input-wrapper']}>
+      <div ref={inputWrapperRef}>
+        <Input
+          variant="filled"
+          placeholder="添加待办，回车创建"
+          prefix={
+            <Icon type="CommonAdd" style={{ fontSize: 16 }} className="text-[#AEAEAE]"></Icon>
+          }
+          classNames={{
+            input: 'text-sm text-black',
+            prefix: 'h-4 !mr-0',
+          }}
+          rootClassName={twMerge('pr-2 pl-0 py-2 rounded flex items-center gap-x-2 mb-1')}
+          suffix={
+            <div
+              className={twMerge(
+                'flex h-6 items-center gap-x-2 opacity-0',
+                (isFocusWithIn || dateOpen || priorityOpen || data.endedAt || data.priority) &&
+                  'opacity-100',
+              )}
+            >
+              <DatePickerPopoverMain
+                date={data.endedAt}
+                onChange={(endedAt) => {
+                  setData({ endedAt });
+                }}
+                onOpenChange={setDateOpen}
+              ></DatePickerPopoverMain>
+              <PrioritySelect
+                value={data.priority}
+                onChange={(v) => {
+                  setData({ priority: v });
+                }}
+                onOpenChange={setPriorityOpen}
+              ></PrioritySelect>
+            </div>
+          }
+          value={data.title}
+          onChange={(e) => {
+            setData({ title: e.currentTarget.value });
+          }}
+          onPressEnter={onAdd}
+        ></Input>
+      </div>
     </Spin>
   );
 }
@@ -1177,7 +1225,7 @@ function ChosenUser() {
 
   return (
     <CommonPopover
-      props={{ trigger: ['click'], placement: 'top', destroyTooltipOnHide: false }}
+      props={{ trigger: ['click'], placement: 'topLeft', destroyTooltipOnHide: false }}
       ref={commonPopoverRef}
       content={
         <VirtualScrollList
@@ -1230,19 +1278,24 @@ function ChosenUser() {
         </VirtualScrollList>
       }
     >
-      <CommonIconButton
-        type={'ListUser'}
-        className="h-6 w-full justify-start px-2 py-0"
-        plus={
-          <UserList
-            onChangeUser={(id) => {
-              commonPopoverRef.current.hide();
-              onUpdateUser(id);
-            }}
-          ></UserList>
-        }
-        loading={spinning}
-      ></CommonIconButton>
+      <div className="max-w-full overflow-hidden">
+        <CommonIconButton
+          type={'ListUser'}
+          className="h-6 w-full justify-start px-2 py-0"
+          plus={
+            <UserList
+              onChangeUser={(id) => {
+                commonPopoverRef.current.hide();
+                onUpdateUser(id);
+              }}
+            ></UserList>
+          }
+          loading={spinning}
+          onClick={() => {
+            commonPopoverRef.current.show();
+          }}
+        ></CommonIconButton>
+      </div>
     </CommonPopover>
   );
 }
@@ -1258,8 +1311,8 @@ function CheckDetail() {
 
   if (!chosenData?.id) return <></>;
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white px-4 pb-2">
-      <div className="flex flex-none items-center justify-between gap-x-2 py-3">
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white  pb-2">
+      <div className="flex flex-none items-center justify-between gap-x-2 px-4 py-3">
         {isMobileLayout && (
           <div
             className="flex h-4 flex-none cursor-pointer items-center"
@@ -1290,11 +1343,12 @@ function CheckDetail() {
           ></PrioritySelect>
         </div>
       </div>
-      <div className="flex-none">
+      <div className="flex-none px-4">
         <Input.TextArea
           variant={'borderless'}
           value={title}
-          autoSize={{ maxRows: 2 }}
+          // autoSize={{ maxRows: 2 }}
+          autoSize
           classNames={{
             textarea: 'p-0 text-base text-black font-medium !leading-6 !min-h-6 rounded-none',
           }}
@@ -1303,6 +1357,7 @@ function CheckDetail() {
           }}
           placeholder="请输入待办标题"
           status={!title ? 'error' : ''}
+          maxLength={200}
           onBlur={() => {
             if (!title || title === chosenData.title) return;
             onUpdate({ id: chosenData.id, title });
@@ -1310,18 +1365,21 @@ function CheckDetail() {
         ></Input.TextArea>
       </div>
 
-      <div className="flex-auto pt-2">
+      <div className="flex-auto  pt-2">
         <Input.TextArea
           variant={'borderless'}
           value={description}
           classNames={{
-            textarea: 'p-0 text-sm text-black  !leading-[18px] !min-h-6  rounded-none',
+            textarea: twMerge(
+              'py-0 pl-4 pr-4 hover:!pr-[10px] text-sm text-black  !leading-[18px] !min-h-6  rounded-none',
+              styles['withScroll'],
+            ),
           }}
           onChange={(e) => {
             onChangeDescription(e.currentTarget.value);
           }}
           placeholder="请输入待办内容"
-          status={!description ? 'error' : ''}
+          // status={!description ? 'error' : ''}
           onBlur={() => {
             if (!description || description === chosenData.description) return;
             onUpdate({ id: chosenData.id, description });
@@ -1329,7 +1387,7 @@ function CheckDetail() {
           style={{ height: '100%', resize: 'none' }}
         ></Input.TextArea>
       </div>
-      <div className="flex w-full flex-none items-center gap-x-4 overflow-hidden pt-3">
+      <div className="flex w-full flex-none items-center gap-x-4 overflow-hidden px-4 pt-3">
         <div className="flex-none">
           <ChosenProject></ChosenProject>
         </div>
@@ -1341,12 +1399,20 @@ function CheckDetail() {
   );
 }
 
-function CheckDetailWrapper({ children }: { children: ReactNode }) {
+function CheckDetailWrapper({
+  children,
+  ...sizes
+}: {
+  children: ReactNode;
+  minSize: number;
+  maxSize: number;
+  defaultSize: number;
+}) {
   const { isMobileLayout, drawerOpen, chosenData } = useContext(CheckContext);
   if (!isMobileLayout) {
     if (!chosenData.id) {
       return (
-        <ResizePanelWrapper>
+        <ResizePanelWrapper {...sizes}>
           <div className="flex h-full flex-auto items-center justify-center overflow-hidden rounded-lg">
             <div className="">
               <Icon type="CommonEmotionBlankColor" style={{ fontSize: 120 }}></Icon>
@@ -1377,6 +1443,7 @@ function CheckDetailWrapper({ children }: { children: ReactNode }) {
 
 function CheckListProviderContent() {
   const { loading, list, statusList, isMobileLayout, groupKey, width } = useContext(CheckContext);
+  const debouncedValue = useDebounce(width > 1009 ? 1009 : width, { wait: 500 });
   return (
     <Spin spinning={loading}>
       <div className={twMerge('   h-screen w-screen   bg-[#F9F9FA]', styles['check-list'])}>
@@ -1387,7 +1454,12 @@ function CheckListProviderContent() {
           )}
         >
           <ResizePanelGroupWrapper noResizeAble={isMobileLayout}>
-            <ResizePanelWrapper noResizeAble={isMobileLayout} defaultSize={(323 / width) * 100}>
+            <ResizePanelWrapper
+              noResizeAble={isMobileLayout}
+              defaultSize={(323 / debouncedValue) * 100}
+              minSize={(323 / debouncedValue) * 100}
+              maxSize={(645 / debouncedValue) * 100}
+            >
               <div
                 className={twMerge(
                   'relative flex  h-full w-full flex-none  flex-col overflow-hidden    rounded-lg bg-white py-1',
@@ -1398,7 +1470,12 @@ function CheckListProviderContent() {
                   <AddCheckInput></AddCheckInput>
                 </div>
                 <div className="flex-auto overflow-hidden">
-                  <div className="h-full w-full overflow-auto px-3">
+                  <div
+                    className={twMerge(
+                      'h-full w-full  pl-3 pr-3 hover:pr-1.5',
+                      styles['withScroll'],
+                    )}
+                  >
                     {groupKey === 'default' && (
                       <>
                         <CheckShowList
@@ -1416,9 +1493,16 @@ function CheckListProviderContent() {
               </div>
             </ResizePanelWrapper>
             {!isMobileLayout && (
-              <PanelResizeHandle className="w-2 rounded-lg data-[resize-handle-state=drag]:bg-[#F2F2F2] data-[resize-handle-state=hover]:bg-[#F2F2F2]" />
+              <PanelResizeHandle
+                className="w-2"
+                // className="w-2 rounded-lg data-[resize-handle-state=drag]:bg-[#F2F2F2] data-[resize-handle-state=hover]:bg-[#F2F2F2]"
+              />
             )}
-            <CheckDetailWrapper>
+            <CheckDetailWrapper
+              defaultSize={(645 / debouncedValue) * 100}
+              minSize={(323 / debouncedValue) * 100}
+              maxSize={(645 / debouncedValue) * 100}
+            >
               <CheckDetail></CheckDetail>
             </CheckDetailWrapper>
           </ResizePanelGroupWrapper>

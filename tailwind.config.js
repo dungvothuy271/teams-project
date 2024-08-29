@@ -41,7 +41,7 @@ module.exports = {
           active: "#F7CE00"
         },
         P4: {
-          DEFAULT: "#262626",
+          DEFAULT: "#AEAEAE",
           bg: "#E5E5E5",
           bgHover: "#CACACA",
           bgActive: "#AEAEAE",
