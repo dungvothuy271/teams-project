@@ -135,23 +135,32 @@ export const CommonPopover = forwardRef<
   {
     width?: number | string;
     content: ReactNode;
-    props?: Pick<PopoverProps, 'trigger' | 'placement' | 'destroyTooltipOnHide'>;
+    props?: Pick<
+      PopoverProps,
+      'trigger' | 'placement' | 'destroyTooltipOnHide' | 'getPopupContainer'
+    >;
     render?: ({ open }: { open: boolean; setOpen: (open: boolean) => void }) => ReactNode;
     children?: ReactNode;
     classNames?: { content?: string };
+    onOpenChange?: (open: boolean) => void;
   }
->(({ width, content, children, props, render, classNames }, ref) => {
+>(({ width, content, children, props, render, classNames, onOpenChange }, ref) => {
   const [open, setOpen] = useState<boolean>(false);
   useImperativeHandle(ref, () => {
     return {
       show: () => {
+        onOpenChange?.(true);
         setOpen(true);
       },
       hide: () => {
+        onOpenChange?.(false);
         setOpen(false);
       },
       toggle: () => {
-        setOpen((pre) => !pre);
+        setOpen((pre) => {
+          onOpenChange?.(!pre);
+          return !pre;
+        });
       },
     };
   });
@@ -162,7 +171,11 @@ export const CommonPopover = forwardRef<
       arrow={false}
       content={<div className={twMerge('py-1', classNames?.content)}>{content}</div>}
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(o) => {
+        console.log(o);
+        onOpenChange?.(o);
+        setOpen(o);
+      }}
       {...props}
     >
       {children || render?.({ open, setOpen })}
@@ -258,6 +271,15 @@ export function VirtualScrollList<
         height={height}
         itemHeight={itemHeight}
         onScroll={onScroll}
+        // scrollWidth={6}
+        styles={{
+          verticalScrollBar: {
+            width: 6,
+          },
+          verticalScrollBarThumb: {
+            backgroundColor: '#cacaca',
+          },
+        }}
       ></VirtualList>
     </Spin>
   );
@@ -301,7 +323,7 @@ export const CommonSelectLine = ({
   return (
     <div
       className={twMerge(
-        'flex h-9 cursor-pointer items-center justify-between gap-x-2 px-3 text-black hover:bg-[#CCE4FB]',
+        'flex h-9 cursor-pointer items-center justify-between gap-x-2 px-3 text-black hover:bg-[#f2f2f2]',
         wrapperClassName,
       )}
       onClick={onChosen}
