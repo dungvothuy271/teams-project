@@ -72,7 +72,9 @@ const TodoListH5 = () => {
         return;
       }
       // console.log(getTokenUrl(homepage_url));
-      window.location.href = getTokenUrl(homepage_url);
+      // window.location.href = getTokenUrl(homepage_url);
+
+      window.open(getTokenUrl(homepage_url), '_blank');
 
       return;
     }
@@ -85,7 +87,8 @@ const TodoListH5 = () => {
       return;
     }
     // const token = getToken();
-    window.location.href = getTokenUrl(item.other_platform_link);
+    // window.location.href = getTokenUrl(item.other_platform_link);
+    window.open(getTokenUrl(item.other_platform_link), '_blank');
   };
   return (
     <div

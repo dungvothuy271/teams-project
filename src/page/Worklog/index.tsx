@@ -6,6 +6,7 @@ import { postWorklogShowInCalendar } from 'src/services/worklog';
 import { twMerge } from 'tailwind-merge';
 import VirtualList, { ListRef } from 'rc-virtual-list';
 import { ReactComponent as BlankIcon } from 'src/assets/icons/blank.svg';
+import { getTokenUrl } from '../todoListH5';
 
 function WorkLog() {
   const [all, setAll] = useState<boolean>(true);
@@ -61,8 +62,9 @@ function WorkLog() {
     }
   };
   const triggerToWriteDay = () => {
-    const token = localStorage.getItem('token') || '{}';
-    window.open(`${process.env.REACT_APP_SKIPORIGAN}/teams-project/day?logintoken=${token}`);
+    window.open(getTokenUrl(`${process.env.REACT_APP_SKIPORIGAN}/teams-project/day`), '_blank');
+    // const token = localStorage.getItem('token') || '{}';
+    // window.open(`${process.env.REACT_APP_SKIPORIGAN}/teams-project/day?logintoken=${token}`);
   };
   return (
     <ConfigProvider

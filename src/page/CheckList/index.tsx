@@ -1,9 +1,16 @@
-import { useBoolean, useControllableValue, useDebounce, useFocusWithin, useSetState } from 'ahooks';
-import React, { forwardRef, ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import {
+  useBoolean,
+  useControllableValue,
+  useDebounce,
+  useFocusWithin,
+  useRafTimeout,
+  useSetState,
+} from 'ahooks';
+import React, { forwardRef, memo, ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { Icon } from '@ggyteams/teams-icon';
 import { twMerge } from 'tailwind-merge';
 import dayjs, { Dayjs } from 'dayjs';
-import { App, Calendar, ConfigProvider, Input, PopoverProps, Spin, Tooltip } from 'antd';
+import { App, Calendar, ConfigProvider, Input, InputRef, PopoverProps, Spin, Tooltip } from 'antd';
 import { Button } from '@nextui-org/react';
 import { AllIconType } from '@ggyteams/teams-icon/dist/component/Icon/iconType';
 import styles from './index.less';
@@ -32,47 +39,79 @@ import {
 import { StandardProps } from 'ahooks/lib/useControllableValue';
 import { postBoardUserList, postProjectList } from 'src/services/checkList';
 import { PanelResizeHandle } from 'react-resizable-panels';
+import { TextAreaRef } from 'antd/es/input/TextArea';
 
-function StatusIcon({
-  priority,
-  // isDone,
-  id,
-  statusName,
-}: Partial<API.postBoardCardAllByUserModel>) {
-  const isDone = statusName === '已解决';
-  const { update } = useContext(CheckContext);
-  const [loading, { setTrue, setFalse }] = useBoolean(false);
-  const onUpdateStatus = async () => {
-    setTrue();
-    try {
-      await update({ id, statusName: isDone ? '重新打开' : '已解决' });
-    } catch {
-    } finally {
-      setFalse();
-    }
-  };
+const StatusIcon = memo(
+  ({
+    priority,
+    // isDone,
+    id,
+    statusName,
+    isDetail,
+  }: Partial<API.postBoardCardAllByUserModel> & { isDetail?: boolean }) => {
+    const isDone = statusName === '已解决';
+    const { update } = useContext(CheckContext);
+    const [loading, { setTrue, setFalse }] = useBoolean(false);
 
-  return (
-    <Spin spinning={loading}>
-      <div
-        className="flex cursor-pointer items-center"
-        onClick={(e) => {
-          e.stopPropagation();
-          onUpdateStatus();
-        }}
-      >
-        <Icon
-          type={isDone ? 'ListChecked' : 'ListUncheck'}
-          className={twMerge(
-            ` flex-none`,
-            isDone ? styles[`priority-done`] : styles[`priority-${priority}`],
-          )}
-          style={{ fontSize: 16 }}
-        ></Icon>
-      </div>
-    </Spin>
-  );
-}
+    const onFinal = () => {
+      if (isDetail) {
+        setFalse();
+        return;
+      }
+
+      const timeId = setTimeout(() => {
+        setFalse();
+        clearTimeout(timeId);
+      }, 500);
+    };
+
+    const onUpdateStatus = async () => {
+      if (loading) return;
+      setTrue();
+      try {
+        await update({ id, statusName: isDone ? '重新打开' : '已解决' });
+      } catch {
+      } finally {
+        onFinal();
+      }
+    };
+
+    const getType = (): AllIconType => {
+      if (isDetail) {
+        return isDone ? 'ListChecked' : 'ListUncheck';
+      }
+      if (isDone) {
+        if (loading) return 'ListUncheck';
+        return 'ListChecked';
+      }
+      if (loading) return 'ListChecked';
+      return 'ListUncheck';
+    };
+
+    return (
+      <Spin spinning={isDetail ? loading : false}>
+        <div
+          className="flex cursor-pointer items-center"
+          onClick={(e) => {
+            e.stopPropagation();
+            onUpdateStatus();
+          }}
+        >
+          <Icon
+            // type={loading || isDone ? 'ListChecked' : 'ListUncheck'}
+            // type={isDone ? 'ListChecked' : 'ListUncheck'}
+            type={getType()}
+            className={twMerge(
+              ` flex-none`,
+              isDone ? styles[`priority-done`] : styles[`priority-${priority}`],
+            )}
+            style={{ fontSize: 16 }}
+          ></Icon>
+        </div>
+      </Spin>
+    );
+  },
+);
 
 function CommonIconButton({
   onClick,
@@ -539,7 +578,7 @@ function CheckItem({
         onClick={onChose}
         className={twMerge(
           'group/check relative flex w-full cursor-pointer items-center justify-between gap-x-2 overflow-hidden rounded px-4 py-2.5  transition-colors hover:bg-[#F2F2F2]',
-          isChosen && 'bg-primary-bg',
+          isChosen && 'bg-primary-bg hover:bg-primary-bg',
           draggable && 'hover:bg-[#F2F2F2]',
           isDragging && 'bg-[#F2F2F2]',
         )}
@@ -1309,6 +1348,8 @@ function CheckDetail() {
     chosenData.description,
   );
 
+  const descriptionInputRef = useRef<TextAreaRef>(null);
+
   if (!chosenData?.id) return <></>;
   return (
     <div className="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white  pb-2">
@@ -1324,7 +1365,12 @@ function CheckDetail() {
           </div>
         )}
         <div className="flex flex-auto items-center gap-x-3">
-          <StatusIcon {...chosenData}></StatusIcon>
+          <StatusIcon
+            priority={chosenData.priority}
+            statusName={chosenData.statusName}
+            id={chosenData.id}
+            isDetail
+          ></StatusIcon>
           <div className="h-4 w-[1px] bg-[#D8D8D8]"></div>
 
           <DatePickerPopoverMain
@@ -1350,7 +1396,7 @@ function CheckDetail() {
           // autoSize={{ maxRows: 2 }}
           autoSize
           classNames={{
-            textarea: 'p-0 text-base text-black font-medium !leading-6 !min-h-6 rounded-none',
+            textarea: 'p-0 text-base text-black font-bold !leading-6 !min-h-6 rounded-none ',
           }}
           onChange={(e) => {
             onChangeTitle(e.currentTarget.value);
@@ -1365,27 +1411,35 @@ function CheckDetail() {
         ></Input.TextArea>
       </div>
 
-      <div className="flex-auto  pt-2">
-        <Input.TextArea
-          variant={'borderless'}
-          value={description}
-          classNames={{
-            textarea: twMerge(
-              'py-0 pl-4 pr-4 hover:!pr-[10px] text-sm text-black  !leading-[18px] !min-h-6  rounded-none',
-              styles['withScroll'],
-            ),
-          }}
-          onChange={(e) => {
-            onChangeDescription(e.currentTarget.value);
-          }}
-          placeholder="请输入待办内容"
-          // status={!description ? 'error' : ''}
-          onBlur={() => {
-            if (!description || description === chosenData.description) return;
-            onUpdate({ id: chosenData.id, description });
-          }}
-          style={{ height: '100%', resize: 'none' }}
-        ></Input.TextArea>
+      <div
+        className="flex-auto  overflow-hidden pt-2"
+        onClick={() => {
+          descriptionInputRef.current?.focus();
+        }}
+      >
+        <div className={twMerge('h-full w-full pl-4 pr-4 hover:pr-[10px]', styles['withScroll'])}>
+          <Input.TextArea
+            variant={'borderless'}
+            value={description}
+            classNames={{
+              textarea: twMerge(
+                '!min-h-full !p-0 text-sm text-black  !leading-[18px] !min-h-6  rounded-none',
+                // styles['descriptionInput'],
+              ),
+            }}
+            ref={descriptionInputRef}
+            onChange={(e) => {
+              onChangeDescription(e.currentTarget.value);
+            }}
+            placeholder="请输入待办内容"
+            // status={!description ? 'error' : ''}
+            onBlur={() => {
+              if (!description || description === chosenData.description) return;
+              onUpdate({ id: chosenData.id, description });
+            }}
+            autoSize
+          ></Input.TextArea>
+        </div>
       </div>
       <div className="flex w-full flex-none items-center gap-x-4 overflow-hidden px-4 pt-3">
         <div className="flex-none">

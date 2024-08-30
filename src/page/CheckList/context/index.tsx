@@ -238,11 +238,20 @@ export const CheckProvider = (props: { children: ReactNode }) => {
       postBoardCardUpdate({ ...params, ...sortEndedAt(params.endedAt) }),
     {
       manual: true,
-      onSuccess: () => {
+      onSuccess: (...[, [params]]) => {
         // message.success('修改成功');
+
+        // if (params.statusName && params.id) {
+        //   setShowList((pre) =>
+        //     pre.map((item) => (item.id === params.id ? { ...item, ...params } : item)),
+        //   );
+        // }
         getList();
       },
       onError: () => {},
+      onBefore: ([params]) => {
+        console.log(params);
+      },
     },
   );
 
