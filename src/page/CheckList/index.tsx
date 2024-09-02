@@ -1405,7 +1405,7 @@ function CheckDetail() {
   );
 
   const descriptionInputRef = useRef<TextAreaRef>(null);
-  const scrollRef = useScrollElement();
+  // const scrollRef = useScrollElement();
 
   if (!chosenData?.id) return <></>;
   return (
@@ -1474,7 +1474,10 @@ function CheckDetail() {
           descriptionInputRef.current?.focus();
         }}
       >
-        <div className={twMerge('h-full w-full overflow-y-auto pl-4 pr-4')} ref={scrollRef}>
+        <div
+          className={twMerge('h-full w-full  pl-4 pr-4 hover:pr-2.5', styles['withScroll'])}
+          // ref={scrollRef}
+        >
           <Input.TextArea
             variant={'borderless'}
             value={description}
@@ -1555,8 +1558,8 @@ function CheckDetailWrapper({
 function CheckListProviderContent() {
   const { loading, list, statusList, isMobileLayout, groupKey, width } = useContext(CheckContext);
   const debouncedValue = useDebounce((width > 1009 ? 1009 : width) - 16, { wait: 500 });
-  useScrollGlobal();
-  const scrollRef = useScrollElement();
+  // useScrollGlobal();
+  // const scrollRef = useScrollElement();
   return (
     <Spin spinning={loading}>
       <div className={twMerge('   h-screen w-screen   bg-[#F9F9FA]', styles['check-list'])}>
@@ -1584,8 +1587,11 @@ function CheckListProviderContent() {
                 </div>
                 <div className="flex-auto overflow-hidden">
                   <div
-                    className={twMerge('h-full w-full  overflow-y-auto pl-3 pr-3')}
-                    ref={scrollRef}
+                    className={twMerge(
+                      'h-full w-full  pl-3 pr-3 hover:pr-1.5',
+                      styles['withScroll'],
+                    )}
+                    // ref={scrollRef}
                   >
                     {groupKey === 'default' && (
                       <>
