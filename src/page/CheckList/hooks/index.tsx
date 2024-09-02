@@ -48,7 +48,10 @@ export const useScrollGlobal = () => {
 export const useScrollElement = () => {
   const domRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onEnter = () => {
+    const onEnter = (event: Event) => {
+      console.log('enter', event, domRef.current, domRef.current.style.paddingRight);
+      if (event.target !== domRef.current) return;
+      console.log('enter123');
       const element = domRef.current;
       const paddingRight = window.getComputedStyle(domRef.current).paddingRight;
 
@@ -59,6 +62,7 @@ export const useScrollElement = () => {
       }
     };
     const onLeave = () => {
+      console.log('leave', domRef.current.style.paddingRight);
       domRef.current.style.paddingRight = '';
       domRef.current.style.overflow = `hidden`;
     };
@@ -70,13 +74,13 @@ export const useScrollElement = () => {
     }
     domRef.current.style.overflow = 'hidden';
     domRef.current.classList.add('withScroll');
-    domRef.current?.addEventListener('mouseenter', onEnter, false);
-    domRef.current?.addEventListener('mouseleave', onLeave, false);
+    domRef.current?.addEventListener('mouseover', onEnter, false);
+    domRef.current?.addEventListener('mouseout', onLeave, false);
     return () => {
       if (!isMobile) {
-        domRef.current?.removeEventListener('mouseenter', onEnter, false);
+        domRef.current?.removeEventListener('mouseover', onEnter, false);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        domRef.current?.removeEventListener('mouseleave', onLeave, false);
+        domRef.current?.removeEventListener('mouseout', onLeave, false);
       }
     };
   }, []);
