@@ -50,7 +50,7 @@ export const useScrollElement = () => {
   useEffect(() => {
     const onEnter = (event: Event) => {
       console.log('enter', event, domRef.current, domRef.current.style.paddingRight);
-      if (event.target !== domRef.current) return;
+      // if (event.target !== domRef.current) return;
       console.log('enter123');
       const element = domRef.current;
       const paddingRight = window.getComputedStyle(domRef.current).paddingRight;
