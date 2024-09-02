@@ -727,11 +727,13 @@ function TimeSelectPopover({ isAll, children }: { isAll?: boolean; children: Rea
 
 function FilterSettingPopover({ children }: { children: ReactNode }) {
   const commonPopoverRef = useRef<CommonPopoverRef>(null);
+  const secondCommonPopoverRef = useRef<CommonPopoverRef>(null);
   const { onChangeToggleTabList, onChangeFilterKey, sortKey, groupKey, toggleTabList } =
     useContext(CheckContext);
   const [showType, setShowType] = useState<'' | 'sort' | 'group'>('');
   const onHide = () => {
     setShowType('');
+    secondCommonPopoverRef.current.hide();
     commonPopoverRef.current.hide();
   };
   return (
@@ -741,86 +743,130 @@ function FilterSettingPopover({ children }: { children: ReactNode }) {
       classNames={{ content: 'py-0' }}
       width="fit-content"
       content={
-        <div className="flex transition-all">
-          <div
-            className={twMerge(
-              'w-[136px] border-0 border-solid border-[#E5E5E5] py-1',
-              !!showType && '!border-r-1',
+        <CommonPopover
+          ref={secondCommonPopoverRef}
+          props={{ trigger: [], placement: 'rightTop' }}
+          width="fit-content"
+          content={
+            <div className="w-[136px]">
+              {showType === 'sort' && (
+                <div className="">
+                  {sortSelectList.map(([key, name]) => (
+                    <CommonSelectLine
+                      onChosen={() => {
+                        onChangeFilterKey('sort', key);
+                        onHide();
+                      }}
+                      isChecked={sortKey === key}
+                      key={key}
+                    >
+                      {name}
+                    </CommonSelectLine>
+                  ))}
+                </div>
+              )}
+              {showType === 'group' && (
+                <div className="">
+                  {groupSelectList.map(([key, name]) => (
+                    <CommonSelectLine
+                      onChosen={() => {
+                        onChangeFilterKey('group', key);
+                        onHide();
+                      }}
+                      isChecked={groupKey === key}
+                      key={key}
+                    >
+                      {name}
+                    </CommonSelectLine>
+                  ))}
+                </div>
+              )}
+            </div>
+          }
+        >
+          <div className="">
+            <div
+              className={twMerge(
+                'w-[136px] border-0 border-solid border-[#E5E5E5] py-1',
+                // !!showType && '!border-r-1',
+              )}
+            >
+              <CommonSelectLine
+                onChosen={() => {
+                  onChangeToggleTabList('已解决');
+                  onHide();
+                }}
+                isChecked={toggleTabList.includes('已解决')}
+              >
+                隐藏已解决
+              </CommonSelectLine>
+              <CommonSelectLine
+                onChosen={() => {
+                  setShowType('group');
+                  secondCommonPopoverRef.current.show();
+                }}
+                wrapperClassName={showType === 'group' && 'bg-[#CCE4FB]'}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="">分组</div>
+                  <Icon
+                    type="CommonRight"
+                    style={{ fontSize: 16 }}
+                    className="flex-none text-[#595959]"
+                  ></Icon>
+                </div>
+              </CommonSelectLine>
+              <CommonSelectLine
+                onChosen={() => {
+                  setShowType('sort');
+                  secondCommonPopoverRef.current.show();
+                }}
+                wrapperClassName={showType === 'sort' && 'bg-[#CCE4FB]'}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="">排序</div>
+                  <Icon
+                    type="CommonRight"
+                    style={{ fontSize: 16 }}
+                    className="flex-none text-[#595959]"
+                  ></Icon>
+                </div>
+              </CommonSelectLine>
+            </div>
+            {/* {showType === 'sort' && (
+              <div className="w-[136px] py-1">
+                {sortSelectList.map(([key, name]) => (
+                  <CommonSelectLine
+                    onChosen={() => {
+                      onChangeFilterKey('sort', key);
+                      onHide();
+                    }}
+                    isChecked={sortKey === key}
+                    key={key}
+                  >
+                    {name}
+                  </CommonSelectLine>
+                ))}
+              </div>
             )}
-          >
-            <CommonSelectLine
-              onChosen={() => {
-                onChangeToggleTabList('已解决');
-                onHide();
-              }}
-              isChecked={toggleTabList.includes('已解决')}
-            >
-              隐藏已解决
-            </CommonSelectLine>
-            <CommonSelectLine
-              onChosen={() => {
-                setShowType('group');
-              }}
-              wrapperClassName={showType === 'group' && 'bg-[#CCE4FB]'}
-            >
-              <div className="flex items-center justify-between">
-                <div className="">分组</div>
-                <Icon
-                  type="CommonRight"
-                  style={{ fontSize: 16 }}
-                  className="flex-none text-[#595959]"
-                ></Icon>
+            {showType === 'group' && (
+              <div className="w-[136px] py-1">
+                {groupSelectList.map(([key, name]) => (
+                  <CommonSelectLine
+                    onChosen={() => {
+                      onChangeFilterKey('group', key);
+                      onHide();
+                    }}
+                    isChecked={groupKey === key}
+                    key={key}
+                  >
+                    {name}
+                  </CommonSelectLine>
+                ))}
               </div>
-            </CommonSelectLine>
-            <CommonSelectLine
-              onChosen={() => {
-                setShowType('sort');
-              }}
-              wrapperClassName={showType === 'sort' && 'bg-[#CCE4FB]'}
-            >
-              <div className="flex items-center justify-between">
-                <div className="">排序</div>
-                <Icon
-                  type="CommonRight"
-                  style={{ fontSize: 16 }}
-                  className="flex-none text-[#595959]"
-                ></Icon>
-              </div>
-            </CommonSelectLine>
+            )} */}
           </div>
-          {showType === 'sort' && (
-            <div className="w-[136px] py-1">
-              {sortSelectList.map(([key, name]) => (
-                <CommonSelectLine
-                  onChosen={() => {
-                    onChangeFilterKey('sort', key);
-                    onHide();
-                  }}
-                  isChecked={sortKey === key}
-                  key={key}
-                >
-                  {name}
-                </CommonSelectLine>
-              ))}
-            </div>
-          )}
-          {showType === 'group' && (
-            <div className="w-[136px] py-1">
-              {groupSelectList.map(([key, name]) => (
-                <CommonSelectLine
-                  onChosen={() => {
-                    onChangeFilterKey('group', key);
-                    onHide();
-                  }}
-                  isChecked={groupKey === key}
-                  key={key}
-                >
-                  {name}
-                </CommonSelectLine>
-              ))}
-            </div>
-          )}
-        </div>
+        </CommonPopover>
       }
     >
       {children}
@@ -866,7 +912,7 @@ function StatusHeader({
             <div
               className={twMerge(
                 'text-sm text-[#595959]',
-                isAll && 'text-base font-medium text-black ',
+                isAll && 'text-base font-bold text-black ',
               )}
             >
               {isAll ? dateKeyJson[dateKey] : title}
@@ -1087,7 +1133,7 @@ function AddCheckInput() {
       <div ref={inputWrapperRef}>
         <Input
           variant="filled"
-          placeholder="添加待办，回车创建"
+          placeholder="添加事项，回车创建"
           prefix={
             <Icon type="CommonAdd" style={{ fontSize: 16 }} className="text-[#AEAEAE]"></Icon>
           }
@@ -1401,7 +1447,7 @@ function CheckDetail() {
           onChange={(e) => {
             onChangeTitle(e.currentTarget.value);
           }}
-          placeholder="请输入待办标题"
+          placeholder="请输入描述"
           status={!title ? 'error' : ''}
           maxLength={200}
           onBlur={() => {
