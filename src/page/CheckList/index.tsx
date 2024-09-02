@@ -1,16 +1,9 @@
-import {
-  useBoolean,
-  useControllableValue,
-  useDebounce,
-  useFocusWithin,
-  useRafTimeout,
-  useSetState,
-} from 'ahooks';
-import React, { forwardRef, memo, ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import { useBoolean, useControllableValue, useDebounce, useFocusWithin, useSetState } from 'ahooks';
+import React, { forwardRef, memo, ReactNode, useContext, useRef, useState } from 'react';
 import { Icon } from '@ggyteams/teams-icon';
 import { twMerge } from 'tailwind-merge';
 import dayjs, { Dayjs } from 'dayjs';
-import { App, Calendar, ConfigProvider, Input, InputRef, PopoverProps, Spin, Tooltip } from 'antd';
+import { App, Calendar, ConfigProvider, Input, PopoverProps, Spin, Tooltip } from 'antd';
 import { Button } from '@nextui-org/react';
 import { AllIconType } from '@ggyteams/teams-icon/dist/component/Icon/iconType';
 import styles from './index.less';
@@ -40,6 +33,7 @@ import { StandardProps } from 'ahooks/lib/useControllableValue';
 import { postBoardUserList, postProjectList } from 'src/services/checkList';
 import { PanelResizeHandle } from 'react-resizable-panels';
 import { TextAreaRef } from 'antd/es/input/TextArea';
+import { useScrollElement, useScrollGlobal } from './hooks';
 
 const StatusIcon = memo(
   ({
@@ -505,7 +499,7 @@ const CheckItemPopover = forwardRef<
                   {statusList.map((item) => (
                     <TooltipText text={item.title} key={item.id}>
                       <PriorityIcon
-                        value={5}
+                        value={6}
                         key={item.id}
                         text={item.title[0]}
                         onClick={() => {
@@ -630,7 +624,7 @@ function CheckShowList({
   status?: API.postBoardPersonalModel['boardStatuslist'][number];
 }) {
   const { setChosenData, chosenData, changeDrawerOpen, draggable } = useContext(CheckContext);
-  console.log(list, draggable);
+  // console.log(list, draggable);
   const { onUpdate, spinning } = useCheckUpdateAction({});
   if (!list?.length) return <></>;
   if (draggable) {
@@ -1005,7 +999,7 @@ function PrioritySelect({
       ref={commonPopoverRef}
       onOpenChange={onOpenChange}
       props={{
-        trigger: ['hover'],
+        trigger: ['click'],
         placement: 'bottomRight',
       }}
       width={110}
@@ -1043,9 +1037,20 @@ function PrioritySelect({
     >
       <div>
         {value ? (
-          <PriorityIcon value={value}></PriorityIcon>
+          <PriorityIcon
+            value={value}
+            onClick={() => {
+              commonPopoverRef.current.show();
+            }}
+          ></PriorityIcon>
         ) : (
-          <CommonIconButton type="ListFireBlank" iconClass="text-[#646464]"></CommonIconButton>
+          <CommonIconButton
+            type="ListFireBlank"
+            iconClass="text-[#646464]"
+            onClick={() => {
+              commonPopoverRef.current.show();
+            }}
+          ></CommonIconButton>
         )}
       </div>
     </CommonPopover>
@@ -1118,15 +1123,15 @@ function AddCheckInput() {
   // const inputRef = useRef<InputRef>(null);
   const inputWrapperRef = useRef<HTMLDivElement>(null);
 
-  const [focused, setFocused] = useState<boolean>(false);
+  // const [focused, setFocused] = useState<boolean>(false);
 
   // console.log(inputRef.current);
 
   const isFocusWithIn = useFocusWithin(inputWrapperRef);
-  console.log(isFocusWithIn);
+  // console.log(isFocusWithIn);
   const [dateOpen, setDateOpen] = useState<boolean>(false);
   const [priorityOpen, setPriorityOpen] = useState<boolean>(false);
-  console.log({ isFocusWithIn, dateOpen, priorityOpen });
+  // console.log({ isFocusWithIn, dateOpen, priorityOpen });
 
   return (
     <Spin spinning={loading} wrapperClassName={styles['add-input-wrapper']}>
@@ -1145,9 +1150,9 @@ function AddCheckInput() {
           suffix={
             <div
               className={twMerge(
-                'flex h-6 items-center gap-x-2 opacity-0',
+                'invisible flex h-6 items-center gap-x-2 opacity-0',
                 (isFocusWithIn || dateOpen || priorityOpen || data.endedAt || data.priority) &&
-                  'opacity-100',
+                  'visible opacity-100',
               )}
             >
               <DatePickerPopoverMain
@@ -1162,7 +1167,12 @@ function AddCheckInput() {
                 onChange={(v) => {
                   setData({ priority: v });
                 }}
-                onOpenChange={setPriorityOpen}
+                onOpenChange={(o: boolean) => {
+                  // if (o && !isFocusWithIn) {
+                  //   return;
+                  // }
+                  setPriorityOpen(o);
+                }}
               ></PrioritySelect>
             </div>
           }
@@ -1395,6 +1405,7 @@ function CheckDetail() {
   );
 
   const descriptionInputRef = useRef<TextAreaRef>(null);
+  const scrollRef = useScrollElement();
 
   if (!chosenData?.id) return <></>;
   return (
@@ -1463,7 +1474,7 @@ function CheckDetail() {
           descriptionInputRef.current?.focus();
         }}
       >
-        <div className={twMerge('h-full w-full pl-4 pr-4 hover:pr-[10px]', styles['withScroll'])}>
+        <div className={twMerge('h-full w-full overflow-y-auto pl-4 pr-4')} ref={scrollRef}>
           <Input.TextArea
             variant={'borderless'}
             value={description}
@@ -1506,7 +1517,7 @@ function CheckDetailWrapper({
   children: ReactNode;
   minSize: number;
   maxSize: number;
-  defaultSize: number;
+  defaultSize?: number;
 }) {
   const { isMobileLayout, drawerOpen, chosenData } = useContext(CheckContext);
   if (!isMobileLayout) {
@@ -1543,7 +1554,9 @@ function CheckDetailWrapper({
 
 function CheckListProviderContent() {
   const { loading, list, statusList, isMobileLayout, groupKey, width } = useContext(CheckContext);
-  const debouncedValue = useDebounce(width > 1009 ? 1009 : width, { wait: 500 });
+  const debouncedValue = useDebounce((width > 1009 ? 1009 : width) - 16, { wait: 500 });
+  useScrollGlobal();
+  const scrollRef = useScrollElement();
   return (
     <Spin spinning={loading}>
       <div className={twMerge('   h-screen w-screen   bg-[#F9F9FA]', styles['check-list'])}>
@@ -1571,10 +1584,8 @@ function CheckListProviderContent() {
                 </div>
                 <div className="flex-auto overflow-hidden">
                   <div
-                    className={twMerge(
-                      'h-full w-full  pl-3 pr-3 hover:pr-1.5',
-                      styles['withScroll'],
-                    )}
+                    className={twMerge('h-full w-full  overflow-y-auto pl-3 pr-3')}
+                    ref={scrollRef}
                   >
                     {groupKey === 'default' && (
                       <>
