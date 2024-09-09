@@ -347,7 +347,6 @@ export const CheckProvider = (props: { children: ReactNode }) => {
   >([]);
 
   useEffect(() => {
-    // console.log({ toggleTabList });
     const showList =
       statusShowTitleList
         .map((title) => statusList?.find?.((item) => item?.title === title))
