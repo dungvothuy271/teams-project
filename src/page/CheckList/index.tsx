@@ -621,13 +621,13 @@ function CheckShowList({
 }: {
   list: API.postBoardCardAllByUserModel[];
   // draggable?: boolean;
-  status?: API.postBoardPersonalModel['boardStatuslist'][number];
+  status?: Partial<API.postBoardPersonalModel['boardStatuslist'][number]>;
 }) {
   const { setChosenData, chosenData, changeDrawerOpen, draggable } = useContext(CheckContext);
   // console.log(list, draggable);
   const { onUpdate, spinning } = useCheckUpdateAction({});
   if (!list?.length) return <></>;
-  if (draggable) {
+  if (draggable && !!status?.id) {
     return (
       <Spin spinning={spinning}>
         <DraggableWrapper
@@ -1597,6 +1597,7 @@ function CheckListProviderContent() {
                       <>
                         <CheckShowList
                           list={list.filter((item) => item.statusName !== '已解决')}
+                          status={{ id: -1 }}
                         ></CheckShowList>
                         <StatusItem
                           status={statusList.find((item) => item.title === '已解决')}

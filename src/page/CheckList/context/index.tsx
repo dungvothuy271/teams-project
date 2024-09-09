@@ -370,7 +370,7 @@ export const CheckProvider = (props: { children: ReactNode }) => {
   const [draggable, setDraggable] = useState<boolean>(false);
 
   useEffect(() => {
-    setDraggable(sortKey === 'sequence' && groupKey === 'status' && dateKey === 'all');
+    setDraggable(sortKey === 'sequence' && dateKey === 'all');
   }, [sortKey, groupKey, dateKey]);
 
   return (
