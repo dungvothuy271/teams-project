@@ -1105,7 +1105,7 @@ function DatePickerPopoverMain({
 }
 
 function AddCheckInput() {
-  const { add } = useContext(CheckContext);
+  const { add, dateKey } = useContext(CheckContext);
   const [data, setData] = useSetState<{ title?: string; endedAt?: string; priority?: number }>({});
   const [loading, { setTrue, setFalse }] = useBoolean(false);
 
@@ -1113,7 +1113,12 @@ function AddCheckInput() {
     if (!data.title) return;
     setTrue();
     try {
-      await add({ ...data, priority: data.priority || 4 });
+      const endedAt =
+        data.endedAt ||
+        (dateKey === 'all'
+          ? undefined
+          : dayjs().add({ today: 0, tomorrow: 1, week: 7 }[dateKey], 'day').format('YYYY-MM-DD'));
+      await add({ ...data, priority: data.priority || 4, endedAt });
       setData({ title: undefined, endedAt: undefined, priority: undefined });
     } catch {
     } finally {
@@ -1458,7 +1463,7 @@ function CheckDetail() {
           onChange={(e) => {
             onChangeTitle(e.currentTarget.value);
           }}
-          placeholder="请输入描述"
+          placeholder="添加事项,回车创建"
           status={!title ? 'error' : ''}
           maxLength={200}
           onBlur={() => {
@@ -1491,7 +1496,7 @@ function CheckDetail() {
             onChange={(e) => {
               onChangeDescription(e.currentTarget.value);
             }}
-            placeholder="请输入待办内容"
+            placeholder="请输入描述"
             // status={!description ? 'error' : ''}
             onBlur={() => {
               if (!description || description === chosenData.description) return;
