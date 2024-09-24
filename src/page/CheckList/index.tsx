@@ -636,33 +636,33 @@ function CheckShowList({
   if (!list?.length) return <></>;
   if (draggable && !!status?.id) {
     return (
-      <Spin spinning={spinning}>
-        <DraggableSingleWrapper
-          itemKey="id"
-          list={list}
-          render={(item, { isDragging }) => (
-            <CheckItem
-              {...item}
-              key={item.id}
-              onChose={() => {
-                setChosenData(item);
-                changeDrawerOpen(true);
-              }}
-              isChosen={item.id === chosenData.id}
-              isDragging={isDragging}
-              draggable
-            ></CheckItem>
-          )}
-          id={String(status!.id)}
-          onChange={(...[{ id }, { sequence }, , index]) => {
-            if (index === list.length - 1) {
-              onUpdate({ id, sequence: sequence + 1 });
-            } else {
-              onUpdate({ id, sequence });
-            }
-          }}
-        ></DraggableSingleWrapper>
-      </Spin>
+      // <Spin spinning={spinning}>
+      <DraggableSingleWrapper
+        itemKey="id"
+        list={list}
+        render={(item, { isDragging }) => (
+          <CheckItem
+            {...item}
+            key={item.id}
+            onChose={() => {
+              setChosenData(item);
+              changeDrawerOpen(true);
+            }}
+            isChosen={item.id === chosenData.id}
+            isDragging={isDragging}
+            draggable
+          ></CheckItem>
+        )}
+        id={String(status!.id)}
+        onChange={(...[{ id }, { sequence }, , index]) => {
+          if (index === list.length - 1) {
+            onUpdate({ id, sequence: sequence + 1 });
+          } else {
+            onUpdate({ id, sequence });
+          }
+        }}
+      ></DraggableSingleWrapper>
+      // </Spin>
     );
   }
   return (

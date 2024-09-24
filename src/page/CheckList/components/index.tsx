@@ -18,10 +18,8 @@ import {
   Droppable,
   Draggable,
   type OnDragEndResponder,
-  DraggableLocation,
   DropResult,
 } from 'react-beautiful-dnd';
-import { Provider } from 'react-redux';
 
 export function DropWrapper({
   children,
@@ -62,8 +60,12 @@ export function DraggableSingleWrapper<T>({
   // };
   return (
     <Droppable droppableId={id}>
-      {(dropProvided) => (
-        <div ref={dropProvided.innerRef} {...dropProvided.droppableProps}>
+      {(dropProvided, dropSnapshot) => (
+        <div
+          ref={dropProvided.innerRef}
+          {...dropProvided.droppableProps}
+          className="data-[rbd-placeholder-context-id]:rounded data-[rbd-placeholder-context-id]:border data-[rbd-placeholder-context-id]:border-solid data-[rbd-placeholder-context-id]:border-primary"
+        >
           {list.map((item, index) => (
             <Draggable key={item[itemKey] as Key} draggableId={String(item[itemKey])} index={index}>
               {(provided, snapshot) => (
