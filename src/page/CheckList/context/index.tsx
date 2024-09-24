@@ -33,6 +33,9 @@ export const getTimeString = (date?: string, showBeforeToday?: boolean): [string
     return ['明天', false];
   }
   const isBeforeToday = cD.isBefore(nD, 'day');
+  if (cD.isAfter(nD, 'year')) {
+    return [cD.format('YY/MM/DD'), false];
+  }
   if (cD.isBefore(nD, 'year')) {
     return [cD.format('YY/MM/DD'), isBeforeToday];
   }
@@ -96,22 +99,33 @@ export const getShowListByDateOrSort = (
   type: 'date' | 'sort',
   value: IDateKey | ISortKey,
 ) => {
-  // let nList = list;
   if (type === 'date') {
     const key = value as IDateKey;
     if (key === 'all') return list;
     if (key === 'today')
       return list.filter((item) =>
-        dayjs(item.endedAt).isBetween(dayjs(), dayjs().add(1, 'day'), 'day'),
+        dayjs(item.endedAt).isBetween(
+          dayjs(dayjs().format('YYYY-MM-DD 00:00:00')),
+          dayjs(dayjs().format('YYYY-MM-DD 23:59:59')).add(1, 'day'),
+          'second',
+        ),
       );
     if (key === 'tomorrow') {
       return list.filter((item) =>
-        dayjs(item.endedAt).isBetween(dayjs().add(1, 'day'), dayjs().add(2, 'day'), 'day'),
+        dayjs(item.endedAt).isBetween(
+          dayjs(dayjs().format('YYYY-MM-DD 00:00:00')).add(1, 'day'),
+          dayjs(dayjs().format('YYYY-MM-DD 23:59:59')).add(2, 'day'),
+          'second',
+        ),
       );
     }
     if (key === 'week') {
       return list.filter((item) =>
-        dayjs(item.endedAt).isBetween(dayjs(), dayjs().add(7, 'day'), 'day'),
+        dayjs(item.endedAt).isBetween(
+          dayjs(dayjs().format('YYYY-MM-DD 00:00:00')),
+          dayjs(dayjs().format('YYYY-MM-DD 23:59:59')).add(7, 'day'),
+          'second',
+        ),
       );
     }
   }

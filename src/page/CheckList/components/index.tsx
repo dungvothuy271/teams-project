@@ -18,7 +18,71 @@ import {
   Droppable,
   Draggable,
   type OnDragEndResponder,
+  DraggableLocation,
+  DropResult,
 } from 'react-beautiful-dnd';
+import { Provider } from 'react-redux';
+
+export function DropWrapper({
+  children,
+  onChange,
+}: {
+  children: ReactNode;
+  onChange: (data: DropResult) => void;
+}) {
+  const onDragEnd: OnDragEndResponder = (result) => {
+    const { destination, source, combine } = result;
+    if (!destination) return;
+    if (destination.index === source.index && !combine) return;
+    // console.log({ destination, source });
+    onChange(result);
+    // onChange(list[source.index], list[destination.index], source.index, destination.index);
+  };
+  return <DragDropContext onDragEnd={onDragEnd}>{children}</DragDropContext>;
+}
+
+export function DraggableSingleWrapper<T>({
+  list,
+  id,
+  itemKey,
+  render,
+  onChange,
+}: {
+  list: T[];
+  id: string;
+  itemKey: keyof T;
+  render: (item: T, option: { isDragging: boolean }) => ReactNode;
+  onChange?: (source: T, target: T, sourceIndex: number, targetIndex: number) => void;
+}) {
+  // const onDragEnd: OnDragEndResponder = ({ destination, source }) => {
+  //   if (!destination) return;
+  //   if (destination.index === source.index) return;
+  //   console.log({ destination, source });
+  //   onChange(list[source.index], list[destination.index], source.index, destination.index);
+  // };
+  return (
+    <Droppable droppableId={id}>
+      {(dropProvided) => (
+        <div ref={dropProvided.innerRef} {...dropProvided.droppableProps}>
+          {list.map((item, index) => (
+            <Draggable key={item[itemKey] as Key} draggableId={String(item[itemKey])} index={index}>
+              {(provided, snapshot) => (
+                <div
+                  ref={provided.innerRef}
+                  {...provided.draggableProps}
+                  {...provided.dragHandleProps}
+                >
+                  {render(item, { isDragging: snapshot.isDragging })}
+                </div>
+              )}
+            </Draggable>
+          ))}
+          {dropProvided.placeholder}
+        </div>
+      )}
+    </Droppable>
+  );
+}
 
 export function DraggableWrapper<T>({
   list,

@@ -23,7 +23,9 @@ import {
   CommonPopover,
   CommonPopoverRef,
   CommonSelectLine,
+  DraggableSingleWrapper,
   DraggableWrapper,
+  DropWrapper,
   ResizePanelGroupWrapper,
   ResizePanelWrapper,
   useCommonPopoverRef,
@@ -34,6 +36,7 @@ import { postBoardUserList, postProjectList } from 'src/services/checkList';
 import { PanelResizeHandle } from 'react-resizable-panels';
 import { TextAreaRef } from 'antd/es/input/TextArea';
 import { useScrollElement, useScrollGlobal } from './hooks';
+import { DraggableLocation, DropResult } from 'react-beautiful-dnd';
 
 const StatusIcon = memo(
   ({
@@ -191,16 +194,19 @@ function PriorityIcon({
   value,
   text,
   onClick,
+  className,
 }: {
   value: number;
   text?: string;
   onClick?: (item: { value: number; text?: string }) => void;
+  className?: string;
 }) {
   return (
     <Button
       className={twMerge(
         'h-6 min-w-fit rounded-sm px-1 py-0.5 text-sm outline-none',
         styles[`priority-${value}-btn`],
+        className,
       )}
       onPress={() => {
         onClick?.({ value, text });
@@ -505,6 +511,7 @@ const CheckItemPopover = forwardRef<
                         onClick={() => {
                           onUpdate({ statusName: item.title });
                         }}
+                        className="w-6 hover:!bg-[#cacaca]"
                       ></PriorityIcon>
                     </TooltipText>
                   ))}
@@ -630,7 +637,7 @@ function CheckShowList({
   if (draggable && !!status?.id) {
     return (
       <Spin spinning={spinning}>
-        <DraggableWrapper
+        <DraggableSingleWrapper
           itemKey="id"
           list={list}
           render={(item, { isDragging }) => (
@@ -654,7 +661,7 @@ function CheckShowList({
               onUpdate({ id, sequence });
             }
           }}
-        ></DraggableWrapper>
+        ></DraggableSingleWrapper>
       </Spin>
     );
   }
@@ -1084,6 +1091,7 @@ function DatePickerPopoverMain({
           isBeforeToday && 'text-[#EB4100]',
         )}
         className={twMerge(
+          'px-2',
           !!dateString && 'flex h-auto w-auto items-center px-2 py-0.5 ',
           !!dateString && !isBeforeToday && 'hover:!bg-[#CCE4FB] active:!bg-[#99C9F7]',
         )}
@@ -1463,7 +1471,7 @@ function CheckDetail() {
           onChange={(e) => {
             onChangeTitle(e.currentTarget.value);
           }}
-          placeholder="添加事项,回车创建"
+          placeholder="请输入标题"
           status={!title ? 'error' : ''}
           maxLength={200}
           onBlur={() => {
@@ -1503,6 +1511,7 @@ function CheckDetail() {
               onUpdate({ id: chosenData.id, description });
             }}
             autoSize
+            maxLength={1000}
           ></Input.TextArea>
         </div>
       </div>
@@ -1565,6 +1574,49 @@ function CheckListProviderContent() {
   const debouncedValue = useDebounce((width > 1009 ? 1009 : width) - 16, { wait: 500 });
   // useScrollGlobal();
   // const scrollRef = useScrollElement();
+
+  const { onUpdate } = useCheckUpdateAction({});
+
+  const onDropChange = ({
+    source: { droppableId, index: sourceIndex },
+    destination: { droppableId: destinationId, index: destinationIndex },
+    combine,
+    draggableId,
+    type,
+  }: DropResult) => {
+    // const sourceStatus = statusList.find((item) => String(item.id) === droppableId);
+    // const { id } = list.find((item) => String(item.id) === draggableId);
+
+    const destinationStatus = statusList.find((item) => String(item.id) === destinationId);
+    if (!destinationStatus) {
+      if (!combine) {
+        const cList = list.filter((item) => item.statusName !== '已解决');
+        const { sequence } = cList[destinationIndex];
+        onUpdate({
+          id: Number(draggableId),
+          sequence: destinationIndex === cList.length - 1 ? sequence + 1 : sequence,
+        });
+        return;
+      }
+      return;
+    }
+
+    const destinationList = list.filter((item) => item.statusName === destinationStatus.title);
+    const { sequence } = destinationList[destinationIndex];
+
+    onUpdate({
+      id: Number(draggableId),
+      sequence: destinationIndex === destinationList.length - 1 ? sequence + 1 : sequence,
+      statusName: destinationStatus.title,
+    });
+    // onChange={(...[{ id }, { sequence }, , index]) => {
+    //   if (index === list.length - 1) {
+    //     onUpdate({ id, sequence: sequence + 1 });
+    //   } else {
+    //     onUpdate({ id, sequence });
+    //   }
+    // }}
+  };
   return (
     <Spin spinning={loading}>
       <div className={twMerge('   h-screen w-screen   bg-[#F9F9FA]', styles['check-list'])}>
@@ -1598,19 +1650,21 @@ function CheckListProviderContent() {
                     )}
                     // ref={scrollRef}
                   >
-                    {groupKey === 'default' && (
-                      <>
-                        <CheckShowList
-                          list={list.filter((item) => item.statusName !== '已解决')}
-                          status={{ id: -1 }}
-                        ></CheckShowList>
-                        <StatusItem
-                          status={statusList.find((item) => item.title === '已解决')}
-                          list={list.filter((item) => item.statusName === '已解决')}
-                        ></StatusItem>
-                      </>
-                    )}
-                    {groupKey === 'status' && <StatusShowList></StatusShowList>}
+                    <DropWrapper onChange={onDropChange}>
+                      {groupKey === 'default' && (
+                        <>
+                          <CheckShowList
+                            list={list.filter((item) => item.statusName !== '已解决')}
+                            status={{ id: -1 }}
+                          ></CheckShowList>
+                          <StatusItem
+                            status={statusList.find((item) => item.title === '已解决')}
+                            list={list.filter((item) => item.statusName === '已解决')}
+                          ></StatusItem>
+                        </>
+                      )}
+                      {groupKey === 'status' && <StatusShowList></StatusShowList>}
+                    </DropWrapper>
                   </div>
                 </div>
               </div>
