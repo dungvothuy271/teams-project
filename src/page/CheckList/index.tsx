@@ -38,77 +38,75 @@ import { TextAreaRef } from 'antd/es/input/TextArea';
 import { useScrollElement, useScrollGlobal } from './hooks';
 import { DraggableLocation, DropResult } from 'react-beautiful-dnd';
 
-const StatusIcon = memo(
-  ({
-    priority,
-    // isDone,
-    id,
-    statusName,
-    isDetail,
-  }: Partial<API.postBoardCardAllByUserModel> & { isDetail?: boolean }) => {
-    const isDone = statusName === '已解决';
-    const { update } = useContext(CheckContext);
-    const [loading, { setTrue, setFalse }] = useBoolean(false);
+const StatusIcon = ({
+  priority,
+  // isDone,
+  id,
+  statusName,
+  isDetail,
+}: Partial<API.postBoardCardAllByUserModel> & { isDetail?: boolean }) => {
+  const isDone = statusName === '已解决';
+  const { update } = useContext(CheckContext);
+  const [loading, { setTrue, setFalse }] = useBoolean(false);
 
-    const onFinal = () => {
-      if (isDetail) {
-        setFalse();
-        return;
-      }
+  const onFinal = () => {
+    if (isDetail) {
+      setFalse();
+      return;
+    }
 
-      const timeId = setTimeout(() => {
-        setFalse();
-        clearTimeout(timeId);
-      }, 500);
-    };
+    const timeId = setTimeout(() => {
+      setFalse();
+      clearTimeout(timeId);
+    }, 500);
+  };
 
-    const onUpdateStatus = async () => {
-      if (loading) return;
-      setTrue();
-      try {
-        await update({ id, statusName: isDone ? '重新打开' : '已解决' });
-      } catch {
-      } finally {
-        onFinal();
-      }
-    };
+  const onUpdateStatus = async () => {
+    if (loading) return;
+    setTrue();
+    try {
+      await update({ id, statusName: isDone ? '重新打开' : '已解决' });
+    } catch {
+    } finally {
+      onFinal();
+    }
+  };
 
-    const getType = (): AllIconType => {
-      if (isDetail) {
-        return isDone ? 'ListChecked' : 'ListUncheck';
-      }
-      if (isDone) {
-        if (loading) return 'ListUncheck';
-        return 'ListChecked';
-      }
-      if (loading) return 'ListChecked';
-      return 'ListUncheck';
-    };
+  const getType = (): AllIconType => {
+    if (isDetail) {
+      return isDone ? 'ListChecked' : 'ListUncheck';
+    }
+    if (isDone) {
+      if (loading) return 'ListUncheck';
+      return 'ListChecked';
+    }
+    if (loading) return 'ListChecked';
+    return 'ListUncheck';
+  };
 
-    return (
-      <Spin spinning={isDetail ? loading : false}>
-        <div
-          className="flex cursor-pointer items-center"
-          onClick={(e) => {
-            e.stopPropagation();
-            onUpdateStatus();
-          }}
-        >
-          <Icon
-            // type={loading || isDone ? 'ListChecked' : 'ListUncheck'}
-            // type={isDone ? 'ListChecked' : 'ListUncheck'}
-            type={getType()}
-            className={twMerge(
-              ` flex-none`,
-              isDone ? styles[`priority-done`] : styles[`priority-${priority}`],
-            )}
-            style={{ fontSize: 16 }}
-          ></Icon>
-        </div>
-      </Spin>
-    );
-  },
-);
+  return (
+    <Spin spinning={isDetail ? loading : false}>
+      <div
+        className="flex cursor-pointer items-center"
+        onClick={(e) => {
+          e.stopPropagation();
+          onUpdateStatus();
+        }}
+      >
+        <Icon
+          // type={loading || isDone ? 'ListChecked' : 'ListUncheck'}
+          // type={isDone ? 'ListChecked' : 'ListUncheck'}
+          type={getType()}
+          className={twMerge(
+            ` flex-none`,
+            isDone ? styles[`priority-done`] : styles[`priority-${priority}`],
+          )}
+          style={{ fontSize: 16 }}
+        ></Icon>
+      </div>
+    </Spin>
+  );
+};
 
 function CommonIconButton({
   onClick,
@@ -603,6 +601,7 @@ function CheckItem({
             title={title}
           >
             {title}
+            {/* {item.sequence} */}
           </div>
         </div>
         {endedAt && (
@@ -625,10 +624,12 @@ function CheckShowList({
   list,
   // draggable,
   status,
+  isDropDisabled,
 }: {
   list: API.postBoardCardAllByUserModel[];
   // draggable?: boolean;
   status?: Partial<API.postBoardPersonalModel['boardStatuslist'][number]>;
+  isDropDisabled?: boolean;
 }) {
   const { setChosenData, chosenData, changeDrawerOpen, draggable } = useContext(CheckContext);
   // console.log(list, draggable);
@@ -638,6 +639,7 @@ function CheckShowList({
     return (
       // <Spin spinning={spinning}>
       <DraggableSingleWrapper
+        isDropDisabled={isDropDisabled}
         itemKey="id"
         list={list}
         render={(item, { isDragging }) => (
@@ -1602,11 +1604,14 @@ function CheckListProviderContent() {
     }
 
     const destinationList = list.filter((item) => item.statusName === destinationStatus.title);
-    const { sequence } = destinationList[destinationIndex];
+    const { sequence } =
+      destinationList[
+        destinationIndex === destinationList.length ? destinationList.length - 1 : destinationIndex
+      ];
 
     onUpdate({
       id: Number(draggableId),
-      sequence: destinationIndex === destinationList.length - 1 ? sequence + 1 : sequence,
+      sequence: destinationIndex === destinationList.length ? sequence + 1 : sequence,
       statusName: destinationStatus.title,
     });
     // onChange={(...[{ id }, { sequence }, , index]) => {
@@ -1656,6 +1661,7 @@ function CheckListProviderContent() {
                           <CheckShowList
                             list={list.filter((item) => item.statusName !== '已解决')}
                             status={{ id: -1 }}
+                            isDropDisabled
                           ></CheckShowList>
                           <StatusItem
                             status={statusList.find((item) => item.title === '已解决')}

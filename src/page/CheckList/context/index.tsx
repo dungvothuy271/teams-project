@@ -20,6 +20,7 @@ import {
 import { isMobile } from 'react-device-detect';
 import isBetween from 'dayjs/plugin/isBetween';
 import { getLocalStorage, setLocalStorage } from 'src/utils/common';
+import { flushSync } from 'react-dom';
 
 dayjs.extend(isBetween);
 
@@ -151,6 +152,7 @@ export const CheckContext = createContext<{
   add: typeof postBoardCardCreate;
   update: typeof postBoardCardUpdate;
   deleteItem: typeof postBoardCardDelete;
+  onBeforeUpdate: (changeData: Partial<API.postBoardCardUpdateParams>) => Promise<void>;
   loading: boolean;
   list: API.postBoardCardAllByUserModel[];
   statusList: API.postBoardPersonalModel['boardStatuslist'];
@@ -204,6 +206,7 @@ const useCheckList = (cbk: (list: API.postBoardCardAllByUserModel[]) => void) =>
     loading: loading || listLoading,
     board,
     run,
+    setList,
   };
 };
 
@@ -216,6 +219,7 @@ export const CheckProvider = (props: { children: ReactNode }) => {
     loading,
     board,
     run: getList,
+    setList,
   } = useCheckList((list) => {
     if (chosenData.id) {
       setChosenData(list.find((item) => item.id === chosenData.id) || {});
@@ -386,11 +390,19 @@ export const CheckProvider = (props: { children: ReactNode }) => {
     setDraggable(sortKey === 'sequence' && dateKey === 'all');
   }, [sortKey, groupKey, dateKey]);
 
+  const onBeforeUpdate = useCallback(async (changeData: Partial<API.postBoardCardUpdateParams>) => {
+    setList((pre) =>
+      pre.map((item) => (item.id === changeData.id ? { ...item, ...changeData } : { ...item })),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <CheckContext.Provider
       value={{
         add,
         update,
+        onBeforeUpdate,
         loading,
         list: showList,
         statusList: showStatusList,
@@ -422,9 +434,10 @@ export const useCheckUpdateAction = (
   { id }: Partial<API.postBoardCardAllByUserModel>,
   onFinally?: () => void,
 ) => {
-  const { update } = useContext(CheckContext);
+  const { update, onBeforeUpdate } = useContext(CheckContext);
   const [spinning, setSpinning] = useState<boolean>(false);
   const onUpdate = async (changeData: Partial<API.postBoardCardUpdateParams>) => {
+    onBeforeUpdate(changeData);
     setSpinning(true);
     try {
       await update({ id, ...changeData });

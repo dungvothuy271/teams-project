@@ -45,12 +45,14 @@ export function DraggableSingleWrapper<T>({
   itemKey,
   render,
   onChange,
+  isDropDisabled,
 }: {
   list: T[];
   id: string;
   itemKey: keyof T;
   render: (item: T, option: { isDragging: boolean }) => ReactNode;
   onChange?: (source: T, target: T, sourceIndex: number, targetIndex: number) => void;
+  isDropDisabled?: boolean;
 }) {
   // const onDragEnd: OnDragEndResponder = ({ destination, source }) => {
   //   if (!destination) return;
@@ -59,7 +61,7 @@ export function DraggableSingleWrapper<T>({
   //   onChange(list[source.index], list[destination.index], source.index, destination.index);
   // };
   return (
-    <Droppable droppableId={id}>
+    <Droppable droppableId={id} isDropDisabled={isDropDisabled}>
       {(dropProvided, dropSnapshot) => (
         <div
           ref={dropProvided.innerRef}
