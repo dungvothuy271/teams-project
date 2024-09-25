@@ -124,7 +124,7 @@ export const getShowListByDateOrSort = (
       return list.filter((item) =>
         dayjs(item.endedAt).isBetween(
           dayjs(dayjs().format('YYYY-MM-DD 00:00:00')),
-          dayjs(dayjs().format('YYYY-MM-DD 23:59:59')).add(7, 'day'),
+          dayjs(dayjs().format('YYYY-MM-DD 00:00:00')).add(8, 'day'),
           'second',
         ),
       );
