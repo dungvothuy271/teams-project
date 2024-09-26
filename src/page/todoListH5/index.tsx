@@ -20,6 +20,24 @@ export const getTokenUrl = (url: string) => {
   // console.log(urlData);
   const token = localStorage.getItem('token') || '{}';
   const isEncode = !urlData.host.includes('osisbim.com');
+  const { hash } = urlData;
+  const hashSearchIndex = hash.indexOf('?');
+  console.log(hash);
+  console.log(hashSearchIndex);
+  if (hashSearchIndex !== -1) {
+    const [newHash, newSearch] = [
+      hash.slice(0, hashSearchIndex),
+      hash.slice(hashSearchIndex + 1, hash.length),
+    ];
+    urlData.hash = newHash;
+    // console.log(hash.slice(0, hashSearchIndex));
+    // urlData.searchParams = new URLSearchParams(newSearch);
+    const newSearchParams = new URLSearchParams(newSearch);
+    newSearchParams.forEach((value, key) => {
+      urlData.searchParams.append(key, value);
+    });
+  }
+  // console.log(urlData);
   urlData.searchParams.append('logintoken', isEncode ? global.encodeURIComponent(token) : token);
   return urlData.hash
     ? `${urlData.origin}${urlData.pathname}${urlData.hash}${urlData.search}`
@@ -64,6 +82,8 @@ const TodoListH5 = () => {
   };
   const handleClick = (item: any) => {
     const { other_platform_link, homepage_url } = item;
+    // console.log(getTokenUrl(homepage_url || other_platform_link));
+    // return;
     if (!isMobileOnly) {
       if (!homepage_url) {
         messageApi.open({
