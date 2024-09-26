@@ -19,16 +19,20 @@ import {
   Draggable,
   type OnDragEndResponder,
   DropResult,
+  DragUpdate,
 } from 'react-beautiful-dnd';
 
 export function DropWrapper({
   children,
   onChange,
+  onDragUpdate,
 }: {
   children: ReactNode;
   onChange: (data: DropResult) => void;
+  onDragUpdate?: (update?: DragUpdate) => void;
 }) {
   const onDragEnd: OnDragEndResponder = (result) => {
+    onDragUpdate();
     const { destination, source, combine } = result;
     if (!destination) return;
     if (destination.index === source.index && !combine) return;
@@ -36,7 +40,11 @@ export function DropWrapper({
     onChange(result);
     // onChange(list[source.index], list[destination.index], source.index, destination.index);
   };
-  return <DragDropContext onDragEnd={onDragEnd}>{children}</DragDropContext>;
+  return (
+    <DragDropContext onDragEnd={onDragEnd} onDragUpdate={onDragUpdate}>
+      {children}
+    </DragDropContext>
+  );
 }
 
 export function DraggableSingleWrapper<T>({
@@ -50,7 +58,7 @@ export function DraggableSingleWrapper<T>({
   list: T[];
   id: string;
   itemKey: keyof T;
-  render: (item: T, option: { isDragging: boolean }) => ReactNode;
+  render: (item: T, option: { isDragging: boolean; index: number }) => ReactNode;
   onChange?: (source: T, target: T, sourceIndex: number, targetIndex: number) => void;
   isDropDisabled?: boolean;
 }) {
@@ -62,28 +70,35 @@ export function DraggableSingleWrapper<T>({
   // };
   return (
     <Droppable droppableId={id} isDropDisabled={isDropDisabled}>
-      {(dropProvided, dropSnapshot) => (
-        <div
-          ref={dropProvided.innerRef}
-          {...dropProvided.droppableProps}
-          className="data-[rbd-placeholder-context-id]:rounded data-[rbd-placeholder-context-id]:border data-[rbd-placeholder-context-id]:border-solid data-[rbd-placeholder-context-id]:border-primary"
-        >
-          {list.map((item, index) => (
-            <Draggable key={item[itemKey] as Key} draggableId={String(item[itemKey])} index={index}>
-              {(provided, snapshot) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.draggableProps}
-                  {...provided.dragHandleProps}
-                >
-                  {render(item, { isDragging: snapshot.isDragging })}
-                </div>
-              )}
-            </Draggable>
-          ))}
-          {dropProvided.placeholder}
-        </div>
-      )}
+      {(dropProvided, dropSnapshot) => {
+        // console.log(dropSnapshot);
+        return (
+          <div
+            ref={dropProvided.innerRef}
+            {...dropProvided.droppableProps}
+            className="data-[rbd-placeholder-context-id]:rounded data-[rbd-placeholder-context-id]:border data-[rbd-placeholder-context-id]:border-solid data-[rbd-placeholder-context-id]:border-primary"
+          >
+            {list.map((item, index) => (
+              <Draggable
+                key={item[itemKey] as Key}
+                draggableId={String(item[itemKey])}
+                index={index}
+              >
+                {(provided, snapshot) => (
+                  <div
+                    ref={provided.innerRef}
+                    {...provided.draggableProps}
+                    {...provided.dragHandleProps}
+                  >
+                    {render(item, { isDragging: snapshot.isDragging, index })}
+                  </div>
+                )}
+              </Draggable>
+            ))}
+            {dropProvided.placeholder}
+          </div>
+        );
+      }}
     </Droppable>
   );
 }
@@ -104,7 +119,7 @@ export function DraggableWrapper<T>({
   const onDragEnd: OnDragEndResponder = ({ destination, source }) => {
     if (!destination) return;
     if (destination.index === source.index) return;
-    console.log({ destination, source });
+    // console.log({ destination, source });
     onChange(list[source.index], list[destination.index], source.index, destination.index);
   };
   return (
@@ -240,7 +255,7 @@ export const CommonPopover = forwardRef<
       content={<div className={twMerge('py-1', classNames?.content)}>{content}</div>}
       open={open}
       onOpenChange={(o) => {
-        console.log(o);
+        // console.log(o);
         onOpenChange?.(o);
         setOpen(o);
       }}

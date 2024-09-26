@@ -36,7 +36,8 @@ import { postBoardUserList, postProjectList } from 'src/services/checkList';
 import { PanelResizeHandle } from 'react-resizable-panels';
 import { TextAreaRef } from 'antd/es/input/TextArea';
 import { useScrollElement, useScrollGlobal } from './hooks';
-import { DraggableLocation, DropResult } from 'react-beautiful-dnd';
+import { DraggableLocation, DragUpdate, DropResult } from 'react-beautiful-dnd';
+import { isNumber } from 'lodash';
 
 const StatusIcon = ({
   priority,
@@ -580,6 +581,7 @@ function CheckItem({
           isChosen && 'bg-primary-bg hover:bg-primary-bg',
           draggable && 'hover:bg-[#F2F2F2]',
           isDragging && 'bg-[#F2F2F2]',
+          isDragging && styles['shadow'],
         )}
       >
         <div
@@ -597,6 +599,7 @@ function CheckItem({
             className={twMerge(
               'flex-auto select-none truncate text-sm',
               isDone && 'text-[#7F7F7F]',
+              isDragging && 'text-black',
             )}
             title={title}
           >
@@ -620,6 +623,18 @@ function CheckItem({
   );
 }
 
+function DragOverPlaceholder({ isShow, index }: { isShow: boolean; index?: number }) {
+  return (
+    <div
+      className={twMerge(
+        'pointer-events-none invisible absolute top-0 h-10 w-full rounded border border-solid border-primary bg-[#E5F1FD] opacity-0 transition-all',
+        isShow && 'visible opacity-100',
+      )}
+      style={{ transform: `translate(0,${40 * index}px)` }}
+    ></div>
+  );
+}
+
 function CheckShowList({
   list,
   // draggable,
@@ -631,40 +646,49 @@ function CheckShowList({
   status?: Partial<API.postBoardPersonalModel['boardStatuslist'][number]>;
   isDropDisabled?: boolean;
 }) {
-  const { setChosenData, chosenData, changeDrawerOpen, draggable } = useContext(CheckContext);
+  const { setChosenData, chosenData, changeDrawerOpen, draggable, dragOverData } =
+    useContext(CheckContext);
   // console.log(list, draggable);
   const { onUpdate, spinning } = useCheckUpdateAction({});
   if (!list?.length) return <></>;
   if (draggable && !!status?.id) {
     return (
-      // <Spin spinning={spinning}>
-      <DraggableSingleWrapper
-        isDropDisabled={isDropDisabled}
-        itemKey="id"
-        list={list}
-        render={(item, { isDragging }) => (
-          <CheckItem
-            {...item}
-            key={item.id}
-            onChose={() => {
-              setChosenData(item);
-              changeDrawerOpen(true);
-            }}
-            isChosen={item.id === chosenData.id}
-            isDragging={isDragging}
-            draggable
-          ></CheckItem>
-        )}
-        id={String(status!.id)}
-        onChange={(...[{ id }, { sequence }, , index]) => {
-          if (index === list.length - 1) {
-            onUpdate({ id, sequence: sequence + 1 });
-          } else {
-            onUpdate({ id, sequence });
+      <div className="relative">
+        <DraggableSingleWrapper
+          isDropDisabled={isDropDisabled}
+          itemKey="id"
+          list={list}
+          render={(item, { isDragging, index }) => (
+            <CheckItem
+              {...item}
+              key={item.id}
+              onChose={() => {
+                setChosenData(item);
+                changeDrawerOpen(true);
+              }}
+              isChosen={item.id === chosenData.id}
+              isDragging={isDragging}
+              draggable
+            ></CheckItem>
+          )}
+          id={String(status!.id)}
+          onChange={(...[{ id }, { sequence }, , index]) => {
+            if (index === list.length - 1) {
+              onUpdate({ id, sequence: sequence + 1 });
+            } else {
+              onUpdate({ id, sequence });
+            }
+          }}
+        ></DraggableSingleWrapper>
+        <DragOverPlaceholder
+          isShow={
+            dragOverData.isDragging &&
+            dragOverData.statusId === String(status.id) &&
+            isNumber(dragOverData.index)
           }
-        }}
-      ></DraggableSingleWrapper>
-      // </Spin>
+          index={dragOverData.index}
+        ></DragOverPlaceholder>
+      </div>
     );
   }
   return (
@@ -1572,7 +1596,8 @@ function CheckDetailWrapper({
 }
 
 function CheckListProviderContent() {
-  const { loading, list, statusList, isMobileLayout, groupKey, width } = useContext(CheckContext);
+  const { loading, list, statusList, isMobileLayout, groupKey, width, onDragOverDataChange } =
+    useContext(CheckContext);
   const debouncedValue = useDebounce((width > 1009 ? 1009 : width) - 16, { wait: 500 });
   // useScrollGlobal();
   // const scrollRef = useScrollElement();
@@ -1622,6 +1647,15 @@ function CheckListProviderContent() {
     //   }
     // }}
   };
+
+  const onDragUpdate = (update?: DragUpdate) => {
+    if (update) {
+      const { destination } = update;
+      onDragOverDataChange(true, destination?.droppableId, destination?.index);
+    } else {
+      onDragOverDataChange(false, undefined, undefined);
+    }
+  };
   return (
     <Spin spinning={loading}>
       <div className={twMerge('   h-screen w-screen   bg-[#F9F9FA]', styles['check-list'])}>
@@ -1655,7 +1689,7 @@ function CheckListProviderContent() {
                     )}
                     // ref={scrollRef}
                   >
-                    <DropWrapper onChange={onDropChange}>
+                    <DropWrapper onChange={onDropChange} onDragUpdate={onDragUpdate}>
                       {groupKey === 'default' && (
                         <>
                           <CheckShowList

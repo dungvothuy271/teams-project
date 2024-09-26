@@ -149,6 +149,8 @@ export const getShowListByDateOrSort = (
 export const statusShowTitleList = ['新建', '重新打开', '处理中', '延后处理', '已解决'];
 
 export const CheckContext = createContext<{
+  dragOverData: { statusId?: string; index?: number; isDragging?: boolean };
+  onDragOverDataChange: (isDragging?: boolean, statusId?: string, index?: number) => void;
   add: typeof postBoardCardCreate;
   update: typeof postBoardCardUpdate;
   deleteItem: typeof postBoardCardDelete;
@@ -397,9 +399,28 @@ export const CheckProvider = (props: { children: ReactNode }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const [dragOverData, setDragOverData] = useState<{
+    statusId?: string;
+    index?: number;
+    isDragging?: boolean;
+  }>({});
+
+  const onDragOverDataChange = useCallback(
+    (isDragging?: boolean, statusId?: string, index?: number) => {
+      setDragOverData({
+        isDragging,
+        statusId,
+        index,
+      });
+    },
+    [],
+  );
+
   return (
     <CheckContext.Provider
       value={{
+        onDragOverDataChange,
+        dragOverData,
         add,
         update,
         onBeforeUpdate,
