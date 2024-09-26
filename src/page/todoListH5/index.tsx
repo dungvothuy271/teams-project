@@ -21,7 +21,9 @@ export const getTokenUrl = (url: string) => {
   const token = localStorage.getItem('token') || '{}';
   const isEncode = !urlData.host.includes('osisbim.com');
   urlData.searchParams.append('logintoken', isEncode ? global.encodeURIComponent(token) : token);
-  return urlData.hash ? `${urlData.origin}${urlData.hash}${urlData.search}` : urlData.href;
+  return urlData.hash
+    ? `${urlData.origin}${urlData.pathname}${urlData.hash}${urlData.search}`
+    : urlData.href;
 };
 
 const TodoListH5 = () => {
