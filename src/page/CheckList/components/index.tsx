@@ -32,10 +32,12 @@ export function DropWrapper({
   onDragUpdate?: (update?: DragUpdate) => void;
 }) {
   const onDragEnd: OnDragEndResponder = (result) => {
+    console.log({ result });
     onDragUpdate();
-    const { destination, source, combine } = result;
+    const { destination, source } = result;
     if (!destination) return;
-    if (destination.index === source.index && !combine) return;
+    if (destination.index === source.index && destination.droppableId === source.droppableId)
+      return;
     // console.log({ destination, source });
     onChange(result);
     // onChange(list[source.index], list[destination.index], source.index, destination.index);
@@ -117,8 +119,10 @@ export function DraggableWrapper<T>({
   onChange?: (source: T, target: T, sourceIndex: number, targetIndex: number) => void;
 }) {
   const onDragEnd: OnDragEndResponder = ({ destination, source }) => {
+    console.log({ destination, source });
     if (!destination) return;
-    if (destination.index === source.index) return;
+    if (destination.index === source.index && destination.droppableId === source.droppableId)
+      return;
     // console.log({ destination, source });
     onChange(list[source.index], list[destination.index], source.index, destination.index);
   };
