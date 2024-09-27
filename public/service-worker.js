@@ -14,7 +14,12 @@ self.addEventListener('activate', (event) => {
 // 拦截所有 fetch 请求，禁用缓存
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    fetch(event.request, { cache: 'no-store' }).catch(() => {
+    fetch(event.request, {
+      cache: 'no-store', // 禁用缓存
+      headers: {
+        'Cache-Control': 'no-store', // 强制要求服务器验证资源是否更新
+      },
+    }).catch(() => {
       return new Response('Failed to fetch'); // 网络请求失败时返回一个默认响应
     })
   );
