@@ -9,7 +9,21 @@ import { sdkConfig, wxworkLogin, uniteLogin, onGetLoginParams } from './login/co
 import { openAuth, backFetchQuery } from 'oauth-teams-ts/lib';
 // import reportWebVitals from './reportWebVitals';
 import './index.css';
-import './public-path'
+import './public-path';
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js').then(
+      (registration) => {
+        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+      },
+      (err) => {
+        console.error('ServiceWorker registration failed: ', err);
+      }
+    );
+  });
+}
+
 const { wxworkParams, uniteParams } = onGetLoginParams(backFetchQuery(window.location.href));
 
 const container = document.getElementById('root');
