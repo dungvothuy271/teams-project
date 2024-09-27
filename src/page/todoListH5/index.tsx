@@ -20,8 +20,28 @@ export const getTokenUrl = (url: string) => {
   // console.log(urlData);
   const token = localStorage.getItem('token') || '{}';
   const isEncode = !urlData.host.includes('osisbim.com');
+  const { hash } = urlData;
+  const hashSearchIndex = hash.indexOf('?');
+  console.log(hash);
+  console.log(hashSearchIndex);
+  if (hashSearchIndex !== -1) {
+    const [newHash, newSearch] = [
+      hash.slice(0, hashSearchIndex),
+      hash.slice(hashSearchIndex + 1, hash.length),
+    ];
+    urlData.hash = newHash;
+    // console.log(hash.slice(0, hashSearchIndex));
+    // urlData.searchParams = new URLSearchParams(newSearch);
+    const newSearchParams = new URLSearchParams(newSearch);
+    newSearchParams.forEach((value, key) => {
+      urlData.searchParams.append(key, value);
+    });
+  }
+  // console.log(urlData);
   urlData.searchParams.append('logintoken', isEncode ? global.encodeURIComponent(token) : token);
-  return urlData.href;
+  return urlData.hash
+    ? `${urlData.origin}${urlData.pathname}${urlData.hash}${urlData.search}`
+    : urlData.href;
 };
 
 const TodoListH5 = () => {
@@ -34,6 +54,7 @@ const TodoListH5 = () => {
     let app = root.childNodes[0] as HTMLElement;
     app.style.height = '100%';
     initialApp();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [numList, setNumList] = useState<number[]>([]);
@@ -61,6 +82,8 @@ const TodoListH5 = () => {
   };
   const handleClick = (item: any) => {
     const { other_platform_link, homepage_url } = item;
+    // console.log(getTokenUrl(homepage_url || other_platform_link));
+    // return;
     if (!isMobileOnly) {
       if (!homepage_url) {
         messageApi.open({
@@ -71,7 +94,9 @@ const TodoListH5 = () => {
         return;
       }
       // console.log(getTokenUrl(homepage_url));
-      window.location.href = getTokenUrl(homepage_url);
+      // window.location.href = getTokenUrl(homepage_url);
+
+      window.open(getTokenUrl(homepage_url), '_blank');
 
       return;
     }
@@ -84,15 +109,22 @@ const TodoListH5 = () => {
       return;
     }
     // const token = getToken();
-    window.location.href = getTokenUrl(item.other_platform_link);
+    // window.location.href = getTokenUrl(item.other_platform_link);
+    window.open(getTokenUrl(item.other_platform_link), '_blank');
   };
   return (
     <div
       className={classNames(styles.todoListH5, !isMobile ? styles.pcWrapper : styles.mobileWrapper)}
     >
       {contextHolder}
-      <div className={classNames(styles.wrapperView, !isMobileOnly && styles.pcView)}>
-        <div className={styles.topView}>
+      <div
+        className={classNames(
+          styles.wrapperView,
+          !isMobileOnly && styles.pcView,
+          styles.withScroll,
+        )}
+      >
+        <div className={classNames(styles.topView)}>
           {todoList.map((item, index) => (
             <div className={styles.tdItem} key={item.name} onClick={() => handleClick(item)}>
               <div className={styles.tdItemContent}>
