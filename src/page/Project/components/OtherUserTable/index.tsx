@@ -45,7 +45,7 @@ function OtherUserTableWrapper<T extends object>({
       ref={modalRef}
       modalProps={{
         width: '80%',
-        destroyOnClose: false,
+        destroyOnClose: true,
         centered: true,
         onCancel: () =>
           new Promise(async (resolve, reject) => {
