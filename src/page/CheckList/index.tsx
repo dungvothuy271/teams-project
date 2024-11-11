@@ -1,5 +1,5 @@
 import { useBoolean, useControllableValue, useDebounce, useFocusWithin, useSetState } from 'ahooks';
-import React, { forwardRef, memo, ReactNode, useContext, useRef, useState } from 'react';
+import React, { forwardRef, ReactNode, useContext, useRef, useState } from 'react';
 import { Icon } from '@ggyteams/teams-icon';
 import { twMerge } from 'tailwind-merge';
 import dayjs, { Dayjs } from 'dayjs';
@@ -24,7 +24,6 @@ import {
   CommonPopoverRef,
   CommonSelectLine,
   DraggableSingleWrapper,
-  DraggableWrapper,
   DropWrapper,
   ResizePanelGroupWrapper,
   ResizePanelWrapper,
@@ -35,8 +34,7 @@ import { StandardProps } from 'ahooks/lib/useControllableValue';
 import { postBoardUserList, postProjectList } from 'src/services/checkList';
 import { PanelResizeHandle } from 'react-resizable-panels';
 import { TextAreaRef } from 'antd/es/input/TextArea';
-import { useScrollElement, useScrollGlobal } from './hooks';
-import { DraggableLocation, DragUpdate, DropResult } from 'react-beautiful-dnd';
+import { DragUpdate, DropResult } from 'react-beautiful-dnd';
 import { isNumber } from 'lodash';
 
 const StatusIcon = ({
@@ -446,6 +444,7 @@ const CheckItemPopover = forwardRef<
             placement: isMobileLayout ? 'bottom' : 'rightTop',
             trigger: [],
             destroyTooltipOnHide: false,
+            getPopupContainer: () => document.getElementById('check-list-parent'),
           }}
           isHideSelect
           onChange={(e) => {
@@ -649,7 +648,7 @@ function CheckShowList({
   const { setChosenData, chosenData, changeDrawerOpen, draggable, dragOverData } =
     useContext(CheckContext);
   // console.log(list, draggable);
-  const { onUpdate, spinning } = useCheckUpdateAction({});
+  const { onUpdate } = useCheckUpdateAction({});
   if (!list?.length) return <></>;
   if (draggable && !!status?.id) {
     return (
@@ -1664,6 +1663,7 @@ function CheckListProviderContent() {
             'h-screen  overflow-hidden',
             isMobileLayout ? 'w-screen' : 'mx-auto  max-w-[1009px]   gap-x-2  p-2',
           )}
+          id="check-list-parent"
         >
           <ResizePanelGroupWrapper noResizeAble={isMobileLayout}>
             <ResizePanelWrapper
