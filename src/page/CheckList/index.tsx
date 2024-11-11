@@ -436,6 +436,7 @@ const CheckItemPopover = forwardRef<
       props={{
         trigger: ['contextMenu'],
         placement: isMobileLayout ? 'bottom' : 'bottom',
+        getPopupContainer: () => document.getElementById('check-list-parent'),
       }}
       content={
         <DatePickerPopover
@@ -444,7 +445,6 @@ const CheckItemPopover = forwardRef<
             placement: isMobileLayout ? 'bottom' : 'rightTop',
             trigger: [],
             destroyTooltipOnHide: false,
-            getPopupContainer: () => document.getElementById('check-list-parent'),
           }}
           isHideSelect
           onChange={(e) => {
