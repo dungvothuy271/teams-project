@@ -305,7 +305,9 @@ function CalendarSelect({
                   }}
                 ></CommonIconButton>
               </div>
-              <div className="text-sm font-medium text-black">{dayjs(value).format('YYYY-MM')}</div>
+              <div className="font-HarmonyOS-Medium text-sm text-black">
+                {dayjs(value).format('YYYY-MM')}
+              </div>
               <div className="flex gap-x-1">
                 <CommonIconButton
                   type="CommonRight"
@@ -938,7 +940,7 @@ function StatusHeader({
             <div
               className={twMerge(
                 'text-sm text-[#595959]',
-                isAll && 'text-base font-bold text-black ',
+                isAll && 'font-HarmonyOS-Bold text-base text-black ',
               )}
             >
               {isAll ? dateKeyJson[dateKey] : title}
@@ -1491,7 +1493,8 @@ function CheckDetail() {
           // autoSize={{ maxRows: 2 }}
           autoSize
           classNames={{
-            textarea: 'p-0 text-base text-black font-bold !leading-6 !min-h-6 rounded-none ',
+            textarea:
+              'p-0 text-base text-black font-HarmonyOS-Bold !leading-6 !min-h-6 rounded-none ',
           }}
           onChange={(e) => {
             onChangeTitle(e.currentTarget.value);
@@ -1657,7 +1660,12 @@ function CheckListProviderContent() {
   };
   return (
     <Spin spinning={loading}>
-      <div className={twMerge('   h-screen w-screen   bg-[#F9F9FA]', styles['check-list'])}>
+      <div
+        className={twMerge(
+          '   font-HarmonyOS-Regular h-screen   w-screen bg-[#F9F9FA]',
+          styles['check-list'],
+        )}
+      >
         <div
           className={twMerge(
             'h-screen  overflow-hidden',

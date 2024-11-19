@@ -1,0 +1,66 @@
+@font-face {
+  font-family: HarmonyOS_Sans_Black;
+  src: url('src/styles/fonts/HarmonyOS_Sans_Black.ttf') format('truetype');
+  font-weight: normal;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: HarmonyOS_Sans_Light;
+  src: url('src/styles/fonts/HarmonyOS_Sans_Light.ttf') format('truetype');
+  font-weight: normal;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: HarmonyOS_Sans_Regular;
+  src: url('src/styles/fonts/HarmonyOS_Sans_Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: HarmonyOS_Sans_Bold;
+  src: url('src/styles/fonts/HarmonyOS_Sans_Bold.ttf') format('truetype');
+  font-weight: normal;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: HarmonyOS_Sans_Medium;
+  src: url('src/styles/fonts/HarmonyOS_Sans_Medium.ttf') format('truetype');
+  font-weight: normal;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: HarmonyOS_Sans_Thin;
+  src: url('src/styles/fonts/HarmonyOS_Sans_Thin.ttf') format('truetype');
+  font-weight: normal;
+  font-display: swap;
+  font-style: normal;
+}
+.font-HarmonyOS-Black {
+  font-family: HarmonyOS_Sans_Black;
+  letter-spacing: 0;
+}
+.font-HarmonyOS-Light {
+  font-family: HarmonyOS_Sans_Light;
+  letter-spacing: 0;
+}
+.font-HarmonyOS-Regular {
+  font-family: HarmonyOS_Sans_Regular;
+  letter-spacing: 0;
+}
+.font-HarmonyOS-Bold {
+  font-family: HarmonyOS_Sans_Bold;
+  letter-spacing: 0;
+}
+.font-HarmonyOS-Medium {
+  font-family: HarmonyOS_Sans_Medium;
+  letter-spacing: 0;
+}
+.font-HarmonyOS-Thin {
+  font-family: HarmonyOS_Sans_Thin;
+  letter-spacing: 0;
+}
