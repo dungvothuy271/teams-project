@@ -52,14 +52,25 @@
   font-family: HarmonyOS_Sans_Regular;
   letter-spacing: 0;
 }
+
 .font-HarmonyOS-Bold {
+  font-family: HarmonyOS_Sans_Regular;
+  letter-spacing: 0;
+  font-weight: bold;
+}
+.font-HarmonyOS-Medium {
+  font-family: HarmonyOS_Sans_Regular;
+  letter-spacing: 0;
+  font-weight: bold;
+}
+/* .font-HarmonyOS-Bold {
   font-family: HarmonyOS_Sans_Bold;
   letter-spacing: 0;
 }
 .font-HarmonyOS-Medium {
   font-family: HarmonyOS_Sans_Medium;
   letter-spacing: 0;
-}
+} */
 .font-HarmonyOS-Thin {
   font-family: HarmonyOS_Sans_Thin;
   letter-spacing: 0;
