@@ -1648,12 +1648,22 @@ function CheckListProviderContent() {
       return;
     }
     // 脑子不太好了，只要判断是否是第一个，第一个就直接拿原来的第一个的sequence，不是的话，就拿该index的sequence+1
-    const index = destinationIndex;
+    if (!destinationIndex) {
+      const { sequence } = destinationList[0];
+      onUpdate({
+        id: Number(draggableId),
+        sequence: sequence,
+        statusName: destinationStatus.title,
+      });
+      return;
+    }
+    const isUp = sourceIndex > destinationIndex;
+    const index = isUp ? destinationIndex - 1 : destinationIndex;
     // console.log(sourceIndex < destinationIndex ? destinationIndex - 1 : destinationIndex, index);
     const { sequence } = destinationList[index];
     onUpdate({
       id: Number(draggableId),
-      sequence: !index ? sequence : sequence + 1,
+      sequence: sequence + 1,
       statusName: destinationStatus.title,
     });
 
