@@ -1613,8 +1613,7 @@ function CheckListProviderContent() {
     draggableId,
     type,
   }: DropResult) => {
-    // const sourceStatus = statusList.find((item) => String(item.id) === droppableId);
-    // const { id } = list.find((item) => String(item.id) === draggableId);
+    console.log({ sourceIndex, destinationIndex });
 
     const destinationStatus = statusList.find((item) => String(item.id) === destinationId);
     if (!destinationStatus) {
@@ -1631,23 +1630,35 @@ function CheckListProviderContent() {
     }
 
     const destinationList = list.filter((item) => item.statusName === destinationStatus.title);
-    const { sequence } =
-      destinationList[
-        destinationIndex === destinationList.length ? destinationList.length - 1 : destinationIndex
-      ];
+    console.log({ sourceIndex, destinationIndex, droppableId, destinationId, destinationList });
+    // 如果是不同的区域互相拖拽
+    if (destinationId !== droppableId) {
+      const { sequence } =
+        destinationList[
+          destinationIndex === destinationList.length
+            ? destinationList.length - 1
+            : destinationIndex
+        ];
 
+      onUpdate({
+        id: Number(draggableId),
+        sequence: destinationIndex === destinationList.length ? sequence + 1 : sequence,
+        statusName: destinationStatus.title,
+      });
+      return;
+    }
+    // 脑子不太好了，只要判断是否是第一个，第一个就直接拿原来的第一个的sequence，不是的话，就拿该index的sequence+1
+    const index = destinationIndex;
+    // console.log(sourceIndex < destinationIndex ? destinationIndex - 1 : destinationIndex, index);
+    const { sequence } = destinationList[index];
     onUpdate({
       id: Number(draggableId),
-      sequence: destinationIndex === destinationList.length ? sequence + 1 : sequence,
+      sequence: !index ? sequence : sequence + 1,
       statusName: destinationStatus.title,
     });
-    // onChange={(...[{ id }, { sequence }, , index]) => {
-    //   if (index === list.length - 1) {
-    //     onUpdate({ id, sequence: sequence + 1 });
-    //   } else {
-    //     onUpdate({ id, sequence });
-    //   }
-    // }}
+
+    // if (sourceIndex < destinationIndex) {
+    // }
   };
 
   const onDragUpdate = (update?: DragUpdate) => {
