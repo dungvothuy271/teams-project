@@ -38,6 +38,12 @@ function WorkLog() {
       onSuccess: (data, params) => {
         hasMoreRef.current =
           data?.data?.index?.total > data?.data?.index?.num * data?.data?.index?.page;
+        // console.log(123, params[0]);
+        if (!params?.[0]?.page) {
+          setList(data?.data?.res || []);
+          pageRef.current = 1;
+          return;
+        }
 
         if (params?.[0]?.page === 1) {
           setList(data?.data?.res || []);
@@ -47,6 +53,7 @@ function WorkLog() {
         if (params?.[0]?.page > 1 && pageRef.current < params?.[0]?.page) {
           setList((pre) => [...pre, ...(data?.data?.res || [])]);
           pageRef.current = data?.data?.index?.page || pageRef.current;
+          return;
         }
       },
     },
@@ -175,7 +182,7 @@ function WorkLog() {
                     ></img>
                     <div className="text-nowrap text-sm text-[#262626]">{item.real_name}</div>
                     <div className="text-[12px] leading-[18px]  text-[#7F7F7F]">
-                      {item.busi_date}
+                      {dayjs(item.busi_date).format('YYYY年MM月DD日')}
                     </div>
                   </div>
                   <div className="mb-2 line-clamp-3 text-sm text-black" title={item.content}>
