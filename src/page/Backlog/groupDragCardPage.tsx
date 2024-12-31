@@ -112,9 +112,11 @@ const GroupDragCardPage: React.FC<GroupDragCardPageProps> = (props) => {
  console.log(cardBlockList, 'cardBlockListcardBlockList')
   return <div className={style.groupDragCardPageOut}>
     <div className={style.groupDragCardList}>
+      {/* @ts-ignore */}
       <DragDropContext onDragEnd={onDragEnd}>
         {
           cardBlockList.map((item, key) => (
+            // @ts-ignore
             <Droppable key={key} droppableId={`${key}`}>
               {(provided, snapshot) => (
                 <div
@@ -199,6 +201,7 @@ const GroupDragCardPage: React.FC<GroupDragCardPageProps> = (props) => {
                     >
                       {
                         item.cards && item.cards.map((itemCard, index) => (
+                          // @ts-ignore
                           itemCard && <Draggable
                             key={itemCard?.id}
                             draggableId={String(itemCard?.id)}

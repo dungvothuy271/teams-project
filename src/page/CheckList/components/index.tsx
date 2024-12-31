@@ -13,6 +13,7 @@ import VirtualList, { ListProps } from 'rc-virtual-list';
 import { useDebounceFn, useRequest } from 'ahooks';
 import { Icon } from '@ggyteams/teams-icon';
 import { PanelGroup, Panel, type PanelProps } from 'react-resizable-panels';
+// TODO: 后面换掉这个拖拽不维护了不支持react最新版本
 import {
   DragDropContext,
   Droppable,
@@ -43,7 +44,9 @@ export function DropWrapper({
     // onChange(list[source.index], list[destination.index], source.index, destination.index);
   };
   return (
+    // @ts-ignore
     <DragDropContext onDragEnd={onDragEnd} onDragUpdate={onDragUpdate}>
+      {/* @ts-ignore */}
       {children}
     </DragDropContext>
   );
@@ -71,6 +74,7 @@ export function DraggableSingleWrapper<T>({
   //   onChange(list[source.index], list[destination.index], source.index, destination.index);
   // };
   return (
+    // @ts-ignore
     <Droppable droppableId={id} isDropDisabled={isDropDisabled}>
       {(dropProvided, dropSnapshot) => {
         // console.log(dropSnapshot);
@@ -81,6 +85,7 @@ export function DraggableSingleWrapper<T>({
             className="data-[rbd-placeholder-context-id]:rounded data-[rbd-placeholder-context-id]:border data-[rbd-placeholder-context-id]:border-solid data-[rbd-placeholder-context-id]:border-primary"
           >
             {list.map((item, index) => (
+            // @ts-ignore
               <Draggable
                 key={item[itemKey] as Key}
                 draggableId={String(item[itemKey])}
@@ -97,7 +102,7 @@ export function DraggableSingleWrapper<T>({
                 )}
               </Draggable>
             ))}
-            {dropProvided.placeholder}
+            {dropProvided.placeholder as string}
           </div>
         );
       }}
@@ -127,11 +132,14 @@ export function DraggableWrapper<T>({
     onChange(list[source.index], list[destination.index], source.index, destination.index);
   };
   return (
+    // @ts-ignore
     <DragDropContext onDragEnd={onDragEnd}>
+      {/* @ts-ignore */}
       <Droppable droppableId={id}>
         {(dropProvided) => (
           <div ref={dropProvided.innerRef} {...dropProvided.droppableProps}>
             {list.map((item, index) => (
+            // @ts-ignore
               <Draggable
                 key={item[itemKey] as Key}
                 draggableId={String(item[itemKey])}
@@ -148,7 +156,7 @@ export function DraggableWrapper<T>({
                 )}
               </Draggable>
             ))}
-            {dropProvided.placeholder}
+            {dropProvided.placeholder as any}
           </div>
         )}
       </Droppable>
