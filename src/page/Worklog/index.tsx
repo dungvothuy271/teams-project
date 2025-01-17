@@ -98,7 +98,7 @@ function WorkLog() {
     >
       <div className="flex h-dvh flex-col gap-2 overflow-hidden text-sm">
         <div className="flex flex-none flex-wrap items-center justify-between gap-2 px-4 pt-1">
-          <div className="flex flex-auto items-center gap-[8px]">
+          <div className="flex flex-auto flex-wrap items-center gap-[8px]">
             <div className="flex flex-nowrap gap-[8px] rounded bg-[#F9F9FA] p-0.5">
               <div
                 className={twMerge(
