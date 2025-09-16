@@ -8,7 +8,7 @@ export const getGroupRole = (params) => {
   for (let k in params) {
     bodyStr += k + '=' + params[k] + '&';
   }
-  return get(`/project/depart/group_role/list/v2?${bodyStr}`);
+  return get(`/project/depart/group_role/list/v3?${bodyStr}`);
 };
 
 // 获取表头数据
@@ -41,7 +41,7 @@ export const getContentList = (params) => {
 // 发送工时模块项目列表
 export const postWorkTimeList = (params) => {
   console.log(params, "paramsparams")
-  return post('/project/list/v5', params);
+  return post('/project/list/v6', params);
 };
 
 // 提交日报、周报
