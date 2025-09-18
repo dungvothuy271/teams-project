@@ -106,7 +106,7 @@ const ProjectLayout: React.FC<
   { test?: string } & { children: (props: IListProps) => React.ReactNode }
 > = ({ children }) => {
   const { isMobile } = useMedia();
-
+  const token = JSON.parse(localStorage.getItem('token') as string || '{}');
   const location = useLocation();
   const [key, setKey] = useState<string>(location.state?.key || '');
   const [type, setType] = useState<IListProps['type']>(location.state?.type || 'card');
@@ -316,25 +316,27 @@ const ProjectLayout: React.FC<
             </Col>
             <Col>
               <Space size={16}>
-                {/* <Button
-                  type="primary"
-                  icon={<PlusOutlined />}
-                  disabled={!chosenItem.is_owner}
-                  onClick={() => {
-                    const project_taskid = getNextId();
-                    navigate('/projectAdd', {
-                      state: {
-                        project_taskid,
-                        isAdd: true,
-                        title: '新建项目',
-                        main_depart: [chosenItem.main_depart_id],
-                        code: `ZDY-${project_taskid || ''}`,
-                      },
-                    });
-                  }}
-                >
-                  新建项目
-                </Button> */}
+                {
+                  token?.uid && Number(token.uid) < 100 ? <Button
+                    type="primary"
+                    icon={<PlusOutlined />}
+                    disabled={!chosenItem.is_owner}
+                    onClick={() => {
+                      const project_taskid = getNextId();
+                      navigate('/projectAdd', {
+                        state: {
+                          project_taskid,
+                          isAdd: true,
+                          title: '新建项目',
+                          main_depart: [chosenItem.main_depart_id],
+                          code: `ZDY-${project_taskid || ''}`,
+                        },
+                      });
+                    }}
+                  >
+                    新建项目
+                  </Button> : null
+                }
                 <Button
                   type="primary"
                   ghost={true}

@@ -90,6 +90,7 @@ const ButtonLine: React.FC<{
 
 const List = () => {
   const navigate = useNavigate();
+  const token = JSON.parse(localStorage.getItem('token') as string || '{}');
   const modalRef = useRef<FormModalInstance>();
   const onClickItem = (
     key: buttonType,
@@ -265,11 +266,15 @@ const List = () => {
                       <div style={{ marginTop: '16px', textAlign: 'right' }}>
                         <ButtonLine
                           {...{
-                            list: [
+                            list: token?.uid && Number(token.uid) < 100 ? [
                               'delete_enable',
                               'copy_enable',
                               'association_enable',
                               'edit_enable',
+                              'detail_enable',
+                            ] : [
+                              'delete_enable',
+                              'association_enable',
                               'detail_enable',
                             ],
                             data: {
@@ -339,11 +344,15 @@ const List = () => {
                           <Space>
                             <ButtonLine
                               {...{
-                                list: [
+                                list: token?.uid && Number(token.uid) < 100 ? [
                                   'delete_enable',
                                   'copy_enable',
                                   'association_enable',
                                   'edit_enable',
+                                  'detail_enable',
+                                ] : [
+                                  'delete_enable',
+                                  'association_enable',
                                   'detail_enable',
                                 ],
                                 data: item,
