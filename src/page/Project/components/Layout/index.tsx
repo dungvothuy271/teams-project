@@ -316,7 +316,7 @@ const ProjectLayout: React.FC<
             </Col>
             <Col>
               <Space size={16}>
-                <Button
+                {/* <Button
                   type="primary"
                   icon={<PlusOutlined />}
                   disabled={!chosenItem.is_owner}
@@ -334,7 +334,7 @@ const ProjectLayout: React.FC<
                   }}
                 >
                   新建项目
-                </Button>
+                </Button> */}
                 <Button
                   type="primary"
                   ghost={true}
